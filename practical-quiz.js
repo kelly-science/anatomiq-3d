@@ -42,23 +42,35 @@ export function practicalAnswerName(value){
 
 /* Original anatomical identity is retained in each variant; matching answers
    are grouped for the teacher pool and each new student attempt. */
-export function practicalCandidates(chapters,structures){
+export function practicalCandidates(chapters,structures,wholeMuscleGroups=[]){
+  // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385: map existing source-native parts without changing IDs.
+  const wholeNameByIndex=new Map();
+  for(const g of wholeMuscleGroups){
+    if(!g?.ready||typeof g.name!=='string'||!Array.isArray(g.members))continue;
+    for(const m of g.members)if(Number.isInteger(m?.index)){
+      if(wholeNameByIndex.has(m.index)&&wholeNameByIndex.get(m.index)!==g.name)
+        throw new Error('Overlapping whole-muscle groups require teacher review.');
+      wholeNameByIndex.set(m.index,practicalAnswerName(g.name));
+    }
+  }
   if(!Array.isArray(chapters)||!Array.isArray(structures))return [];
   const raw=[],seenStructure=new Set(),seenLabels=new Set();
-  chapters.forEach((chapter,ci)=>{
-    const isVisible=visibleBits(chapter?.b,chapter?.n);
+   chapters.forEach((chapter,ci)=>{
+     const groupMuscles=chapter?.gm===true;
+     const isVisible=visibleBits(chapter?.b,chapter?.n);
     if(!isVisible)return;
     for(let i=0;i<Math.min(chapter.n,structures.length);i++){
       if(!isVisible(i))continue;
       const s=structures[i];const name=String(s?.name||'').trim();
       if(!name||!s||!Number.isInteger(s.index)||s.index!==i)continue;
       { // Chapter-aware candidates: retain eligible structure variants in each chapter.
-        raw.push({key:`s:${i}`,type:'structure',s:i,chapter:ci,name,
+         raw.push({key:`s:${i}`,type:'structure',s:i,chapter:ci,name:groupMuscles&&s.system==='muscular'?(wholeNameByIndex.get(i)||name):name,
           system:s.system||'',tissue:s.tissue||'',side:s.side||''});
         seenStructure.add(i);
       }
     }
-    for(const label of (chapter.labels||[])){
+     for(const label of (chapter.labels||[])){
+       if(groupMuscles&&label?.mg)continue; // old whole-muscle labels are not duplicate questions
       if(!label||!Number.isInteger(label.s)||label.s<0||label.s>=structures.length||label.s>=chapter.n||!isVisible(label.s))continue;
       const s=structures[label.s];const name=String(label.t||'').trim();
       if(!s||!name||!label.qi||!/^q-[0-9A-Za-z-]{4,62}$/.test(label.qi))continue;

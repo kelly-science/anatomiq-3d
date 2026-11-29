@@ -4,7 +4,7 @@
 // ANATOMIQ_LABEL_ORDER_242 — label list order only; label occlusion BVH left unchanged.
 import {reorderLabels} from './label-reorder-242.js?rev=242';
 import {resolveMuscleGroups} from './muscle-groups-270.mjs?rev=270-native-muscles-local'; // ANATOMIQ_MUSCLE_GROUPS_270_STAGE1
-import {createGuidedLessons} from './guided-lessons-269j.mjs?rev=311-multi-identify&highlight=313&hotspot=315&restart=317&report=320&successfullscreen=321&reportsave=322&hold=329&whole=330';
+import {createGuidedLessons} from './guided-lessons-269j.mjs?rev=311-multi-identify&highlight=313&hotspot=315&restart=317&report=320&successfullscreen=321&reportsave=322&hold=329&whole=330&grouping=385';
 import {createGuidedFlasher} from './guided-visuals-293.mjs?rev=295&fullscreen=305&highlight=313&priority=314&hold=329&whole=330';
 import {createGuidedEditorVisuals343} from './guided-editor-visuals-343.mjs?rev=343'; // ANATOMIQ_ACTIVITY_VISUAL_SCOPE_343 // ANATOMIQ_STUDENT_VISUAL_CUES_293
 import {createHotspotFeedbackController} from './hotspot-feedback-315.mjs?rev=315&size=316'; // ANATOMIQ_HOTSPOT_MOTION_315
@@ -20,7 +20,7 @@ import {installVertebraPilot} from './vertebra-detail-264.mjs?rev=264'; // ANATO
 import {installSkeletalGeometryUpgrade} from './skeletal-geometry-265.mjs?rev=268b'; // ANATOMIQ_SKELETAL_SOURCE_DETAIL_265
 import {createTriquetrumEntries} from './triquetrum-extension.mjs?rev=245'; // ANATOMIQ_TRIQUETRUM_244
 import {createOcclusionIndex} from './label-occlusion-bvh.js?rev=238'; // ANATOMIQ_LABEL_OCCLUSION_BVH_238
-import {normalPractical,newPracticalLabelId,practicalCandidates,practicalAttempt,gradePractical,practicalAnswerName} from './practical-quiz.js?rev=307&pool=349&cloud=360&practicalonly=363&choices=364&questions=379';
+import {normalPractical,newPracticalLabelId,practicalCandidates,practicalAttempt,gradePractical,practicalAnswerName} from './practical-quiz.js?rev=307&pool=349&cloud=360&practicalonly=363&choices=364&questions=379&grouping=385';
 import {renderPracticalReportCard348} from './practical-report-348.mjs?rev=348&report=353'; // ANATOMIQ_PRACTICAL_REPORT_CARD_347
 import {createPracticalWorkspace,normalizeChapterRules,filterPracticalPool,remapChapterRules} from './practical-workspace-336.mjs?rev=336&launch=337&assessment=358&cloud=360&publish=362&practicalonly=363&unified=367&questions=379'; // ANATOMIQ_PRACTICAL_WORKSPACE_336
 import {assessmentChapters,assessmentLessonKey,requestGradedStudentName,hasLocalGradedAttempt,recordLocalGradedAttempt} from './practical-assessment-358.mjs?rev=358';
@@ -204,12 +204,22 @@ let structures = [];
 // ANATOMIQ_MUSCLE_GROUPS_270_STAGE1: Read-only parent groups from source-native muscle mesh names.
 // All IDs stay intact; group multi-selection is transient, labels use native group anchors.
 let muscleGroups=[];
+// ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385: saved per-chapter identification policy only.
+let chapterMuscleGroupsEnabled=false;
+function anat385GroupForStructure(index){
+  if(!chapterMuscleGroupsEnabled||!Number.isInteger(index))return null;
+  return muscleGroups.find(g=>g.ready&&g.members.some(m=>m.index===index))||null;
+}
+function anat385NameForStructure(index){
+  const g=anat385GroupForStructure(index);
+  return g?practicalAnswerName(g.name):(structures[index]?.name||null);
+}
 let activeMuscleGroup=null;
 let muscleGroupPanelOpen=true; // ANATOMIQ_WHOLE_MUSCLES_VISIBLE_270 — show catalog expanded on first use
 function muscleGroupSelect(group){
   if(!group.ready || (!teacherMode && (!studentPermissions.st||!studentPermissions.sn||practicalActive)))return;
   const eligible=group.members.filter(s=>chapterStructureVisible(s)&&s.mesh.visible);
-  if(eligible.length!==group.members.length){showToast('Reveal all muscle parts before selecting the whole muscle.');return;}
+  if(!eligible.length||(eligible.length!==group.members.length&&!(chapterMuscleGroupsEnabled&&!teacherMode))){showToast('Reveal muscle portions before selecting the whole muscle.');return;}
   clearMultiHighlights();multiSelectedIndices.clear();
   for(const s of eligible)multiSelectedIndices.add(s.index);
   isolated=false;activeMuscleGroup=group.name;setSelection(eligible[0],true);focusSelected();
@@ -257,7 +267,7 @@ function nativeMuscleVisibleGroups(query=''){
   if(!teacherMode && (!['muscular','systems'].includes(mode)||!studentPermissions.st||!studentPermissions.sn||practicalActive))return [];
   const text=String(query).toLowerCase();
   return muscleGroups.filter(g=>
-    (teacherMode || (g.ready&&g.members.every(s=>chapterStructureVisible(s)&&s.mesh.visible))) &&
+    (teacherMode || (g.ready&&(chapterMuscleGroupsEnabled?g.members.some(s=>chapterStructureVisible(s)&&s.mesh.visible):g.members.every(s=>chapterStructureVisible(s)&&s.mesh.visible)))) &&
     (!text||g.name.toLowerCase().includes(text)||g.members.some(s=>s.name.toLowerCase().includes(text))));
 }
 function renderNativeMuscleCatalog(frag,groups,createPart){
@@ -273,12 +283,12 @@ function renderNativeMuscleCatalog(frag,groups,createPart){
     const item=document.createElement('div');item.className='anat270-native-entry';
     const row=document.createElement('div');row.className='anat270-native-row';
     const choose=document.createElement('button');choose.type='button';choose.className='bone-item anat270-native-select';
-    choose.textContent=group.name+(group.starred?' ★':'');
+    choose.textContent=(chapterMuscleGroupsEnabled&&!teacherMode?practicalAnswerName(group.name):group.name)+(group.starred?' ★':''); // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
     choose.setAttribute('aria-label','Select whole muscle: '+group.name);
     choose.setAttribute('aria-pressed',String(activeMuscleGroup===group.name));
     if(activeMuscleGroup===group.name)choose.classList.add('active');
     const shown=group.members.filter(s=>chapterStructureVisible(s)&&s.mesh.visible).length;
-    choose.disabled=!group.ready||!group.members.every(chapterStructureVisible);
+    choose.disabled=!group.ready||(teacherMode||!chapterMuscleGroupsEnabled?!group.members.every(chapterStructureVisible):!shown);
     choose.title=!group.ready?'Source muscle components could not be resolved.':choose.disabled?'This chapter hides one or more portions. Choose Reveal portions.':'Select all '+group.members.length+' muscle portions';
     choose.addEventListener('click',()=>{muscleGroupSelect(group);renderList();});
     row.append(choose);item.append(row);
@@ -289,9 +299,8 @@ function renderNativeMuscleCatalog(frag,groups,createPart){
         const reveal=document.createElement('button');reveal.type='button';reveal.textContent='Reveal portions';
         reveal.addEventListener('click',()=>{muscleGroupReveal(group);renderList();});actions.append(reveal);
       }
-      const label=document.createElement('button');label.type='button';label.textContent='+ Whole-muscle label';
-      label.disabled=!group.ready||shown!==group.members.length;
-      label.addEventListener('click',()=>muscleGroupCreateLabel(group));actions.append(label);
+      // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385: no new whole-muscle labels; use chapter identification mode.
+      // Previously saved multi-anchor labels remain readable and editable.
       item.append(actions);
     }
     const parts=document.createElement('details');parts.className='anat270-native-parts';
@@ -300,7 +309,7 @@ function renderNativeMuscleCatalog(frag,groups,createPart){
       if(!teacherMode && !chapterStructureVisible(member))continue;
       parts.append(createPart(member));
     }
-    item.append(parts);root.append(item);
+    if(teacherMode||!chapterMuscleGroupsEnabled)item.append(parts);root.append(item); // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
   }
   frag.append(root);
 }
@@ -404,11 +413,12 @@ const guided=createGuidedLessons({
   // chapterStructureVisible ignores temporary inspection masks and respects this chapter's
   // system layers, hidden structures, tissue options and unavailable/deferred assets.
   getTargets:()=>[
-    ...labels.filter(l=>chapterStructureVisible(structures[l.s])).map(l=>({key:'l:'+l.qi,label:'Teacher label: '+l.t})),
-    ...muscleGroups.filter(g=>g.ready&&g.members.every(chapterStructureVisible)).map(g=>({key:'g:'+g.id,label:'Whole muscle: '+g.name})),
-    ...structures.filter(s=>chapterStructureVisible(s)).map(s=>({key:'s:'+s.index,label:'Structure: '+s.name+(s.side&&s.side!=='midline'?' ('+s.side+')':'')}))
+    ...labels.filter(l=>chapterStructureVisible(structures[l.s])&&!(chapterMuscleGroupsEnabled&&l.mg)).map(l=>({key:'l:'+l.qi,label:'Teacher label: '+l.t})), // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
+    ...muscleGroups.filter(g=>g.ready&&(chapterMuscleGroupsEnabled?g.members.some(chapterStructureVisible):g.members.every(chapterStructureVisible))).map(g=>({key:'g:'+g.id,label:'Whole muscle: '+practicalAnswerName(g.name)})), // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
+    ...structures.filter(s=>chapterStructureVisible(s)&&!(chapterMuscleGroupsEnabled&&anat385GroupForStructure(s.index))).map(s=>({key:'s:'+s.index,label:'Structure: '+s.name+(s.side&&s.side!=='midline'?' ('+s.side+')':'')})) // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
   ],
-  getMuscleGroup:(id)=>muscleGroups.find(g=>g.id===id&&g.ready)||null,
+   getMuscleGroup:(id)=>muscleGroups.find(g=>g.id===id&&g.ready)||null,
+   getMuscleGroupForStructure:(index)=>anat385GroupForStructure(index), // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
   // Only real, on-screen chapter structures may be manipulated by the guided student.
   investigationAction:(action,index)=>{
     const s=structures[index];
@@ -467,7 +477,7 @@ const guided=createGuidedLessons({
   showStudentHotspot:(point,correct)=>__anat277ShowFeedback(point,correct),
   clearStudentHotspot:()=>__anat277ClearFeedback(),
   resetChapterScene:async()=>{if(await studentHistoryCommand('reset')!==true)throw Error('Scene reset was blocked or failed.');return true;},
-  getStructureName:index=>structures[index]?.name||null,
+  getStructureName:index=>anat385NameForStructure(index), // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
   onTeacherChange:()=>queueDraft(),goChapter:(index)=>switchChapter(index) /* ANATOMIQ_RESTART_AUDIT_317: await chapter transition */,notify:showToast
 });
 // ANATOMIQ_ACTIVITY_VISUAL_SCOPE_343 — ephemeral editor visual state only.
@@ -1333,6 +1343,18 @@ window.addEventListener('anatomiq:skeletal-preset',event=>applySkeletonDivision(
 
 function setSelection(s,preserveMulti=false){
   clearMultiHighlights();
+  // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385: a student click selects all visible portions.
+  if(!teacherMode&&!practicalActive&&s?.system==='muscular'&&chapterMuscleGroupsEnabled){
+    const g=anat385GroupForStructure(s.index);
+    if(g){
+      const visible=g.members.filter(m=>chapterStructureVisible(m)&&m.mesh.visible);
+      if(visible.length){
+        activeMuscleGroup=practicalAnswerName(g.name);multiSelectedIndices.clear();
+        for(const member of visible)multiSelectedIndices.add(member.index);
+        preserveMulti=true;
+      }
+    }
+  }
   if(!preserveMulti){activeMuscleGroup=null;multiSelectedIndices.clear();if(teacherMode&&s)multiSelectedIndices.add(s.index);multiListAnchor=null;}
   if(selected){
     selected.mesh.material=displayMaterial(selected);
@@ -1346,7 +1368,7 @@ function setSelection(s,preserveMulti=false){
     if(displayMaterial(s))highlightSelection(s);
     elements.noSelection.hidden=true;
     elements.selectionContent.hidden=false;
-    elements.selName.textContent=activeMuscleGroup&&multiSelectedIndices.size>1?activeMuscleGroup:teacherMode&&multiSelectedIndices.size>1?`${multiSelectedIndices.size} structures selected`:s.name;
+    elements.selName.textContent=activeMuscleGroup&&multiSelectedIndices.size>0?activeMuscleGroup:teacherMode&&multiSelectedIndices.size>1?`${multiSelectedIndices.size} structures selected`:s.name;
     elements.selSide.textContent=(s.side==='midline'?'Midline':s.side[0].toUpperCase()+s.side.slice(1)+' side')+' · '+s.tissue;
     elements.selCategory.textContent=s.system==='ocular'?'SPECIAL SENSES · EYE':(s.system==='connective'||isBaseConnective(s))?'CONNECTIVE TISSUE':s.system==='cardiovascular'?'CARDIOVASCULAR SYSTEM':s.system==='respiratory'?'RESPIRATORY SYSTEM':s.system==='nervous'?'NERVOUS SYSTEM':s.system==='digestive'?'DIGESTIVE SYSTEM':s.system==='muscular'?(s.layer==='deep muscles'?'DEEP MUSCULAR SYSTEM':'SUPERFICIAL MUSCULAR SYSTEM'):s.tissue==='tooth'?'DENTAL ANATOMY':s.tissue==='cartilage'?'CARTILAGE':'SKELETAL SYSTEM';
     elements.selDesc.textContent=anat249Description(s);
@@ -3049,7 +3071,7 @@ function snapshotScene(){
   return validateScene({
     v:1,m:mode,n:structures.length,f:sceneFingerprint,
     b:makeVisibilityBits(visible),t:$('scene-title').value.trim()||'Untitled anatomy scene',
-    lm:$('student-label-mode').value,x:$('student-explore').checked,
+     lm:$('student-label-mode').value,x:$('student-explore').checked,gm:chapterMuscleGroupsEnabled, // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
     te:elements.teeth.checked,ca:elements.cartilage.checked,
     sb:systemLayers.skeletal,dm:systemLayers.deep,sm:systemLayers.superficial,dg:systemLayers.digestive,cv:systemLayers.cardiovascular,rs:systemLayers.respiratory,nv:systemLayers.nervous,ur:systemLayers.urinary,ly:systemLayers.lymphatic,cn:systemLayers.connective,cm:connectiveAvailable,ey:systemLayers.nervous,ci:!legacyConnectiveVisibilityPending,ro:respiratoryOpacity,hd:detailEnabled && (mode==='digestive'||(mode==='systems' && systemLayers.digestive)),
     cam:(teacherMode ? anat263StartForScene() : (cardioPreviewCamera||(divisionScope&&divisionSavedCamera?divisionSavedCamera:[...camera.position.toArray(),...controls.target.toArray()]))).map(n=>round(n,5)),
@@ -3315,6 +3337,27 @@ function anat250EditChapterTitle(index,button){
   editor.addEventListener('blur',()=>finish(true),{once:true});
 }
 
+// ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385: chapter-scoped teaching level, not mesh rewriting.
+function anat385RenderChapterOption(){
+  if(!teacherMode)return;
+  const host=$('teacher-chapter-list');if(!host)return;
+  let row=$('anat385-muscle-group-option');
+  if(!row){
+    row=document.createElement('label');row.id='anat385-muscle-group-option';
+    row.className='anat385-muscle-group-option';
+    const input=document.createElement('input');input.type='checkbox';input.id='anat385-muscle-group-toggle';
+    const copy=document.createElement('span');copy.innerHTML='<strong>Identify whole muscles</strong><small>Use one name for all portions of a muscle in this chapter, including Practical questions.</small>';
+    row.append(input,copy);host.after(row);
+    input.addEventListener('change',()=>{
+      if(!teacherMode||!chapters[activeChapter])return;
+      chapterMuscleGroupsEnabled=input.checked;
+      chapters[activeChapter].gm=input.checked;
+      queueDraft();renderList();renderPracticalEditor();guided.renderTeacher();renderAnnotations();
+      showToast(input.checked?'Whole-muscle identification enabled for this chapter.':'Detailed muscle portions enabled for this chapter.');
+    });
+  }
+  row.querySelector('input').checked=chapterMuscleGroupsEnabled;
+}
 function renderChapterUI(){
   syncGuidedAccess();
   const count=chapters.length;
@@ -3364,7 +3407,8 @@ function renderChapterUI(){
     remove.addEventListener('click',()=>deleteChapter(i));row.append(remove);
     list.append(row);
   });
-  $('add-chapter').disabled=count>=MAX_CHAPTERS;
+   anat385RenderChapterOption();
+   $('add-chapter').disabled=count>=MAX_CHAPTERS;
   $('duplicate-chapter').disabled=count>=MAX_CHAPTERS;
 }
 function polishCaptureChapter(){
@@ -3948,8 +3992,9 @@ function polishRenderStudentLabels(){
   toggle.setAttribute('aria-pressed',String(polishStudentLabelsVisible));
   list.replaceChildren();
   if(!listAllowed || !studentLabelListExpanded)return;
-  labels.forEach((label,i)=>{
-    const item=document.createElement('button');item.type='button';item.className='polish-student-label-item';
+   labels.forEach((label,i)=>{
+     if(chapterMuscleGroupsEnabled&&label.mg)return; // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
+     const item=document.createElement('button');item.type='button';item.className='polish-student-label-item';
     item.textContent=`${i+1}. ${labelMode==='reveal'?'Label '+(i+1):label.t}${label.d||label.u?'  ⓘ':''}`;
     item.title='Focus this label'+(label.d||label.u?' and open its details':'');
     item.addEventListener('click',()=>polishFocusLabel(label,i));
@@ -4093,8 +4138,9 @@ function renderLabelEditor(){
 }
 function renderAnnotations(){
   markers.clear();labelContainer.replaceChildren();labelSVG.replaceChildren();
-  labels.forEach((label,i)=>{
-    const marker=document.createElement('button');
+   labels.forEach((label,i)=>{
+     if(!teacherMode&&chapterMuscleGroupsEnabled&&label.mg)return; // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385: hide legacy auto labels, do not delete
+     const marker=document.createElement('button');
     marker.className='anatomy-label';marker.type='button';
     marker.setAttribute('aria-label',!teacherMode && labelMode==='hidden' ? `Annotation ${i+1} hidden` : `Anatomical annotation ${i+1}: ${label.t}`);
     const number=document.createElement('span');number.className='callout-number';number.textContent=String(i+1);
@@ -4247,7 +4293,8 @@ async function applyScene(saved){
     elements.teeth.checked=saved.te;
     elements.cartilage.checked=saved.ca;
     $('scene-title').value=saved.t;
-    $('student-label-mode').value=saved.lm;
+     chapterMuscleGroupsEnabled=saved.gm===true; // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
+     $('student-label-mode').value=saved.lm;
     $('student-explore').checked=saved.x;
     labelMode=saved.lm;
     studentExplore=teacherMode ? saved.x : (studentPermissions.ex && saved.x || studentPermissions.ex);
@@ -4886,7 +4933,7 @@ $('new-project').addEventListener('click',()=>{
   clearTimeout(draftTimeout);cancelPlacing();cancelPainting();
   restoreBonePaint([]);polishRestoreFade([]);structureNoteOverrides.clear();
   githubEditingRef=null;libraryLessonId=null;lastLibrarySnapshot=null;noteLibraryState('Not yet saved to the library.');
-  chapters=[];activeChapter=0;practicalConfig=normalizePracticalTargetDisplay(null);practicalNewLabelExpand=null;
+  chapterMuscleGroupsEnabled=false;chapters=[];activeChapter=0;practicalConfig=normalizePracticalTargetDisplay(null);practicalNewLabelExpand=null;
   publishPermissions={...STUDY_PERMISSIONS};showPublishPermissions(publishPermissions);labels=[];labelMode='shown';studentExplore=false;$('student-label-mode').value=labelMode;$('student-explore').checked=false;
   $('project-title').value='Skull exploration';$('scene-title').value='Skull: Exterior';
   Object.assign(systemLayers,{skeletal:true,deep:false,superficial:true,digestive:false,cardiovascular:false,respiratory:false,nervous:false,urinary:false,lymphatic:false,connective:true,ocular:false});
@@ -4946,7 +4993,7 @@ window.__AnatomIQWorkspaceBridge={
     restoreBonePaint([]);polishRestoreFade([]);structureNoteOverrides.clear();
     githubEditingRef=null;libraryLessonId=null;lastLibrarySnapshot=null;
     noteLibraryState('Not yet saved to the library.');
-    chapters=[];activeChapter=0;practicalConfig=normalizePracticalTargetDisplay(null);practicalNewLabelExpand=null;
+    chapterMuscleGroupsEnabled=false;chapters=[];activeChapter=0;practicalConfig=normalizePracticalTargetDisplay(null);practicalNewLabelExpand=null;
     publishPermissions={...STUDY_PERMISSIONS};showPublishPermissions(publishPermissions);
     labels=[];labelMode='shown';studentExplore=false;
     $('student-label-mode').value=labelMode;$('student-explore').checked=false;
@@ -5551,7 +5598,7 @@ function practicalUpdateQuestionCallout(){
 function practicalPool(){
   if(!sceneRoot)return [];
   const current=teacherMode ? snapshotScene() : chapters[activeChapter];
-  return practicalCandidates(chapters.map((ch,i)=>teacherMode&&i===activeChapter?current:ch),structures);
+   return practicalCandidates(chapters.map((ch,i)=>teacherMode&&i===activeChapter?current:ch),structures,muscleGroups); // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
 }
 // A displayed question may represent several left/right anatomy IDs. The
 // teacher uses one checkbox to enable/disable the complete answer group.

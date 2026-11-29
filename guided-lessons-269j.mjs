@@ -127,7 +127,7 @@ export function validateGuided(input, count){
 export function progressKey(project){
   // Content-derived key: new/edited published lesson won't accidentally inherit old answers.
   const seed=JSON.stringify({t:project.t,guided:project.guided,
-    chapters:project.chapters?.map(c=>({t:c.t,f:c.f,n:c.n,labels:c.labels?.map(l=>[l.qi,l.s,l.t])}))});
+     chapters:project.chapters?.map(c=>({t:c.t,f:c.f,n:c.n,gm:c.gm===true,labels:c.labels?.map(l=>[l.qi,l.s,l.t])}))});
   let hash=2166136261;
   for(let i=0;i<seed.length;i++){hash^=seed.charCodeAt(i);hash=Math.imul(hash,16777619);}
   return `anatomiq-guided-v1-${(hash>>>0).toString(36)}`;
@@ -933,7 +933,11 @@ if(heading)heading.textContent=`Chapter ${api.getChapter()+1} activities`;
     // ANATOMIQ_MULTI_IDENTIFY_311 — correct clicks mark checklist items; no hide action.
     if(Array.isArray(a.targetStructures)){
       const prior=answers()[a.id]||{};
-      const outcome=recordIdentifySelection(a,prior,index,api.getStructureName?.(index));
+       // Map a click to an already-selected target in the same whole-muscle group.
+       const group=api.getMuscleGroupForStructure?.(index);
+       const equivalent=group&&a.targetStructures.find(i=>group.members.some(m=>m.index===i));
+       const matched=Number.isInteger(equivalent)?equivalent:index;
+       const outcome=recordIdentifySelection(a,prior,matched,api.getStructureName?.(index)); // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
       if(outcome.blocked||outcome.duplicate)return true;
       studentProgress.answers[a.id]=outcome.evidence;
       if(outcome.accepted&&a.persistentIdentifyHighlights===true&&a.targetStructures.length>1){
@@ -959,7 +963,8 @@ if(heading)heading.textContent=`Chapter ${api.getChapter()+1} activities`;
     const groupAnchors=Array.isArray(chosenLabel?.g)&&chosenLabel.g.length?chosenLabel.g:null;
     const nativeGroup=a.targetGroup?api.getMuscleGroup(a.targetGroup):null;
     let valid=nativeGroup?nativeGroup.members.some(s=>s.index===index):
-      groupAnchors?[chosenLabel.s,...groupAnchors.map(v=>v.s)].includes(index):index===a.targetStructure;
+       groupAnchors?[chosenLabel.s,...groupAnchors.map(v=>v.s)].includes(index):
+       (index===a.targetStructure || (api.getMuscleGroupForStructure?.(a.targetStructure)?.members.some(m=>m.index===index)??false)); // ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385
     if(valid&&a.targetLabel&&!groupAnchors){const label=api.getLabel(a.targetLabel);const anchor=api.getLabelAnchor(a.targetLabel);
       if(!label||!anchor||!point)valid=false;
       else {const camera=api.getCamera();const rect=api.getCanvasRect();

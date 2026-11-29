@@ -1,6 +1,6 @@
 {
-  "version": "2.2.164",
+  "version": "2.2.165",
   "channel": "experimental",
   "published": "2026-11-29",
-  "notes": "Match appended platysma and buccinator to existing Écorché muscle appearance; no geometry, lesson, catalog, or assessment changes."
+  "notes": "Chapter-scoped whole-muscle identification for Student View, Guided Identify and Practicals; legacy group labels retained read-only."
 }
