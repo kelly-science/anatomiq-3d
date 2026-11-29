@@ -1,6 +1,6 @@
 {
-  "version": "2.2.163",
+  "version": "2.2.164",
   "channel": "experimental",
-  "published": "2026-11-13",
-  "notes": "Append four BodyParts3D platysma and buccinator meshes with stable indices and registered alignment; preserves historical lesson fingerprints."
+  "published": "2026-11-29",
+  "notes": "Match appended platysma and buccinator to existing Écorché muscle appearance; no geometry, lesson, catalog, or assessment changes."
 }

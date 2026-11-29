@@ -14,7 +14,7 @@ import {createChapterCarousel,chapterSlideDirection} from './chapter-carousel-25
 import {createLiveChapterCarousel} from './chapter-live-carousel-256.mjs?rev=269h-label-cascade'; // ANATOMIQ_CAROUSEL_SPRING_259 // ANATOMIQ_LIVE_CHAPTER_CAROUSEL_256 // ANATOMIQ_CHAPTER_CAROUSEL_255 // ANATOMIQ_CHAPTER_IRIS_254
 import * as THREE from 'three';
 import {applyApprovedFacialAlignment} from './facial-muscle-alignment-271.mjs?rev=271-facial-pose'; // ANATOMIQ_APPROVED_FACIAL_ALIGNMENT_271
-import {loadMuscleExtension383,registerMuscleExtension383} from './muscle-extension-383.mjs?rev=383'; // ANATOMIQ_MUSCLE_EXTENSION_383
+import {loadMuscleExtension383,registerMuscleExtension383} from './muscle-extension-383.mjs?rev=384'; // ANATOMIQ_MUSCLE_EXTENSION_383
 import {createCinematicDepthOfField} from './cinematic-dof-268.mjs?rev=motionblur279b&defaults=306'; // ANATOMIQ_STABLE_DOF_268
 import {installVertebraPilot} from './vertebra-detail-264.mjs?rev=264'; // ANATOMIQ_VERTEBRA_PILOT_264
 import {installSkeletalGeometryUpgrade} from './skeletal-geometry-265.mjs?rev=268b'; // ANATOMIQ_SKELETAL_SOURCE_DETAIL_265
