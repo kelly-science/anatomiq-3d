@@ -70,7 +70,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.163'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.166'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 
 const REMOTE_MODEL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
@@ -1844,6 +1844,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guided.isTeacherPai
 let press={x:0,y:0};
 renderer.domElement.addEventListener('pointerdown',event=>{press={x:event.clientX,y:event.clientY};});
 renderer.domElement.addEventListener('pointerup',event=>{
+    if(document.body.classList.contains('anatlab-local'))return; // ANATOMIQ_LAB_NATIVE_PICK_GUARD_389
+
   if(!sceneRoot || Math.hypot(event.clientX-press.x,event.clientY-press.y)>6)return;
   const rect=renderer.domElement.getBoundingClientRect();
   pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
@@ -2575,6 +2577,29 @@ async function loadAnatomy(){
       }
     }
     await initializeStudioScene();
+    // ANATOMIQ_LAB_RELEASE_396 — static GitHub Pages release.
+    const aqLabQuery396 = new URLSearchParams(location.search);
+    const aqLabSchool396 = aqLabQuery396.get('anatomyLab') === '1' && aqLabQuery396.get('labSchool') === '1';
+    const aqLabHost396 = ['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
+    if (teacherMode && aqLabHost396 && !aqLabSchool396) {
+      import('./anatomy-lab/lab-studio-editor.mjs?rev=396')
+        .then(m=>m.initAnatomyLabTeacherEditor387())
+        .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=396')
+        .then(m=>m.initAnatomyLabPublisher388())
+        .catch(e=>console.warn('Anatomy Lab publisher:',e));
+    }
+    if (aqLabHost396 && aqLabQuery396.get('anatomyLab') === '1' && (aqLabSchool396 || teacherMode)) {
+      import('./anatomy-lab/lab.mjs?rev=396').then(m=>m.startLab386({
+        THREE,scene,structures,camera,controls,renderer,
+        getMuscleGroups:()=>muscleGroups,
+        isChapterVisible:(s)=>chapterStructureVisible(s),
+        chapterName:()=>chapters[activeChapter]?.name||chapters[activeChapter]?.title||('Chapter '+(activeChapter+1)),
+        invalidate:()=>invalidate(4),
+        clearNativeSelection:()=>setSelection(null)
+      })).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
+    }
+
     if(!sceneRoot||!structures.length)throw new Error('3D anatomy is not yet ready.');
     if(!teacherMode){
       window.__AnatomIQStudentReadiness={stage:'ready',attempt:studentStartupAttempts+1,maxAttempts:3,structures:structures.length};
@@ -4693,6 +4718,8 @@ $('cloud-publish').addEventListener('click',async()=>{
     }catch(error){console.warn('GitHub publish succeeded; local library save failed:',error);}
     // Always show BOTH links with unambiguous labels.
     $('cloud-student-url').value=standardStudentLink;
+    window.dispatchEvent(new CustomEvent('anatomiq:cloud-published',{detail:{lessonUrl:standardStudentLink}})); // ANATOMIQ_LAB_PUBLISH_388
+
     $('cloud-embed-url').value=studentLink(canonicalBase,r,{embed:true});
     $('aiq285-tracked-url').value=trackedStudentLink;
     $('aiq285-tracked-results').hidden=!selectedTracking;

@@ -1,0 +1,278 @@
+/* AnatomIQ 386 local-only: separate preview shell; never shipped to main app. */
+body.anatlab-local{overflow:hidden!important;background:#0d1922!important}
+body.anatlab-local #canvas-container{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:5000!important;background:#122331!important;overflow:hidden!important}
+body.anatlab-local #canvas-container canvas{display:block!important;width:100%!important;height:100%!important}
+#anatlab-local-386{--al-bg:#13242d;--al-panel:rgba(17,32,42,.975);--al-soft:#1f3542;--al-stroke:#375360;--al-txt:#edf6f7;--al-muted:#a5bac3;--al-brand:#78d8c7;position:fixed;inset:0;z-index:5100;display:block;color:var(--al-txt);font:14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;color-scheme:dark;box-sizing:border-box}
+#anatlab-local-386 *,#anatlab-local-386 *::before,#anatlab-local-386 *::after{box-sizing:border-box}
+#anatlab-local-386 button,#anatlab-local-386 input,#anatlab-local-386 select,#anatlab-local-386 textarea{font:inherit}
+#anatlab-local-386 button{cursor:pointer;transition:background .12s ease, border-color .12s ease;}
+#anatlab-local-386 button:focus-visible,#anatlab-local-386 input:focus-visible,#anatlab-local-386 select:focus-visible,#anatlab-local-386 textarea:focus-visible{outline:2px solid #97efd7;outline-offset:2px}
+#anatlab-local-386 .al-head{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 23px;background:rgba(13,27,36,.97);border-bottom:1px solid #3b535f;box-shadow:0 3px 20px #0003;pointer-events:auto}
+#anatlab-local-386 .al-brand{display:flex;align-items:center;gap:12px;min-width:210px}
+#anatlab-local-386 .al-brand strong{font-size:17px;letter-spacing:-.03em;display:block}
+#anatlab-local-386 .al-brand small{font-size:11px;color:var(--al-muted);display:block;margin-top:2px}
+#anatlab-local-386 .al-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#20554f;color:#aaf4de;font-size:26px}
+#anatlab-local-386 .al-tabs{display:flex;gap:5px;padding:4px;border-radius:99px;background:#223744;border:1px solid #385361;}
+#anatlab-local-386 .al-tabs button{border:0;border-radius:99px;background:transparent;color:#acc4ce;padding:9px 14px;white-space:nowrap;font-size:12px;font-weight:700}
+#anatlab-local-386 .al-tabs button.active{background:#3b7a76;color:white}
+#anatlab-local-386 button.al-outline{background:#233945;border:1px solid #4a6773;color:#f1ffff;border-radius:12px;padding:9px 13px;font-weight:650;white-space:nowrap}
+#anatlab-local-386 .al-panel{position:absolute;top:86px;bottom:58px;width:min(330px,30vw);background:var(--al-panel);border:1px solid var(--al-stroke);border-radius:18px;box-shadow:0 16px 35px #0005;pointer-events:auto;padding:18px;display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#526c76 transparent}
+#anatlab-local-386 .al-left{left:15px}
+#anatlab-local-386 .al-right{right:15px;width:min(338px,32vw);}
+#anatlab-local-386 .al-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#75cdbd;text-transform:uppercase}
+#anatlab-local-386 h2{font-size:18px;line-height:1.2;margin:6px 0 9px;color:#f1f9f9;letter-spacing:-.03em}
+#anatlab-local-386 .al-side-head p,#anatlab-local-386 .al-muted{color:var(--al-muted);font-size:12px;line-height:1.5;margin:8px 0 15px}
+#anatlab-local-386 .al-field{display:flex;flex-direction:column;gap:7px;color:#c6dbe2;font-size:12px;font-weight:650;margin-top:12px}
+#anatlab-local-386 select,#anatlab-local-386 input[type=search],#anatlab-local-386 input[type=number],#anatlab-local-386 textarea{min-width:0;max-width:100%;width:100%;border-radius:10px;border:1px solid #4c6573;background:#1a303d;color:#f5f9fd;padding:11px;font-size:13px;outline:none}
+#anatlab-local-386 textarea{resize:vertical;line-height:1.4;max-height:140px}
+#anatlab-local-386 .al-list-head{display:flex;align-items:center;justify-content:space-between;margin:17px 0 8px;font-size:12px;color:#b6cbd4}
+#anatlab-local-386 .al-list-head button{border:0;background:transparent;color:#85d7c7;font-size:11px}
+#anatlab-local-386 .al-scroll{flex:1;overflow-y:auto;min-height:70px;border-radius:12px;background:#10252f;border:1px solid #2c4350;padding:6px;scrollbar-width:thin}
+#anatlab-local-386 .al-muscle-row{display:flex;text-align:left;align-items:center;gap:8px;width:100%;border-radius:10px;padding:10px 9px;margin-bottom:3px;border:1px solid transparent;background:transparent;color:#e4edef;min-height:56px}
+#anatlab-local-386 .al-muscle-row:hover{background:#223f4c}
+#anatlab-local-386 .al-muscle-row.active{background:#214b49;border-color:#5faaa0}
+#anatlab-local-386 .al-muscle-text{min-width:0;flex:1}
+#anatlab-local-386 .al-muscle-name{font-size:12px;font-weight:750;white-space:normal;overflow-wrap:anywhere}
+#anatlab-local-386 .al-muscle-meta{font-size:10px;color:#94b1bd;margin-top:3px}
+#anatlab-local-386 .al-mini-pill{width:23px;height:23px;border:1px solid #527987;border-radius:50%;display:grid;place-items:center;color:#b8ebdd;font-weight:750;flex-shrink:0}
+#anatlab-local-386 .al-mini-pill.done{background:#2d7564;border-color:#2d7564}
+#anatlab-local-386 .al-empty{font-size:12px;color:#acc1c8;padding:16px}
+#anatlab-local-386 .al-left-foot{font-size:10px;color:#a0b9c4;margin-top:10px;line-height:1.4}
+#anatlab-local-386 .al-right #al-right-body{overflow:auto;min-height:0;padding:0 3px 6px 0}
+#anatlab-local-386 .al-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+#anatlab-local-386 .al-stat{background:#1f3a45;border:1px solid #3d5865;border-radius:12px;padding:12px;display:grid;gap:5px}
+#anatlab-local-386 .al-stat span{color:#a1b8c3;font-size:11px}
+#anatlab-local-386 .al-stat strong{font-size:20px}
+#anatlab-local-386 .al-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#anatlab-local-386 .al-actions button{flex:1;min-width:118px}
+#anatlab-local-386 .al-right button:not(.al-choice){background:#24434d;border:1px solid #4c6974;color:#eaf8f7;border-radius:11px;padding:10px 12px;font-size:12px;font-weight:700}
+#anatlab-local-386 .al-right button.al-primary{background:#56b9a8;color:#052b28;border-color:#56b9a8}
+#anatlab-local-386 .al-right button.al-danger{background:#382f35;color:#ffd6d2;border-color:#6b4950}
+#anatlab-local-386 .al-right button.al-wide{width:100%;margin-top:10px}
+#anatlab-local-386 .al-right button:hover{filter:brightness(1.1)}
+#anatlab-local-386 .al-instructions{background:#1b333d;border:1px solid #334d5a;border-radius:13px;padding:13px;margin-top:15px;font-size:12px;color:#c3d8df}
+#anatlab-local-386 .al-instructions strong{color:#e6f4f1}
+#anatlab-local-386 .al-instructions p{margin:7px 0}
+#anatlab-local-386 .al-subhead{color:#acd6cb;font-weight:700;font-size:12px}
+#anatlab-local-386 .al-card-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+#anatlab-local-386 .al-right button.al-card-chip{border-radius:99px;padding:6px 11px;min-height:30px;font-size:11px}
+#anatlab-local-386 .al-choices{display:grid;gap:9px;margin:20px 0}
+#anatlab-local-386 button.al-choice{display:block;text-align:left;background:#24404d;border:1px solid #52727e;color:#f2fcfe;border-radius:12px;min-height:49px;padding:12px 14px;font-weight:700}
+#anatlab-local-386 button.al-choice.correct{background:#185846;border-color:#54c4a0}
+#anatlab-local-386 button.al-choice.incorrect{background:#60313b;border-color:#dc7f8b}
+#anatlab-local-386 button.al-choice:disabled{cursor:default;opacity:1}
+#anatlab-local-386 .al-feedback{padding:12px;background:#2a424a;border-radius:12px;font-weight:700}
+#anatlab-local-386 .al-view-hint{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);padding:8px 14px;background:#101d27df;color:#e0eef0;border:1px solid #45626d;border-radius:99px;font-size:11px;pointer-events:none;text-align:center;white-space:nowrap}
+#anatlab-local-386 .al-toast{position:absolute;top:86px;left:50%;transform:translateX(-50%);max-width:min(500px,36vw);text-align:center;background:#1c3b48;border:1px solid #456a76;color:#e6f5f7;padding:9px 15px;border-radius:12px;pointer-events:none;box-shadow:0 10px 25px #0006;font-size:12px}
+#anatlab-local-386 .al-toast[data-type=success]{background:#175847;border-color:#4eb89c}
+#anatlab-local-386 .al-toast[data-type=warn]{background:#574038;border-color:#aa765c}
+#anatlab-local-386 .al-footer{position:absolute;left:0;right:0;bottom:0;min-height:44px;padding:10px 22px;display:flex;gap:18px;align-items:center;background:#0e1c25eF;border-top:1px solid #3c5360;font-size:11px;color:#b5cbd3;pointer-events:none}
+#anatlab-local-386 .al-footer span:first-child{font-weight:800;color:#8bdccb}
+#anatlab-local-386 .al-footer .al-local{margin-left:auto;color:#8faab5}
+@media(max-width:1000px){#anatlab-local-386 .al-panel{width:275px;padding:13px}#anatlab-local-386 .al-right{width:275px}#anatlab-local-386 .al-head{padding:9px}#anatlab-local-386 .al-brand{min-width:150px}#anatlab-local-386 .al-brand small{display:none}#anatlab-local-386 .al-tabs button{padding:8px}}
+@media(max-width:690px){#anatlab-local-386 .al-head{height:98px;flex-wrap:wrap;justify-content:center}#anatlab-local-386 .al-brand{flex:1}#anatlab-local-386 .al-tabs{order:3;flex:1 1 100%;justify-content:center}#anatlab-local-386 .al-panel{top:110px;bottom:65px;width:42vw}#anatlab-local-386 .al-left{left:5px}#anatlab-local-386 .al-right{right:5px}#anatlab-local-386 .al-toast,#anatlab-local-386 .al-view-hint{display:none}}
+@media(prefers-reduced-motion:reduce){#anatlab-local-386 *{transition:none!important}}
+
+/* Quiz mode maximizes model space and hides the muscle-answer tray. */
+#anatlab-local-386[data-mode=quiz] .al-left{display:none}
+
+/* 386r4 — neutral charcoal canvas; lavender marks the current Lab mode. */
+body.anatlab-local{background:#202228!important}
+body.anatlab-local #canvas-container{background:#202228!important}
+body.anatlab-local .topbar,
+body.anatlab-local #studio-menubar,
+body.anatlab-local .studio-menubar,
+body.anatlab-local .workspace-tabs,
+body.anatlab-local .workspace-tab-bar,
+body.anatlab-local .teacher-studio-tabs,
+body.anatlab-local .anat345-tabs,
+body.anatlab-local .mode-tabs,
+body.anatlab-local #left-sidebar,
+body.anatlab-local #info-sidebar,
+body.anatlab-local .viewer-top,
+body.anatlab-local .viewer-bottom,
+body.anatlab-local #chapter-nav,
+body.anatlab-local #anat-guided-student,
+body.anatlab-local #practical-panel,
+body.anatlab-local #label-overlay,
+body.anatlab-local #anat-toggle-details,
+body.anatlab-local #anat-toggle-chapters,
+body.anatlab-local .sidebar-rail,
+body.anatlab-local .anat-ui-chrome{display:none!important;visibility:hidden!important}
+#anatlab-local-386{--al-bg:#202228;--al-panel:rgba(35,37,43,.975);--al-soft:#2a2c33;--al-stroke:#41434c;--al-txt:#f1f0f5;--al-muted:#b0afb9;--al-brand:#cabcf2}
+#anatlab-local-386 .al-head{background:rgba(31,33,39,.98);border-color:#41434a}
+#anatlab-local-386 .al-mark{background:#35313f;color:#cec1f5}
+#anatlab-local-386 .al-tabs{background:#2b2d34;border-color:#42444c}
+#anatlab-local-386 .al-tabs button{color:#b9bac4}
+#anatlab-local-386 .al-tabs button.active{background:#444052;color:#e1d6ff}
+#anatlab-local-386 button.al-outline{background:#303239;border-color:#4c4e57;color:#e6e3ef}
+#anatlab-local-386 .al-kicker{color:#c9b9f3}
+#anatlab-local-386 .al-panel{box-shadow:0 14px 38px #08090d80}
+#anatlab-local-386 h2{color:#f3f2f7}
+#anatlab-local-386 .al-field{color:#cfced7}
+#anatlab-local-386 select,#anatlab-local-386 input[type=search],#anatlab-local-386 input[type=number],#anatlab-local-386 textarea{background:#2c2e35;border-color:#4a4c57;color:#f2f0f9}
+#anatlab-local-386 .al-scroll{background:#1c1e24;border-color:#3c3f48}
+#anatlab-local-386 .al-list-head,#anatlab-local-386 .al-muscle-meta,#anatlab-local-386 .al-left-foot{color:#aeb0ba}
+#anatlab-local-386 .al-muscle-row{color:#ececf0}
+#anatlab-local-386 .al-muscle-row:hover{background:#30323b}
+#anatlab-local-386 .al-muscle-row.active{background:#3a3747;border-color:#9c8ac4}
+#anatlab-local-386 .al-mini-pill{border-color:#62636e;color:#c8b9f0}
+#anatlab-local-386 .al-mini-pill.done{background:#316c58;border-color:#4a9c7a;color:white}
+#anatlab-local-386 .al-list-head button{color:#c4b4eb}
+#anatlab-local-386 .al-stat{background:#2a2c33;border-color:#41434d}
+#anatlab-local-386 .al-stat span{color:#aeafbc}
+#anatlab-local-386 .al-right button:not(.al-choice){background:#303239;border-color:#4e505a;color:#e8e6f0}
+#anatlab-local-386 .al-right button.al-primary{background:#c8b8ee;color:#24202d;border-color:#c8b8ee}
+#anatlab-local-386 .al-right button:disabled{cursor:not-allowed;opacity:.45;filter:none}
+#anatlab-local-386 .al-right button.al-danger{background:#3b3036;color:#ffd0d7;border-color:#68525b}
+#anatlab-local-386 .al-instructions{background:#2a2c33;border-color:#454751;color:#cfced8}
+#anatlab-local-386 .al-instructions strong{color:#f0eef5}
+#anatlab-local-386 .al-subhead{color:#c9b9f3}
+#anatlab-local-386 button.al-choice{background:#30323b;border-color:#51535f;color:#f2f0f9}
+#anatlab-local-386 .al-feedback{background:#30323a}
+#anatlab-local-386 .al-view-hint{background:#202228ef;border-color:#454751;color:#d3d1dd}
+#anatlab-local-386 .al-toast{background:#2d3037;border-color:#555661;color:#eeeeF4}
+#anatlab-local-386 .al-toast[data-type=success]{background:#1f4538;border-color:#4a9c7a;color:#ecfff4}
+#anatlab-local-386 .al-toast[data-type=warn]{background:#49343a;border-color:#a46872;color:#ffebed}
+#anatlab-local-386 .al-toast[hidden],#anatlab-local-386 .al-placement-cue[hidden]{display:none!important}
+#anatlab-local-386 .al-footer{background:#1d1f25ed;border-color:#3d3f48;color:#b4b4c0}
+#anatlab-local-386 .al-footer span:first-child{color:#cfbff4}
+#anatlab-local-386 .al-footer .al-local{color:#9e9fa9}
+#anatlab-local-386 button:focus-visible,#anatlab-local-386 input:focus-visible,#anatlab-local-386 select:focus-visible,#anatlab-local-386 textarea:focus-visible{outline-color:#c5b4f0}
+#anatlab-local-386 .al-placement-cue{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 8px 25px #08020d88)}
+#anatlab-local-386 .al-placement-cue svg{width:100%;height:100%;overflow:visible}
+#anatlab-local-386 .al-cue-circle{fill:#132419ee;stroke:#44e19a;stroke-width:6}
+#anatlab-local-386 .al-cue-check,#anatlab-local-386 .al-cue-cross{fill:none;stroke:#50e6a2;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+#anatlab-local-386 .al-placement-cue .al-cue-cross{display:none}
+#anatlab-local-386 .al-placement-cue.is-incorrect .al-cue-circle{fill:#2e1119ef;stroke:#ff5d73}
+#anatlab-local-386 .al-placement-cue.is-incorrect .al-cue-check{display:none}
+#anatlab-local-386 .al-placement-cue.is-incorrect .al-cue-cross{display:block;stroke:#ff687d}
+#anatlab-local-386 .al-placement-cue.is-active{animation:al-cue-pop .85s ease-out both}
+@keyframes al-cue-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.10)}}
+@media(max-width:690px){#anatlab-local-386 .al-placement-cue{width:94px;height:94px}#anatlab-local-386 .al-toast{display:block;top:100px;max-width:76vw}}
+@media(prefers-reduced-motion:reduce){#anatlab-local-386 .al-placement-cue.is-active{animation:none;opacity:1}}
+
+#anatlab-local-386 button:focus-visible,#anatlab-local-386 input:focus-visible,#anatlab-local-386 select:focus-visible,#anatlab-local-386 textarea:focus-visible{outline-color:#c5b4f0}
+
+/* 386r5 — source-based classroom lists and compact two-card builder controls. */
+#anatlab-local-386 .al-right{
+  position:absolute;right:15px;top:86px;bottom:58px;width:min(338px,32vw);
+  min-height:0;pointer-events:auto;background:transparent;border:0;padding:0;
+  box-shadow:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+}
+#anatlab-local-386 .al-right #al-right-body{display:flex;flex-direction:column;gap:13px;padding:0;overflow:visible}
+#anatlab-local-386 .al-builder-card{
+  flex:0 0 auto;padding:18px;background:var(--al-panel);
+  border:1px solid var(--al-stroke);border-radius:18px;
+  box-shadow:0 12px 32px #090a0e75;
+}
+#anatlab-local-386 .al-builder-card h2{margin:8px 0 12px}
+#anatlab-local-386 .al-builder-card .al-stats{margin:12px 0 13px}
+#anatlab-local-386 .al-progress-track{height:6px;background:#393b44;border-radius:99px;overflow:hidden}
+#anatlab-local-386 .al-progress-fill{height:100%;border-radius:99px;background:#bba9e7;transition:width .25s ease}
+#anatlab-local-386 .al-builder-card .al-actions{margin:16px 0 5px}
+#anatlab-local-386 .al-builder-card .al-muted{margin:4px 0 12px}
+#anatlab-local-386 .al-muscle-row.unavailable{opacity:.52;cursor:not-allowed}
+#anatlab-local-386 .al-mini-pill{display:grid;place-items:center;align-items:center;justify-items:center;line-height:1;position:relative;padding:0;vertical-align:middle}
+#anatlab-local-386 .al-mini-pill.is-add::before,#anatlab-local-386 .al-mini-pill.is-add::after{content:'';position:absolute;left:50%;top:50%;background:currentColor;border-radius:3px;transform:translate(-50%,-50%)}
+#anatlab-local-386 .al-mini-pill.is-add::before{width:11px;height:2px}
+#anatlab-local-386 .al-mini-pill.is-add::after{height:11px;width:2px}
+#anatlab-local-386 .al-mini-pill.unavailable{font-size:13px;opacity:.6}
+@media(max-width:1000px){#anatlab-local-386 .al-right{right:8px;width:275px}}
+@media(max-width:690px){#anatlab-local-386 .al-right{right:5px;top:110px;bottom:65px;width:42vw}#anatlab-local-386 .al-builder-card{padding:12px}}
+
+/* AnatomIQ 388 — classroom completion, quiet toasts and last-mistake warning. */
+#anatlab-local-386 .al-toast{position:fixed!important;left:auto!important;top:auto!important;right:22px!important;bottom:75px!important;z-index:5205!important;max-width:min(420px,calc(100vw - 32px))!important;transform:none!important;animation:al-toast-enter .24s ease-out both;pointer-events:none}
+@keyframes al-toast-enter{from{opacity:0;translate:18px 0}to{opacity:1;translate:0 0}}
+#anatlab-local-386 .al-remaining-placements{margin:9px 0 11px;padding:10px 12px;border:1px solid #4e505a;border-radius:12px;background:#292b32;font-size:13px;font-weight:750;color:#d9d6e2}
+#anatlab-local-386 .al-remaining-placements.is-warning{border-color:#f3838f;color:#ffb3ba;animation:al-remaining-breathe 2.5s ease-in-out infinite}
+@keyframes al-remaining-breathe{0%,100%{background:#312126;box-shadow:0 0 0 0 #ff667700}50%{background:#66303a;box-shadow:0 0 16px 3px #f96b763a}}
+#anatlab-local-386 .al-panel,#anatlab-local-386 .al-right{transition:opacity .6s ease,transform .6s ease;}
+#anatlab-local-386.al-finished .al-panel{opacity:0;transform:translateX(-30px);pointer-events:none}
+#anatlab-local-386.al-finished .al-right{opacity:0;transform:translateX(30px);pointer-events:none}
+#anatlab-local-386.al-finished .al-view-hint{opacity:0}
+#anatlab-local-386 .al-completion{position:fixed;z-index:5200;inset:75px 0 40px;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:25px}
+#anatlab-local-386 .al-completion[hidden]{display:none!important}
+#anatlab-local-386 .al-complete-hero{pointer-events:auto;background:#24262dcf;backdrop-filter:blur(18px);border:1px solid #56515f;border-radius:25px;box-shadow:0 25px 75px #0009;max-width:575px;width:min(575px,95vw);padding:29px;text-align:center}
+#anatlab-local-386 .al-complete-hero h1{font-size:26px;margin:9px 0 2px;color:#f0eafa}
+#anatlab-local-386 .al-complete-hero p{font-size:13px;color:#c8c5d1}
+#anatlab-local-386 .al-success-icon{width:54px;height:54px;display:grid;place-items:center;background:#245340;color:#b5f8d3;border-radius:50%;font-weight:800;font-size:33px;margin:0 auto 12px}
+#anatlab-local-386 .al-completion-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:20px 0}
+#anatlab-local-386 .al-report-actions,#anatlab-local-386 .al-export-controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:17px}
+#anatlab-local-386 .al-report-actions button,#anatlab-local-386 .al-export-controls button{pointer-events:auto;border:1px solid #53515e;background:#33353d;color:#eeebf5;border-radius:11px;padding:12px;font-weight:700}
+#anatlab-local-386 .al-report-actions button.al-primary,#anatlab-local-386 #al-download-pdf{background:#cbbbed;color:#262031}
+#anatlab-local-386 .al-export-controls[hidden]{display:none!important}
+#anatlab-local-386 .al-export-controls p{width:100%;margin:0 0 4px}
+@media(max-width:690px){#anatlab-local-386 .al-toast{right:10px!important;bottom:52px!important;top:auto!important}#anatlab-local-386 .al-completion{inset:60px 0 26px;padding:10px}#anatlab-local-386 .al-complete-hero{padding:18px;max-height:100%;overflow:auto}}
+@media(prefers-reduced-motion:reduce){#anatlab-local-386 .al-remaining-placements.is-warning{animation:none;box-shadow:none}#anatlab-local-386 .al-panel,#anatlab-local-386 .al-right{transition:none}}
+
+/* 389: unobstructed skeletal builder and full-screen reset / final chance notice. */
+body.anatlab-local #anatlab-local-386 .al-view-hint{display:none!important}
+#anatlab-local-386 .al-reset-notice{
+  position:fixed;inset:0;z-index:5400;display:grid;place-items:center;
+  background:rgba(8,10,14,.86);backdrop-filter:blur(10px);
+  pointer-events:auto;opacity:1;transition:opacity .46s ease;
+  padding:24px;text-align:center;
+}
+#anatlab-local-386 .al-reset-notice[hidden]{display:none!important}
+#anatlab-local-386 .al-reset-notice.is-hiding{opacity:0}
+#anatlab-local-386 .al-reset-notice-card{
+  width:min(560px,95vw);border:1px solid #575b67;border-radius:26px;
+  padding:36px 32px 31px;background:#292b33;box-shadow:0 30px 100px #000b;
+  color:#f8f7fc;pointer-events:auto;
+}
+#anatlab-local-386 .al-reset-notice-symbol{
+  display:grid;place-items:center;width:76px;height:76px;margin:0 auto 20px;
+  border-radius:50%;font-size:40px;font-weight:750;
+  color:#ffb2bc;background:#572e38;border:1px solid #dc7385;
+}
+#anatlab-local-386 .al-reset-notice.is-warning .al-reset-notice-symbol{animation:al-warning-breathe 2.2s ease-in-out infinite}
+@keyframes al-warning-breathe{0%,100%{box-shadow:0 0 0 0 #f4748530}50%{box-shadow:0 0 0 13px #f474850e}}
+#anatlab-local-386 .al-reset-notice h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 14px;color:#fff}
+#anatlab-local-386 .al-reset-notice p{font-size:15px;line-height:1.65;color:#dad7e3;margin:0 auto 22px;max-width:445px}
+#anatlab-local-386 #al-reset-notice-continue{
+  display:inline-block;background:#cbbdea;border:1px solid #ddcef7;border-radius:12px;
+  color:#231e2d;font-size:14px;font-weight:750;padding:12px 22px;cursor:pointer;
+}
+#anatlab-local-386 #al-reset-notice-continue[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+ #anatlab-local-386 .al-reset-notice{transition:none}
+ #anatlab-local-386 .al-reset-notice.is-warning .al-reset-notice-symbol{animation:none}
+}
+
+/* 390 — original AnatomIQ navigation, mirrored with no editing or history controls. */
+#anatlab-local-386 .al-navigation{
+ position:fixed;z-index:40;bottom:53px;left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 40px);
+ padding:7px 10px;border-radius:14px;border:1px solid #565762;
+ background:rgba(34,35,42,.97);box-shadow:0 12px 40px #0007;
+ pointer-events:auto;white-space:nowrap;transition:opacity .32s ease;
+}
+#anatlab-local-386 .al-nav-presets{display:flex;align-items:center;gap:3px}
+#anatlab-local-386 .al-navigation button{border:0;border-radius:9px;background:transparent;color:#d9d6e2;
+ font-size:12px;font-weight:700;min-width:43px;min-height:33px;padding:6px 9px}
+#anatlab-local-386 .al-navigation button:hover,#anatlab-local-386 .al-navigation button:focus-visible{background:#45414f;color:#f4ebff}
+#anatlab-local-386 .al-nav-separator{display:block;width:1px;height:23px;background:#57545e;margin:0 6px}
+#anatlab-local-386.al-finished .al-navigation{opacity:0;pointer-events:none}
+body.anatlab-dragging,body.anatlab-dragging *{cursor:grabbing!important;user-select:none!important}
+#anatlab-local-386.al-dragging .al-navigation{pointer-events:none;opacity:.5}
+@media(max-width:900px){#anatlab-local-386 .al-navigation{bottom:54px;padding:5px;gap:1px}
+ #anatlab-local-386 .al-navigation button{min-width:34px;padding:5px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){#anatlab-local-386 .al-navigation{transition:none}}
+
+/* 391: actual rendered muscle thumbnails; drag from a tray, not floating cursor. */
+#anatlab-local-386 .al-muscle-row{display:flex;align-items:center;gap:10px;touch-action:pan-y;cursor:grab;min-height:65px}
+#anatlab-local-386 .al-muscle-thumbnail{flex:0 0 62px;width:62px;height:58px;display:grid;place-items:center;border-radius:11px;border:1px solid #4c4a52;background:radial-gradient(circle at 50% 40%,#36333b,#25252b);overflow:hidden;pointer-events:none}
+#anatlab-local-386 .al-muscle-image{display:block;width:60px;height:54px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#anatlab-local-386 .al-muscle-thumbnail:has(.is-fallback)::after{content:'◈';font-size:22px;color:#bcabdc}
+#anatlab-local-386 .al-muscle-image.is-fallback{display:none}
+#anatlab-local-386 .al-muscle-text{flex:1;min-width:0}
+#anatlab-local-386 .al-muscle-row:not(:disabled):active{cursor:grabbing}
+#anatlab-local-386 .al-muscle-row .al-mini-pill{margin-left:auto}
+#anatlab-local-386.al-dragging .al-muscle-row.active{border-color:#bfaee5;box-shadow:0 0 0 1px #bfaee533,inset 0 0 16px #bfaee512}
+#anatlab-local-386.al-dragging .al-nav-presets{pointer-events:none}
+
+/* 393 — shared center-skeleton control in the student navigation bar. */
+#anatlab-local-386 .al-navigation .al-nav-center{font-size:22px;line-height:1;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-width:34px}
+
+#anatlab-local-386 #al-exit[hidden]{display:none!important}
