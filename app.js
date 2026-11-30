@@ -70,7 +70,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.166'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.167'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 
 const REMOTE_MODEL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
@@ -2582,10 +2582,10 @@ async function loadAnatomy(){
     const aqLabSchool396 = aqLabQuery396.get('anatomyLab') === '1' && aqLabQuery396.get('labSchool') === '1';
     const aqLabHost396 = ['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
     if (teacherMode && aqLabHost396 && !aqLabSchool396) {
-      import('./anatomy-lab/lab-studio-editor.mjs?rev=396')
+      import('./anatomy-lab/lab-studio-editor.mjs?rev=396r3')
         .then(m=>m.initAnatomyLabTeacherEditor387())
         .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
-      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=396')
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=396r3')
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }

@@ -47,7 +47,7 @@ export function initAnatomyLabTeacherEditor387(){
     for(const cb of panel.querySelectorAll('[name=al-source]'))cb.checked=value.sourceKeys.includes(cb.value);
   }
   function read(){return normalizeLabSettings({title:$('title').value,sourceKeys:[...panel.querySelectorAll('[name=al-source]:checked')].map(x=>x.value),placementChallenge:$('challenge').value,maxIncorrect:Number($('max').value),hintLimit:Number($('hints').value),shuffleMuscles:$('shuffle').checked});}
-  function save(){try{value=read();const url=$('script-url').value.trim();if(url && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(url))throw Error('Enter a valid Google Apps Script /exec URL.');localStorage.setItem(SCRIPT_KEY,url);localStorage.setItem(LAB_SETTINGS_KEY,JSON.stringify(value));$('message').textContent='Draft saved locally.';return true;}
+  function save(){try{value=read();const url=$('script-url').value.trim();if(url && !/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+|macros)\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(url))throw Error('Enter a valid Google Apps Script /exec URL.');localStorage.setItem(SCRIPT_KEY,url);localStorage.setItem(LAB_SETTINGS_KEY,JSON.stringify(value));$('message').textContent='Draft saved locally.';return true;}
     catch(e){$('message').textContent=String(e?.message||e);return false;}}
   muscleButton.addEventListener('click',e=>{e.stopPropagation();closeSubmenu();draw();panel.hidden=false;menu.hidden=true;menuButton.closest('.menu-group')?.querySelector('.menu-trigger')?.setAttribute('aria-expanded','false');$('title').focus();});
   $('close').addEventListener('click',()=>panel.hidden=true);
