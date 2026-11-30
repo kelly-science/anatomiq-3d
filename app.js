@@ -70,7 +70,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.167'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.168'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 
 const REMOTE_MODEL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
@@ -2585,7 +2585,7 @@ async function loadAnatomy(){
       import('./anatomy-lab/lab-studio-editor.mjs?rev=396r3')
         .then(m=>m.initAnatomyLabTeacherEditor387())
         .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
-      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=396r3')
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=396r4')
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }
@@ -4730,7 +4730,7 @@ $('cloud-publish').addEventListener('click',async()=>{
     if(!selectedTracking)cloudSetStatus(`✓ ${result.updated?'Updated':'Published'} on GitHub. Standard student link ready (no school login). Commit ${result.commit.slice(0,8)}.`);
     if(schoologyPreviewWarning373)cloudSetStatus(($('cloud-publish-status')?.textContent||'Lesson published.')+' '+schoologyPreviewWarning373);
   }catch(error){cloudSetStatus(error.message,true);}
-  finally{cloudSetBusy(false);}
+  finally{cloudSetBusy(false);window.dispatchEvent(new Event('anatomiq:cloud-publish-finished'));}
 });
 $('aiq283-dashboard')?.addEventListener('click',event=>{
   try{

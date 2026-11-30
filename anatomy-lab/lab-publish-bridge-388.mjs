@@ -24,6 +24,7 @@ export function initAnatomyLabPublisher388(){
   publish.parentElement.insertBefore(box,publish);box.after(message,recovery);
   let pending=null;
   publish.addEventListener('click',event=>{
+    pending=null;recovery.hidden=true;recovery.onclick=null;message.textContent='';
     if(!toggle.checked)return;
     const editor=window.__AnatomIQLabTeacher387;
     const url=editor?.getScriptURL?.()||'';
@@ -32,22 +33,22 @@ export function initAnatomyLabPublisher388(){
       message.textContent='Open Edit → Anatomy Lab Setup, save the school Apps Script /exec URL and settings, then publish.';
       return;
     }
-    // Pre-open only on the explicit publish click; avoids popup blockers after async GitHub upload.
-    let popup=null;
-    try{popup=window.open('about:blank','_blank');
-      if(popup){popup.document.title='AnatomIQ School Registration';popup.document.body.textContent='Publishing lesson to GitHub. School registration will follow after it succeeds…';}}
-    catch(_){popup=null;}
-    pending={id:requestId(),settings:editor.getConfig(),url,popup};
-    recovery.hidden=true;message.textContent='Publishing to GitHub; school registration will follow.';
+    // ANATOMIQ_LAB_PUBLISH_396R4 — keep this tab active for overwrite confirmation.
+    pending={id:requestId(),settings:editor.getConfig(),url};
+    recovery.hidden=true;message.textContent='Publishing to GitHub; confirm any existing-lesson overwrite here.';
   },true);
   window.addEventListener('anatomiq:cloud-published',event=>{
     if(!pending)return;
     try{
       const link=buildLabPublishURL(pending.url,event.detail?.lessonUrl,pending.settings,pending.id);
       recovery.hidden=false;recovery.onclick=()=>window.open(link,'_blank','noopener');
-      if(pending.popup&&!pending.popup.closed){pending.popup.location.href=link;message.textContent='GitHub published. Continue registration in the school tab.';}
-      else message.textContent='GitHub published. Click Finish school registration to open the school tab.';
+      message.textContent='GitHub published. Click Finish school registration to open the school tab.';
     }catch(error){message.textContent='School registration was not opened: '+(error.message||error);}
     finally{pending=null;}
+  });
+  window.addEventListener('anatomiq:cloud-publish-finished',()=>{
+    if(!pending)return;
+    pending=null;
+    message.textContent='GitHub publication did not complete. School registration was not started. Check the publishing status and retry.';
   });
 }
