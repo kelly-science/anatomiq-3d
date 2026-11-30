@@ -63,7 +63,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   const labBackground=typeof THREE.Color==='function'?new THREE.Color(0x202228):null;
   if(labBackground)scene.background=labBackground;
   const oldStyle={position:canvas.parentElement.style.position,inset:canvas.parentElement.style.inset,width:canvas.parentElement.style.width,height:canvas.parentElement.style.height};
-  const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396r5';style.id='al-style';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396r6';style.id='al-style';document.head.append(style);
   document.body.classList.add('anatlab-local');
   const root=document.createElement('div');root.id=ROOT_ID;
   if(schoolMode)root.classList.add('al-school-compact');

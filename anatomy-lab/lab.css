@@ -292,3 +292,15 @@ body.anatlab-dragging,body.anatlab-dragging *{cursor:grabbing!important;user-sel
  #anatlab-local-386.al-school-compact .al-navigation{bottom:6px}
  #anatlab-local-386.al-school-compact .al-completion{inset:6px 0;padding:6px}
 }
+
+/* ANATOMIQ_LAB_NATIVE_CHROME_396R6 — active published Muscle Builder only.
+ * The native student menu is dynamically inserted by interface-2221.js;
+ * the Lab overlay is a direct child of body. Never hide the outer school portal. */
+body.anatlab-local:has(> #anatlab-local-386.al-school-compact) .anat-student-menubar,
+body.anatlab-local:has(> #anatlab-local-386.al-school-compact) .app-shell > .topbar,
+body.anatlab-local:has(> #anatlab-local-386.al-school-compact) .app-shell > #studio-menubar,
+body.anatlab-local:has(> #anatlab-local-386.al-school-compact) #anat-unified-toolbar,
+body.anatlab-local:has(> #anatlab-local-386.al-school-compact) .anat-unified-toolbar {
+  display:none!important;
+  visibility:hidden!important;
+}
