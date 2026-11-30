@@ -276,3 +276,19 @@ body.anatlab-dragging,body.anatlab-dragging *{cursor:grabbing!important;user-sel
 #anatlab-local-386 .al-navigation .al-nav-center{font-size:22px;line-height:1;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-width:34px}
 
 #anatlab-local-386 #al-exit[hidden]{display:none!important}
+
+/* ANATOMIQ_LAB_COMPACT_SCHOOL_396R5 — published Muscle Builder only. */
+#anatlab-local-386.al-school-compact .al-head,
+#anatlab-local-386.al-school-compact .al-footer{display:none!important}
+#anatlab-local-386.al-school-compact .al-panel,
+#anatlab-local-386.al-school-compact .al-right{top:12px;bottom:12px}
+#anatlab-local-386.al-school-compact .al-navigation{bottom:12px}
+#anatlab-local-386.al-school-compact .al-toast{bottom:18px!important}
+#anatlab-local-386.al-school-compact .al-completion{inset:12px 0;padding:12px}
+#anatlab-local-386.al-school-compact .al-complete-hero{max-height:100%;overflow:auto}
+@media(max-width:690px){
+ #anatlab-local-386.al-school-compact .al-panel,
+ #anatlab-local-386.al-school-compact .al-right{top:6px;bottom:6px}
+ #anatlab-local-386.al-school-compact .al-navigation{bottom:6px}
+ #anatlab-local-386.al-school-compact .al-completion{inset:6px 0;padding:6px}
+}

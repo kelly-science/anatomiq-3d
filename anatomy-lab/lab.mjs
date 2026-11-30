@@ -63,9 +63,10 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   const labBackground=typeof THREE.Color==='function'?new THREE.Color(0x202228):null;
   if(labBackground)scene.background=labBackground;
   const oldStyle={position:canvas.parentElement.style.position,inset:canvas.parentElement.style.inset,width:canvas.parentElement.style.width,height:canvas.parentElement.style.height};
-  const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396';style.id='al-style';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396r5';style.id='al-style';document.head.append(style);
   document.body.classList.add('anatlab-local');
   const root=document.createElement('div');root.id=ROOT_ID;
+  if(schoolMode)root.classList.add('al-school-compact');
   root.innerHTML=`
     <header class="al-head"><div class="al-brand"><span class="al-mark">◈</span><div><strong>Anatomy Lab</strong><small id="al-activity-title">Muscle Builder · Teacher-configured</small></div></div>
        <div class="al-tabs" role="tablist" aria-label="Activities"><button type="button" data-mode="builder" class="active" role="tab">Muscle Builder</button></div>
@@ -404,7 +405,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
     const center=skeletonBounds.getCenter(new THREE.Vector3()),size=skeletonBounds.getSize(new THREE.Vector3());
     const styled=getComputedStyle(root).position==='fixed';
     const rect=canvas.getBoundingClientRect(),left=styled?root.querySelector('.al-left')?.getBoundingClientRect():null,right=styled?root.querySelector('.al-right')?.getBoundingClientRect():null;
-    const head=styled?root.querySelector('.al-head')?.getBoundingClientRect():null,nav=styled?navigation.getBoundingClientRect():null;
+    const head=styled&&!schoolMode?root.querySelector('.al-head')?.getBoundingClientRect():null,nav=styled?navigation.getBoundingClientRect():null;
     const halfWidth=Math.min(rect.width/2,rect.left+rect.width/2-(left?.right??rect.left),(right?.left??rect.right)-(rect.left+rect.width/2));
     const halfHeight=Math.min(rect.height/2,rect.top+rect.height/2-(head?.bottom??rect.top),(nav?.top??rect.bottom)-(rect.top+rect.height/2));
     const distance=frontFrame394(size,camera,{width:2*Math.max(0,halfWidth)/Math.max(1,rect.width),height:2*Math.max(0,halfHeight)/Math.max(1,rect.height)});
