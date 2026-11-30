@@ -31,7 +31,7 @@ import {scopedDistractorPool364,requestPracticalName364,showPracticalProblem364,
 import {schoolScriptURL,validatePracticalPublication,practicalRegistrationURL,validateSchoolPublicationAck} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
 import {chooseStudentPracticalChapter,practicalScopedConfig} from './student-practical-chapters-269.mjs?rev=269'; // ANATOMIQ_STUDENT_PRACTICAL_SCOPE_269
 import {smartLabelFacing,smartOrbitDirections} from './smart-label-focus.js';
-import {studentLink,parsePublicReference,fetchPublicLesson,rawLessonURL,resolveLessonMedia,normalizeSlug,lessonRef,verifyPublishingRepository,publishToGitHub,publishSchoologyPreview373} from './lesson-publishing.js';
+import {studentLink,parsePublicReference,fetchPublicLesson,rawLessonURL,resolveLessonMedia,normalizeSlug,lessonRef,verifyPublishingRepository,publishToGitHub,publishSchoologyPreview373} from './lesson-publishing.js?rev=396r7';
 import {captureSchoologyPreview373} from './schoology-preview-373.mjs?rev=373'; // ANATOMIQ_SCHOOLOGY_EMBED_373
 import {hasRememberedConnection,savedConnectionIdentity,isTabUnlocked,lockRememberedConnection,forgetRememberedConnection,rememberConnection,unlockRememberedConnection} from './github-token-vault.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -70,7 +70,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.170'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.171'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 
 const REMOTE_MODEL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
@@ -2412,17 +2412,17 @@ async function aiq281LoadPublishedLesson(ref){
   const recent=window.AnatomIQRecentLessons281;
   // ANATOMIQ_TRACKED_REFRESH_284 carried forward: tracked online launches
   // load the current published activity JSON before any stale cached copy.
-  const tracked=new URLSearchParams(location.search).get('aiqCloud')==='1';
+  const query=new URLSearchParams(location.search);
+  const tracked=query.get('aiqCloud')==='1'||query.get('labSchool')==='1';
   if(tracked && navigator.onLine!==false){
-    try{
-      const current=await fetchPublicLesson(ref);
-      if(!current.offline){recent?.markUpdate?.(location.hash,false);return current;}
-    }catch(error){console.warn('[AnatomIQ] Tracked live fetch unavailable; checking cached lesson:',error);}
+    const current=await fetchPublicLesson(ref,{student:true});
+    if(!current.offline)recent?.markUpdate?.(location.hash,false);
+    return current;
   }
   if(navigator.onLine!==false && recent?.pendingUpdate(location.hash)){
     // An updated publication was found on an earlier launch. Fetch it now;
     // fetchPublicLesson still falls back to the previous cached copy offline.
-    const updated=await fetchPublicLesson(ref);
+    const updated=await fetchPublicLesson(ref,{student:true});
     if(!updated.offline){recent.markUpdate(location.hash,false);return updated;}
   }
   try{
@@ -2436,7 +2436,7 @@ async function aiq281LoadPublishedLesson(ref){
       }
     }
   }catch(error){console.warn('[AnatomIQ] Cached lesson invalid; trying published source:',error);}
-  return fetchPublicLesson(ref);
+  return fetchPublicLesson(ref,{student:true});
 }
 function aiq281CheckPublicationLater(ref,initialProject){
   if(!ref||navigator.onLine===false)return;
@@ -2445,12 +2445,7 @@ function aiq281CheckPublicationLater(ref,initialProject){
   setTimeout(async()=>{
     if(navigator.onLine===false)return;
     try{
-      const url=rawLessonURL(ref);
-      const res=await fetch(`${url}?anatomiq-check=${Date.now()}`,{cache:'no-store',credentials:'omit'});
-      if(!res.ok)return;
-      const json=await res.text();
-      if(json.length>200000)return;
-      const newer=validateProject(JSON.parse(json));
+      const {project:newer}=await fetchPublicLesson(ref,{student:true,cacheWrite:false,allowCached:false});
       if(JSON.stringify(newer)!==JSON.stringify(initialProject)){
         // Do not replace the cached lesson until the student explicitly reopens
         // online: the newer chapter may require different GLBs.
@@ -2651,7 +2646,7 @@ async function loadAnatomy(){
   }catch(err){
     console.warn('AnatomIQ startup attempt failed',err);
     const message=String(err?.message||err||'');
-    const permanent=/invalid (?:live |published )?lesson|incompatible anatomical model|anatomical structure changed|malformed live lesson|missing owner|invalid branch|exceeds 160|not a live lesson|could not retrieve github lesson: this lesson has not been published/i.test(message);
+    const permanent=Boolean(err?.rateLimited)||/invalid (?:live |published )?lesson|incompatible anatomical model|anatomical structure changed|malformed live lesson|missing owner|invalid branch|exceeds 160|not a live lesson|could not retrieve github lesson: this lesson has not been published/i.test(message);
     if(!teacherMode && navigator.onLine!==false && !permanent && studentStartupAttempts<2){
       studentStartupAttempts++;
       window.__AnatomIQStudentReadiness={stage:'retrying',attempt:studentStartupAttempts+1,maxAttempts:3};

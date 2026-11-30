@@ -65,6 +65,8 @@ export function resolveLessonMedia(ref,source){
   const path=source.replace(/^\.\//,'');
   if(!/^(?:media|images)\/[a-z0-9_.\/-]+$/i.test(path)||path.split('/').includes('..'))return '';
   const r=lessonRef(ref.owner,ref.repo,ref.branch,ref.slug);
+  const pages=classroomPagesBase396r7(r);
+  if(pages)return pages+path.split('/').map(encodeURIComponent).join('/');
   return `${RAW}/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.repo)}/${r.branch.split('/').map(encodeURIComponent).join('/')}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 export function contentsEndpoint(ref){
@@ -122,28 +124,64 @@ export async function publishToGitHub({ref,token,project,confirmOverwrite=async(
   if(!result.commit?.sha)throw new Error('GitHub did not confirm the publication commit.');
   return {cancelled:false,updated:Boolean(sha),commit:result.commit.sha,ref:r};
 }
-export async function fetchPublicLesson(ref,{fetchFn=fetch,cacheStorage=globalThis.caches}={}){
+// ANATOMIQ_CLASSROOM_NETWORK_396R7
+// Only the known Pages deployment mirrors main. Never map other branches/repos.
+function classroomPagesBase396r7(ref){
+  return ref.owner.toLowerCase()==='kelly-science' && ref.repo.toLowerCase()==='anatomiq-3d' && ref.branch==='main'
+    ? 'https://kelly-science.github.io/anatomiq-3d/' : null;
+}
+const classroomCooldown396r7=new Map();
+function classroomUntil396r7(origin){
+  let stored=0;try{stored=Number(globalThis.sessionStorage?.getItem('aiq-network-cooldown:'+origin))||0;}catch{}
+  return Math.max(stored,classroomCooldown396r7.get(origin)||0);
+}
+function classroomRateError396r7(origin,until){
+  const e=new Error('Lesson host rate limit exceeded ('+new URL(origin).hostname+'). Try again in about '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute(s); avoid repeated refreshes.');
+  e.rateLimited=true;return e;
+}
+async function classroomRequest396r7(url,fetchFn,cacheMode){
+  const origin=new URL(url).origin,now=Date.now(),until=classroomUntil396r7(origin);
+  if(until>now)throw classroomRateError396r7(origin,until);
+  const res=await fetchFn(url,{cache:cacheMode,credentials:'omit',redirect:'follow'});
+  if(res.status===429||res.status===403){
+    // A 403 can also be a school network policy denial; do not hammer it.
+    const retry=res.headers.get('retry-after');
+    const parsed=retry && /^\d+(?:\.\d+)?$/.test(retry)?now+Number(retry)*1000:Date.parse(retry||'');
+    const reset=Number(res.headers.get('x-ratelimit-reset')||0)*1000;
+    const end=Math.max(now+60000,Number.isFinite(parsed)?parsed:0,Number.isFinite(reset)?reset:0);
+    classroomCooldown396r7.set(origin,end);
+    try{globalThis.sessionStorage?.setItem('aiq-network-cooldown:'+origin,String(end));}catch{}
+    if(res.status===403&&!retry&&!reset){const e=new Error('Lesson host denied access (HTTP 403: '+new URL(origin).hostname+'). It may be rate-limited or blocked by your network. Wait before retrying.');e.rateLimited=true;throw e;}
+    throw classroomRateError396r7(origin,end);
+  }
+  return res;
+}
+export async function fetchPublicLesson(ref,{fetchFn=fetch,cacheStorage=globalThis.caches,student=false,cacheWrite=true,allowCached=true}={}){
   const r=lessonRef(ref.owner,ref.repo,ref.branch,ref.slug);
-  const url=rawLessonURL(r);
-  let cache;
-  try{cache=await cacheStorage?.open(PUBLIC_LESSON_CACHE);}catch{}
+  const url=rawLessonURL(r); // Keep legacy cache identity and offline readiness protocol.
+  const base=student?classroomPagesBase396r7(r):null;
+  const pages=base?base+lessonPath(r):null;
+  let cache;try{cache=await cacheStorage?.open(PUBLIC_LESSON_CACHE);}catch{}
   try{
-    // Unique query ensures CDN/browser stale copies cannot hide an updated lesson.
-    const res=await fetchFn(`${url}?anatomiq=${Date.now()}`,{cache:'no-store',credentials:'omit',redirect:'follow'});
-    if(!res.ok)throw new Error(res.status===404?'This lesson has not been published, is private, or the URL is incorrect.':`HTTP ${res.status}`);
+    // Normal HTTP caching for students; teacher editing still revalidates raw.
+    let res=await classroomRequest396r7(pages||url,fetchFn,student?'default':'no-cache');
+    // Newly published lessons may not have reached Pages yet. Only a 404 permits
+    // this one fallback; do not bypass throttling or access denial.
+    if(pages&&res.status===404)res=await classroomRequest396r7(url,fetchFn,'default');
+    if(!res.ok)throw new Error(res.status===404?'This lesson has not been published, is private, or the URL is incorrect.':`HTTP ${res.status} from ${new URL(res.url||pages||url).hostname}`);
     const text=await res.text();
     if(new TextEncoder().encode(text).length>MAX_JSON)throw new Error('Published lesson exceeds 160 KB.');
     const project=validateProject(JSON.parse(text));
-    try{await cache?.put(url,new Response(text,{headers:{'Content-Type':'application/json'}}));}catch{}
+    if(cacheWrite)try{await cache?.put(url,new Response(text,{headers:{'Content-Type':'application/json'}}));}catch{}
     return {project,offline:false};
   }catch(error){
-    const old=await cache?.match(url);
-    if(!old)throw new Error(`Could not retrieve GitHub lesson: ${error.message}. Connect to the internet to load it for the first time.`);
-    const project=validateProject(await old.json());
-    return {project,offline:true};
+    let old;
+    if(allowCached)try{old=await cache?.match(url);}catch{}
+    if(old?.ok)try{return {project:validateProject(await old.json()),offline:true};}catch{}
+    const e=new Error(`Could not retrieve GitHub lesson: ${error.message}.`);
+    e.rateLimited=!!error.rateLimited;throw e;
   }
 }
-
 
 // ANATOMIQ_SCHOOLOGY_EMBED_373: same GitHub connection; optional JPEG alongside lesson.
 // The parent lesson was already confirmed/published before calling this helper.

@@ -8,7 +8,7 @@ importScripts('./offline-shell-280.js'); // ANATOMIQ_OFFLINE_RELIABILITY_280
 // AnatomIQ 2.1.0 HTML startup repair: refresh precached shell without clearing lessons.
 /* Anatomy Studio 1.1 — same-origin-first installable PWA.
    Student scenes remain URL-contained. Library scenes remain in IndexedDB. */
-const VERSION='anatomy-shell-2.2.170-group385-lab396r6'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
+const VERSION='anatomy-shell-2.2.171-group385-lab396r7'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
 const POLISH_MODELS='anatomiq-models-persistent-v1';
 const SHELL=self.ANATOMIQ_OFFLINE_SHELL_280;
 const LOCAL_RENDERER=[
@@ -46,6 +46,9 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(!ALLOWED_ORIGINS.has(url.origin))return;
+  // Mutable public lessons have their own validated offline cache in the loader.
+  // Do not serve them cache-first from the app shell.
+  if(url.origin===self.location.origin && url.pathname.startsWith(new URL('./lessons/',self.location.href).pathname))return; // ANATOMIQ_CLASSROOM_NETWORK_396R7
   event.respondWith((async()=>{
     const cache=await caches.open(VERSION);
     const sameOrigin=url.origin===self.location.origin;
@@ -241,7 +244,9 @@ self.addEventListener('message',event=>{
       let stored=safe?await (await caches.open('anatomiq-public-lessons-v1')).match(lesson):null;
       if(!stored&&safe&&full){
         try{
-          const res=await fetch(lesson,{cache:'no-store',credentials:'omit'});
+          const local=/^https:\/\/raw\.githubusercontent\.com\/kelly-science\/anatomiq-3d\/main\/lessons\/[a-z0-9-]+\.json$/i.test(lesson) && lesson.includes('/main/');
+          const source=local?'https://kelly-science.github.io/anatomiq-3d/lessons/'+lesson.split('/').pop():lesson;
+          const res=await fetch(source,{cache:'default',credentials:'omit'});
           if(res.ok&&/json|text\/plain/i.test(res.headers.get('content-type')||'application/json')){
             const text=await res.clone().text();
             JSON.parse(text); // A parse failure must not result in "offline ready".

@@ -85,8 +85,10 @@ if(m){
     status.textContent='Invalid lesson branch';return;
   }
   const base=`https://raw.githubusercontent.com/${encodeURIComponent(m[1])}/${encodeURIComponent(m[2])}/${branch.split('/').map(encodeURIComponent).join('/')}/lessons/`;
-  previewURL=base+'previews/'+encodeURIComponent(m[3])+'.jpg';
-  lessonURL=base+encodeURIComponent(m[3])+'.json';
+  const publishedBase=m[1].toLowerCase()==='kelly-science'&&m[2].toLowerCase()==='anatomiq-3d'&&branch==='main'
+    ? 'https://kelly-science.github.io/anatomiq-3d/lessons/' : base;
+  previewURL=publishedBase+'previews/'+encodeURIComponent(m[3])+'.jpg';
+  lessonURL=publishedBase+encodeURIComponent(m[3])+'.json';
 }
 // Only the click initiates loading the AnatomIQ 3D viewer and model assets.
 const target=new URL('./index.html',window.location.href);
@@ -98,7 +100,7 @@ if(previewURL){
   img.addEventListener('error',()=>img.removeAttribute('src'),{once:true});
   img.src=previewURL;
   // Read only the small, public lesson JSON, never its GLBs or renderer, to match the saved theme.
-  fetch(lessonURL,{cache:'no-cache'}).then(r=>{
+  fetch(lessonURL,{cache:'default',credentials:'omit'}).then(r=>{
     if(!r.ok)throw Error('Lesson theme unavailable');
     const size=Number(r.headers.get('content-length'));
     if(size>180000)throw Error('Lesson exceeds preview metadata limit');
