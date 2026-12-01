@@ -23,7 +23,7 @@ const el=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.class
 const btn=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
 const memberMeshes=t=>t?.members?.map(s=>s.mesh).filter(m=>m?.isMesh)||[];
 
-export function startLab386({THREE,scene,structures,camera,controls,renderer,getMuscleGroups,isChapterVisible,chapterName,invalidate,clearNativeSelection=()=>{}}){
+export function startLab386({THREE,scene,structures,camera,controls,renderer,getMuscleGroups,isChapterVisible,chapterName,invalidate,clearNativeSelection=()=>{},onLaunchReady=()=>{},onLaunchError=()=>{}}){
   if(document.getElementById(ROOT_ID))return;
   const query=new URLSearchParams(location.search);
   const allowedLocal=['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
@@ -35,6 +35,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   let settings={...DEFAULT_LAB_SETTINGS,sourceKeys:[...DEFAULT_LAB_SETTINGS.sourceKeys]};
   if(!schoolMode){try{settings=normalizeLabSettings(JSON.parse(localStorage.getItem(LAB_SETTINGS_KEY)));}catch{}}
   let schoolReady=!schoolMode,schoolOrigin='',schoolKey='',schoolRevision=0;
+  let schoolConfigDrawn396r8=false,schoolLaunchSignaled396r8=false;
 
   const muscles=structures.filter(s=>s.system==='muscular'&&s.mesh?.isMesh&&!isLabCartilageStructure(s));
   const bones=structures.filter(s=>s.system==='skeletal'&&s.mesh?.isMesh&&!isExcludedCartilage(s.name)&&!isLabCartilageStructure(s));
@@ -63,7 +64,9 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   const labBackground=typeof THREE.Color==='function'?new THREE.Color(0x202228):null;
   if(labBackground)scene.background=labBackground;
   const oldStyle={position:canvas.parentElement.style.position,inset:canvas.parentElement.style.inset,width:canvas.parentElement.style.width,height:canvas.parentElement.style.height};
-  const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396r6';style.id='al-style';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396r6';style.id='al-style';
+  style.addEventListener('error',()=>{if(schoolMode)onLaunchError(new Error('Muscle Builder styling could not load. Check your connection and retry.'));},{once:true});
+  document.head.append(style);
   document.body.classList.add('anatlab-local');
   const root=document.createElement('div');root.id=ROOT_ID;
   if(schoolMode)root.classList.add('al-school-compact');
@@ -162,7 +165,8 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
       schoolRevision=Number.isInteger(event.data.revision)?event.data.revision:0;
       restrictSources();const targets=targetList();state.selected=targets[0]?.id||null;
       schoolReady=true;state.finished=allMusclesComplete(state.placed,activeMuscles());drawAll();if(state.finished)showCompletion();else if(settings.maxIncorrect===1)requestAnimationFrame(()=>showResetNotice('warning'));say('School Muscle Builder ready.','success');if(schoolRevision===0)persist();
-    }catch(err){say('School settings could not be verified: '+safeText(err),'warn',0);}
+      schoolConfigDrawn396r8=true;finishSchoolLaunch396r8();
+    }catch(err){say('School settings could not be verified: '+safeText(err),'warn',0);if(schoolMode)onLaunchError(err);}
   });
   if(schoolMode)window.parent.postMessage({type:'ANATOMIQ_LAB_HELLO_V1'},'*');
   const dragPreview=createAnatomyDrag391({THREE,scene,camera,canvas,invalidate});
@@ -700,7 +704,16 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   const stateAPI={type:'AnatomIQ Anatomy Lab 396',targets:allTargets.length,groups:allTargets.filter(t=>t.grouped).length,chapterTargets:visibleTargets.length,loaded:true};
   window.__AnatomIQLocalLab386=stateAPI;
   drawAll();layout();focusSkeleton(false);
-  if(!style.sheet)style.addEventListener('load',()=>{if(!userCameraTouched&&!state.finished&&!interactionLocked&&root.isConnected){layout();focusSkeleton(false);}}, {once:true});
+  function finishSchoolLaunch396r8(){
+    if(!schoolMode||schoolLaunchSignaled396r8||!schoolConfigDrawn396r8||!style.sheet||!root.isConnected)return;
+    layout();if(!state.finished&&!interactionLocked)focusSkeleton(false);invalidate();
+    schoolLaunchSignaled396r8=true;onLaunchReady();
+  }
+  if(!style.sheet)style.addEventListener('load',()=>{try{
+    if(!userCameraTouched&&!state.finished&&!interactionLocked&&root.isConnected){layout();focusSkeleton(false);}
+    finishSchoolLaunch396r8();
+  }catch(err){if(schoolMode)onLaunchError(err);else console.warn('Muscle Builder layout:',err);}}, {once:true});
+  finishSchoolLaunch396r8();
   if(state.finished)requestAnimationFrame(showCompletion);
   if(schoolReady&&!state.finished&&settings.maxIncorrect===1)requestAnimationFrame(()=>showResetNotice('warning'));
   say(schoolMode?'Waiting for school assignment…':'Drag a muscle from the tray onto the skeleton to start.', 'info', schoolMode?0:4000);

@@ -4,12 +4,68 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+<!-- ANATOMIQ_DIRECT_LAB_BOOT_396R8: opaque first-paint gate, independent of native loader. -->
+<style id="aiq-lab-boot-style-396r8">
+#aiq-lab-boot-396r8{display:none!important}
+html[data-aiq-lab-boot="pending"],html[data-aiq-lab-boot="failed"]{background:#101720!important}
+html[data-aiq-lab-boot="pending"] body,html[data-aiq-lab-boot="failed"] body{visibility:hidden!important}
+html[data-aiq-lab-boot="pending"] #aiq-lab-boot-396r8,html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8{display:flex!important;visibility:visible!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center;justify-content:center;flex-direction:column;gap:15px;box-sizing:border-box;padding:24px;background:#101720;color:#edf6f7;font:14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:auto;color-scheme:dark}
+#aiq-lab-boot-396r8 h2{font-size:22px;line-height:1.25;margin:0;color:inherit}
+#aiq-lab-boot-396r8 p{max-width:440px;margin:0;color:#a5bac3;overflow-wrap:anywhere}
+#aiq-lab-boot-396r8 button{font:inherit;font-weight:650;color:#edf6f7;background:#23483f;border:1px solid #528f81;padding:10px 20px;border-radius:10px;cursor:pointer}
+#aiq-lab-boot-396r8 [hidden]{display:none!important}
+#aiq-lab-boot-396r8 .aiq-lab-spinner{width:34px;height:34px;border:3px solid #334650;border-top-color:#78d8c7;border-radius:50%;animation:aiq-lab-spin-396r8 .85s linear infinite}
+html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:none}
+@keyframes aiq-lab-spin-396r8{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#aiq-lab-boot-396r8 .aiq-lab-spinner{animation:none}}
+</style>
+<script id="aiq-lab-boot-script-396r8">
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('anatomyLab')!=='1'||q.get('labSchool')!=='1'||!['kelly-science.github.io','localhost','127.0.0.1'].includes(location.hostname))return;
+  const html=document.documentElement;
+  html.dataset.aiqLabBoot='pending';
+  const by=id=>document.getElementById(id);
+  let detail='Loading the anatomy and activity interface…';
+  let timeout;
+  function render(){
+    const failed=html.dataset.aiqLabBoot==='failed';
+    const title=by('aiq-lab-boot-title');if(title)title.textContent=failed?'Unable to open Muscle Builder':'Preparing Muscle Builder…';
+    const description=by('aiq-lab-boot-detail');if(description)description.textContent=detail;
+    const retry=by('aiq-lab-boot-retry');if(retry)retry.hidden=!failed;
+  }
+  function fail(error){
+    if(html.dataset.aiqLabBoot!=='pending')return;
+    clearTimeout(timeout);html.dataset.aiqLabBoot='failed';
+    detail=String(error?.message||error||'Check your connection and try again.').slice(0,500);render();
+  }
+  window.__AnatomIQLabBoot396r8={active:true,
+    update(message){if(html.dataset.aiqLabBoot==='pending'){detail=message;render();}},
+    fail,
+    ready(){
+      if(html.dataset.aiqLabBoot!=='pending')return false;
+      clearTimeout(timeout);html.dataset.aiqLabBoot='ready';
+      if(document.querySelector('.app-shell'))document.querySelector('.app-shell').inert=false;
+      by('aiq-lab-boot-396r8')?.remove();return true;
+    }
+  };
+  // A failed dependency may prevent app.js from ever starting. Keep the native
+  // UI covered and provide a real reload, rather than revealing an unusable lesson.
+  timeout=setTimeout(()=>fail('Loading is taking longer than expected. Check your connection and try again.'),240000);
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(html.dataset.aiqLabBoot==='ready')return;
+    const shell=document.querySelector('.app-shell');if(shell)shell.inert=true;
+    by('aiq-lab-boot-retry')?.addEventListener('click',()=>location.reload());render();
+  },{once:true});
+})();
+</script>
+
 <!-- ANATOMIQ_SCHOOLOGY_EMBED_373: preflight before any 3D script/imports.
      Existing ?embed=1 lesson links open the static, click-to-load page. -->
 <script id="anatomiq-schoology-preflight-373">
 (function(){
   const p=new URL(window.location.href);
-  if(p.searchParams.get('embed')!=='1'||p.searchParams.get('schoologyActive')==='1'||!(p.hash.startsWith('#lesson=')||p.hash.startsWith('#scene=')))return;
+  if((p.searchParams.get('anatomyLab')==='1'&&p.searchParams.get('labSchool')==='1')||p.searchParams.get('embed')!=='1'||p.searchParams.get('schoologyActive')==='1'||!(p.hash.startsWith('#lesson=')||p.hash.startsWith('#scene=')))return;
   const target=new URL('./schoology-embed.html',p);
   target.search='';target.hash=p.hash;
   window.location.replace(target.href);
@@ -154,6 +210,13 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
 </style> <!-- ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385 -->
 </head>
 <body>
+  <section id="aiq-lab-boot-396r8" aria-labelledby="aiq-lab-boot-title" aria-live="polite">
+    <div class="aiq-lab-spinner" aria-hidden="true"></div>
+    <h2 id="aiq-lab-boot-title">Preparing Muscle Builder…</h2>
+    <p id="aiq-lab-boot-detail">Loading the anatomy and activity interface…</p>
+    <button id="aiq-lab-boot-retry" type="button" hidden>Try again</button>
+  </section>
+
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -913,7 +976,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>console.warn('[AnatomIQ] Offline worker unavailable:',e));
       }
     }
-    await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r7'); // ANATOMIQ_PRACTICAL_TARGET_TYPE_LOCAL5 // ANATOMIQ_PRACTICAL_CAMERA_CONTINUITY_269I_LOCAL3 // ANATOMIQ_TRIQUETRUM_244
+    await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r8'); // ANATOMIQ_PRACTICAL_TARGET_TYPE_LOCAL5 // ANATOMIQ_PRACTICAL_CAMERA_CONTINUITY_269I_LOCAL3 // ANATOMIQ_TRIQUETRUM_244
   </script>
   <script defer src="./view-effects-304.js?rev=304&defaults=306"></script>
   <script type="module" src="./view-menu-polish.js?rev=fadepanel239r2&v=2.2.75&a11y=304"></script>
