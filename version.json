@@ -1,6 +1,6 @@
 {
-  "version": "2.2.172",
+  "version": "2.2.173",
   "channel": "experimental",
   "published": "2026-12-01",
-  "notes": "396r8 Direct Activity Launch: school Muscle Builder first-paint guard, parallel module loading and verified readiness."
+  "notes": "396r9 Classroom Network Optimization: demand caching, shared revision-verified skeleton/muscle assets, no automatic full offline downloads."
 }

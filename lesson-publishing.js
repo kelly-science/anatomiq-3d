@@ -151,8 +151,9 @@ async function classroomRequest396r7(url,fetchFn,cacheMode){
     const end=Math.max(now+60000,Number.isFinite(parsed)?parsed:0,Number.isFinite(reset)?reset:0);
     classroomCooldown396r7.set(origin,end);
     try{globalThis.sessionStorage?.setItem('aiq-network-cooldown:'+origin,String(end));}catch{}
+    console.warn('[AnatomIQ] Lesson request denied:',url,'HTTP',res.status);
     if(res.status===403&&!retry&&!reset){const e=new Error('Lesson host denied access (HTTP 403: '+new URL(origin).hostname+'). It may be rate-limited or blocked by your network. Wait before retrying.');e.rateLimited=true;throw e;}
-    throw classroomRateError396r7(origin,end);
+    const e=classroomRateError396r7(origin,end);e.message+=' HTTP '+res.status+' at '+url;e.rateLimited=true;throw e;
   }
   return res;
 }
@@ -165,9 +166,8 @@ export async function fetchPublicLesson(ref,{fetchFn=fetch,cacheStorage=globalTh
   try{
     // Normal HTTP caching for students; teacher editing still revalidates raw.
     let res=await classroomRequest396r7(pages||url,fetchFn,student?'default':'no-cache');
-    // Newly published lessons may not have reached Pages yet. Only a 404 permits
-    // this one fallback; do not bypass throttling or access denial.
-    if(pages&&res.status===404)res=await classroomRequest396r7(url,fetchFn,'default');
+    // 396r9: never send our Pages student lesson requests to raw GitHub.
+    if(pages&&res.status===404)throw new Error('This lesson has not been published to GitHub Pages yet (HTTP 404: '+pages+'). Ask your teacher to check deployment.');
     if(!res.ok)throw new Error(res.status===404?'This lesson has not been published, is private, or the URL is incorrect.':`HTTP ${res.status} from ${new URL(res.url||pages||url).hostname}`);
     const text=await res.text();
     if(new TextEncoder().encode(text).length>MAX_JSON)throw new Error('Published lesson exceeds 160 KB.');

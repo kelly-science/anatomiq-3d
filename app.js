@@ -31,7 +31,7 @@ import {scopedDistractorPool364,requestPracticalName364,showPracticalProblem364,
 import {schoolScriptURL,validatePracticalPublication,practicalRegistrationURL,validateSchoolPublicationAck} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
 import {chooseStudentPracticalChapter,practicalScopedConfig} from './student-practical-chapters-269.mjs?rev=269'; // ANATOMIQ_STUDENT_PRACTICAL_SCOPE_269
 import {smartLabelFacing,smartOrbitDirections} from './smart-label-focus.js';
-import {studentLink,parsePublicReference,fetchPublicLesson,rawLessonURL,resolveLessonMedia,normalizeSlug,lessonRef,verifyPublishingRepository,publishToGitHub,publishSchoologyPreview373} from './lesson-publishing.js?rev=396r7';
+import {studentLink,parsePublicReference,fetchPublicLesson,rawLessonURL,resolveLessonMedia,normalizeSlug,lessonRef,verifyPublishingRepository,publishToGitHub,publishSchoologyPreview373} from './lesson-publishing.js?rev=396r9';
 import {captureSchoologyPreview373} from './schoology-preview-373.mjs?rev=373'; // ANATOMIQ_SCHOOLOGY_EMBED_373
 import {hasRememberedConnection,savedConnectionIdentity,isTabUnlocked,lockRememberedConnection,forgetRememberedConnection,rememberConnection,unlockRememberedConnection} from './github-token-vault.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -70,7 +70,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.172'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.173'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 
 const REMOTE_MODEL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
@@ -2655,17 +2655,13 @@ async function loadAnatomy(){
     studentStartupAttempts=0;
     setStatus(teacherMode?'Studio ready':'Student view');
     elements.offlineButton.hidden=false;
-    if(teacherMode)cacheOffline(); // Preserve explicit teacher full-offline behavior.
-    else {
-      // Opening a student lesson is now enough to start preparing offline access.
-      // The viewer is already usable; this does not hold its startup spinner.
-      window.AnatomIQRecentLessons281?.remember(location.hash,studentProjectAtStartup?.t||'Anatomy lesson');
-      elements.offlineButton.textContent='Preparing lesson offline…';
-      elements.offlineButton.disabled=false;
-      void messageWorker('CACHE_OFFLINE');
-      if(aiq281LoadedFromRecentCache&&activeLiveLessonRef)
-        aiq281CheckPublicationLater(activeLiveLessonRef,studentProjectAtStartup);
-    }
+    // ANATOMIQ_DEMAND_CACHE_396R9 — no automatic full offline download.
+    if(!teacherMode)window.AnatomIQRecentLessons281?.remember(location.hash,studentProjectAtStartup?.t||'Anatomy lesson');
+    elements.offlineButton.textContent='Save for offline';
+    elements.offlineButton.disabled=false;
+    // An explicit Save for offline still invokes CACHE_OFFLINE.
+    // Do not schedule a second publication download during classroom launch.
+    void messageWorker('CHECK_OFFLINE');
   }catch(err){
     console.warn('AnatomIQ startup attempt failed',err);
     const message=String(err?.message||err||'');
@@ -2916,8 +2912,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   document.getElementById('offline-verify-280')?.addEventListener('click',()=>void messageWorker('CHECK_OFFLINE'));
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!sceneRoot)return;
-    if(!teacherMode&&!offlineReady)void messageWorker('CACHE_OFFLINE');
-    else void messageWorker('CHECK_OFFLINE');
+    void messageWorker('CHECK_OFFLINE'); // 396r9: inspection only
   });
   navigator.serviceWorker.register('./sw.js').catch(error => {
     console.warn('Service worker registration failed:',error);

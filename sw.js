@@ -8,9 +8,82 @@ importScripts('./offline-shell-280.js'); // ANATOMIQ_OFFLINE_RELIABILITY_280
 // AnatomIQ 2.1.0 HTML startup repair: refresh precached shell without clearing lessons.
 /* Anatomy Studio 1.1 — same-origin-first installable PWA.
    Student scenes remain URL-contained. Library scenes remain in IndexedDB. */
-const VERSION='anatomy-shell-2.2.172-group385-lab396r8'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
+const VERSION='anatomy-shell-2.2.173-group385-lab396r9'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
 const POLISH_MODELS='anatomiq-models-persistent-v1';
 const SHELL=self.ANATOMIQ_OFFLINE_SHELL_280;
+const MODEL_INDEX_396R9={"ecorche.glb":{"sha256":"7328ccdf8a1b86a449babc5f83fe12aa1c8941c0cfed85295e438af024d3d12c","size":21878220},"muscle-extension-383.glb":{"sha256":"e2b735b420d643f4ee0851a890293c11a39c33f7e910e2243bc9a21e9886491c","size":10644124},"muscle-landmarks-383.json":{"sha256":"13cc599be5fe832d98c10c0865c0b184afc649188f3a09e8c1d49650163108ed","size":16334},"skeletal-detailed-265c-report.json":{"sha256":"6162ad37b3e39a2b98b6ef64567064ad30c33285284b95518626a21d152ad45e","size":41629},"skeletal-detailed-265c.glb":{"sha256":"8fcdccb0715877a61cf2a3557d02e925e2b52efeb371fb38daa3cd9407c673d3","size":12417380},"skull-native-266d-report.json":{"sha256":"df4700eec9ecb9e993bd34db71048a027a0e25cdd614ec8c3f1c9e925649f4af","size":5721},"skull-native-266d.glb":{"sha256":"8d1a86658362b8cf2553114ffcecceee82a85b07cdf317563fe6d1b4c60bd20c","size":11530696}};
+// ANATOMIQ_SHARED_MODELS_396R9 — content-addressed, lesson-independent geometry.
+const VERIFIED_MODELS_396R9='anatomiq-verified-models-v1';
+const modelFlights396r9=new Map();
+let modelDeniedUntil396r9=0,modelDeniedStatus396r9=429;
+function modelSpec396r9(url){
+  const u=new URL(url,self.location.href),base=new URL('./models/',self.location.href);
+  if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
+  const name=u.pathname.slice(base.pathname.length);
+  if(!Object.prototype.hasOwnProperty.call(MODEL_INDEX_396R9,name))return null;
+  return {name,...MODEL_INDEX_396R9[name],url:new URL(name,base).href};
+}
+function modelKey396r9(spec){return new URL('./__model_cache_396r9/'+spec.sha256+'/'+spec.name,self.location.href).href;}
+async function validModel396r9(response,spec){
+  if(!response?.ok||response.status!==200||response.type==='opaque'||/text\/html/i.test(response.headers.get('content-type')||''))return false;
+  try{
+    const bytes=await response.clone().arrayBuffer();
+    if(bytes.byteLength!==spec.size)return false;
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+    return digest===spec.sha256;
+  }catch{return false;}
+}
+async function cachedModel396r9(spec){
+  const verified=await caches.open(VERIFIED_MODELS_396R9),key=modelKey396r9(spec);
+  const exact=await verified.match(key);if(exact?.ok)return exact;
+  // Old builds stored query variants and unversioned files. Admit only byte-for-byte matches.
+  for(const name of [POLISH_MODELS,VERSION,...(await caches.keys()).filter(x=>x.startsWith('anatomy-')&&x!==VERSION)]){
+    const old=await caches.open(name);
+    for(const request of await old.keys()){
+      const u=new URL(request.url);if(u.origin!==new URL(spec.url).origin||u.pathname!==new URL(spec.url).pathname)continue;
+      const response=await old.match(request);
+      if(await validModel396r9(response,spec)){
+        try{await verified.put(key,response.clone());}catch(e){console.warn('[AnatomIQ] Shared model cache quota:',e);}
+        return response;
+      }
+    }
+  }
+  return null;
+}
+async function sharedModel396r9(request,{download=true}={}){
+  const spec=modelSpec396r9(typeof request==='string'?request:request.url);
+  if(!spec)return null;
+  const key=modelKey396r9(spec);
+  // Read-only checks do not join a possible network operation.
+  if(!download)return cachedModel396r9(spec);
+  if(!modelFlights396r9.has(key)){
+    const pending=(async()=>{
+      let hit;try{hit=await cachedModel396r9(spec);}catch(e){console.warn('[AnatomIQ] Cache unavailable:',e);}
+      if(hit){console.info('[AnatomIQ] Shared model cache hit:',spec.name);return hit;}
+      if(Date.now()<modelDeniedUntil396r9)return new Response('Model host temporarily unavailable: '+spec.url,{status:modelDeniedStatus396r9});
+      const response=await fetch(spec.url,{cache:'default',credentials:'same-origin'});
+      if(!response.ok){
+        if(response.status===429||response.status===403){
+          const value=response.headers.get('retry-after')||'';
+          const retry=/^\d+$/.test(value)?Date.now()+Number(value)*1000:Date.parse(value);
+          modelDeniedUntil396r9=Math.max(Date.now()+60000,Number.isFinite(retry)?retry:0);
+          modelDeniedStatus396r9=response.status;
+        }
+        console.warn('[AnatomIQ] Model request failed:',spec.url,response.status);return response;
+      }
+      if(!await validModel396r9(response,spec)){
+        console.error('[AnatomIQ] Model revision mismatch:',spec.url);
+        return new Response('AnatomIQ model revision mismatch: '+spec.name,{status:503,statusText:'Model revision mismatch'});
+      }
+      try{await (await caches.open(VERIFIED_MODELS_396R9)).put(key,response.clone());}catch(e){console.warn('[AnatomIQ] Model cache unavailable:',e);}
+      console.info('[AnatomIQ] Shared model downloaded:',spec.name);return response;
+    })();
+    modelFlights396r9.set(key,pending);
+    pending.then(()=>modelFlights396r9.delete(key),()=>modelFlights396r9.delete(key));
+  }
+  return (await modelFlights396r9.get(key)).clone();
+}
+
 const LOCAL_RENDERER=[
   './vendor/three/build/three.module.js',
   './vendor/three/examples/jsm/controls/OrbitControls.js',
@@ -20,7 +93,8 @@ const REMOTE_RENDERER_BASE='https://cdn.jsdelivr.net/npm/three@0.169.0/';
 const REMOTE_RENDERER=[REMOTE_RENDERER_BASE+'build/three.module.js',REMOTE_RENDERER_BASE+'examples/jsm/controls/OrbitControls.js',REMOTE_RENDERER_BASE+'examples/jsm/loaders/GLTFLoader.js'];
 const ALLOWED_ORIGINS=new Set([self.location.origin,'https://cdn.jsdelivr.net','https://charleeh.github.io']);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
-  await (await caches.open(VERSION)).addAll(SHELL);
+  // ANATOMIQ_DEMAND_CACHE_396R9 — no bulk network requests on install.
+  await caches.open(VERSION);
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -38,18 +112,31 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
       }catch(error){console.warn('Model preservation skipped:',error);}
     }
   }
+  const current=await caches.open(VERSION);
+  for(const key of oldKeys){
+    const previous=await caches.open(key);
+    for(const path of SHELL){
+      const url=new URL(path,self.location.href);
+      if(!/\.(?:js|mjs|css|wasm)$/i.test(url.pathname)||!url.search)continue;
+      if(await current.match(url.href))continue;
+      const response=await previous.match(url.href);
+      if(response?.ok)try{await current.put(url.href,response);}catch(error){console.warn('Shell preservation skipped:',error);}
+    }
+  }
   await Promise.all(oldKeys.map(key=>caches.delete(key)));
   await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.method!=='GET')return;
+  if(request.method!=='GET'||request.headers.has('range'))return;
   const url=new URL(request.url);
   if(!ALLOWED_ORIGINS.has(url.origin))return;
   // Mutable public lessons have their own validated offline cache in the loader.
   // Do not serve them cache-first from the app shell.
   if(url.origin===self.location.origin && url.pathname.startsWith(new URL('./lessons/',self.location.href).pathname))return; // ANATOMIQ_CLASSROOM_NETWORK_396R7
   event.respondWith((async()=>{
+    // Reuse identical skeletal and muscle model bytes across every lesson.
+    if(modelSpec396r9(url.href))return sharedModel396r9(request);
     const cache=await caches.open(VERSION);
     const sameOrigin=url.origin===self.location.origin;
     const modelFile=sameOrigin&&/\/models\/[^/]+\.(?:glb|json)$/i.test(url.pathname);
@@ -64,6 +151,7 @@ self.addEventListener('fetch',event=>{
     if(request.mode==='navigate'||modelAsset||(url.origin===self.location.origin&&url.pathname.endsWith('/version.json'))){
       try{
         const response=await fetch(modelAsset?new Request(request,{cache:'no-cache'}):request);
+        if(!response.ok)console.warn('[AnatomIQ] Asset HTTP failure:',url.href,response.status);
         if(response.ok&&(response.type==='basic'||response.type==='cors')&&
           (!modelAsset||!/text\/html/i.test(response.headers.get('content-type')||'')))
           event.waitUntil((async()=>{await cache.put(request,response.clone());if(modelAsset)await (await caches.open(POLISH_MODELS)).put(request,response.clone());})().catch(()=>{}));
@@ -214,17 +302,25 @@ self.addEventListener('message',event=>{
       ...(event.data.urinary?['./models/urinary-structures.json',`./models/urinary-${event.data.urinaryMode==='detailed'?'detailed':'standard'}.glb`]:[]),
       ...(event.data.skullDetail?['./models/skull-structures.json','./models/skull-detailed.glb']:[])
     ];
-    const urls=[...new Set([...SHELL,modelURL,...lessonModels,...extras].map(path=>new URL(path,self.location.href).href))];
+    const urls=[...new Set([...SHELL,modelURL,...Object.keys(MODEL_INDEX_396R9).map(name=>'./models/'+name),...lessonModels,...extras].map(path=>{const u=new URL(path,self.location.href).href;return modelSpec396r9(u)?.url||u;}))];
     let completed=0;
     const missing=[];
+    let offlineDenied396r9=false;
     for(const url of urls){
+      if(modelSpec396r9(url)){
+        let saved=null;try{saved=await sharedModel396r9(url,{download:full&&!offlineDenied396r9});if(saved&&(saved.status===429||saved.status===403))offlineDenied396r9=true;}catch(error){console.warn('[AnatomIQ] Shared model offline check:',url,error);}
+        if(saved?.ok&&(await (await caches.open(VERIFIED_MODELS_396R9)).match(modelKey396r9(modelSpec396r9(url))))?.ok)completed++;else missing.push(new URL(url).pathname.split('/').pop());
+        source?.postMessage({type:'OFFLINE_PROGRESS',completed,total:urls.length});
+        continue;
+      }
       let saved=await cache.match(url);
       // A currently active cache may have the same static model saved without a
       // query suffix, but readiness records must use THIS build's actual URL.
       if(!(await isValid(saved,url)))saved=null;
-      if(!saved&&full){
+      if(!saved&&full&&!offlineDenied396r9){
         try{
           const response=await fetch(url,{cache:'no-cache'});
+          if(response.status===429||response.status===403){offlineDenied396r9=true;throw new Error('Offline host denied HTTP '+response.status+' at '+new URL(url).hostname);}
           if(await isValid(response,url)){
             await cache.put(url,response.clone());
             saved=await cache.match(url);
@@ -242,7 +338,7 @@ self.addEventListener('message',event=>{
       const safe=/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/.+\/lessons\/[a-z0-9-]+\.json$/i.test(lesson);
       urls.push(lesson);
       let stored=safe?await (await caches.open('anatomiq-public-lessons-v1')).match(lesson):null;
-      if(!stored&&safe&&full){
+      if(!stored&&safe&&full&&!offlineDenied396r9){
         try{
           const local=/^https:\/\/raw\.githubusercontent\.com\/kelly-science\/anatomiq-3d\/main\/lessons\/[a-z0-9-]+\.json$/i.test(lesson) && lesson.includes('/main/');
           const source=local?'https://kelly-science.github.io/anatomiq-3d/lessons/'+lesson.split('/').pop():lesson;
