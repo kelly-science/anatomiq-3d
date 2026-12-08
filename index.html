@@ -4,6 +4,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="stylesheet" href="./publishing-center-399.css?rev=399" />
 <!-- ANATOMIQ_ROUTE_397: resolve the entry before markup, renderer or lesson loading. -->
 <script id="aiq-route-397">
 (function(){
@@ -274,7 +275,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           <button id="export-project" class="menu-item" role="menuitem" type="button">Export lesson JSON…</button>
           <input id="import-file" type="file" accept=".json,application/json" hidden />
           <div class="menu-separator" role="separator"></div>
-          <button id="publish-open" class="menu-item highlighted" role="menuitem" type="button">↗ Publish Lesson…</button><button id="anat367-teacher-results" class="menu-item" role="menuitem" type="button">Teacher Results…</button>
+          <button id="publish-open" class="menu-item highlighted" role="menuitem" type="button">↗ Publishing Center…</button><button id="anat367-teacher-results" class="menu-item" role="menuitem" type="button">Teacher Results…</button>
         </div>
       </div>
       <div class="menu-group" data-menu="edit">
@@ -665,10 +666,25 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
       </aside>
     </div>
   </div>
-  <div class="dialog-backdrop" id="share-dialog" hidden>
-    <section role="dialog" aria-modal="true" aria-labelledby="dialog-heading" class="share-dialog">
-      <div class="dialog-header"><div><span class="eyebrow">ANATOMIQ ASSIGNMENTS</span><h2 id="dialog-heading">Publish Lesson</h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Close">✕</button></div>
-      <p>Student permissions can be adjusted under <strong>Teacher Studio → Student Controls</strong>. Generate a link to publish this lesson.</p>
+  <main id="share-dialog" class="publish-center-399" hidden aria-labelledby="dialog-heading">
+    <header class="pc-top"><button id="close-dialog" type="button" class="button subtle">‹ Lesson Studio</button><span>AnatomIQ Studio</span><span>Publishing Center</span></header>
+    <div class="pc-layout">
+      <nav class="pc-nav" aria-label="Publishing sections">
+        <h2>Publish Lessons</h2>
+        <button type="button" data-publish-section="local">Local publishing</button>
+        <button type="button" data-publish-section="github">GitHub settings</button>
+        <div class="pc-nav-label">Lesson types</div>
+        <button type="button" data-publish-section="exploration">Exploration Lessons</button>
+        <button type="button" data-publish-section="guided">Guided Lessons</button>
+        <button type="button" data-publish-section="practical">Graded Practicals</button>
+        <button type="button" data-publish-section="muscle">Muscle Builder</button>
+      </nav>
+      <section class="pc-content" aria-labelledby="dialog-heading">
+      <div class="pc-heading"><span class="eyebrow">ANATOMIQ ASSIGNMENTS</span><h1 id="dialog-heading" tabindex="-1">Publishing Center</h1><p id="pc-description"></p><div class="pc-lesson"><strong id="pc-lesson-title"></strong><span id="pc-lesson-type"></span><span id="pc-lesson-chapters"></span><span id="pc-lesson-state"></span></div></div>
+      <div id="pc-local" class="pc-panel">
+      <h2>Local export and snapshot links</h2><p>Export the current lesson or generate immutable student links. Student permissions are configured under Studio → Student Controls.</p>
+      <button id="cloud-export-json" type="button" class="button small">Download lesson JSON</button>
+      <p id="pc-local-restricted" hidden>School-tracked graded Practicals require a verified school registration link. Snapshot links are unavailable.</p>
       <div class="publish-options" aria-labelledby="publish-options-title">
         <label class="field-label" id="publish-options-title" for="publish-preset">Student viewer preset</label>
         <select id="publish-preset" class="text-input">
@@ -699,15 +715,18 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <button id="copy-iframe" class="button" type="button">Copy iframe HTML</button>
         <p class="footnote">For Schoology, add a <strong>File/Link/External Tool → Link</strong> and choose <strong>Display in Schoology</strong> using the Schoology link above. HTML iframe snippets may be removed by Schoology’s page editor. Test in Student View.</p>
       </div>
+      <div id="share-feedback" class="studio-hint" aria-live="polite">Choose a preset, then generate the student links.</div>
+      </div>
       <!-- ANATOMIQ_GITHUB_PUBLISHING_20261024 — private per-teacher GitHub publisher -->
       <details id="cloud-publishing" class="cloud-publishing">
-        <summary>Live lessons · Publish to your GitHub repository</summary>
+        <summary hidden>Live lessons · Publish to your GitHub repository</summary>
+        <section id="pc-github" class="pc-panel"><h2>Repository connection</h2>
         <p class="studio-hint">Publish once, then update the same public lesson file. Students keep one short link. No shared server, GitHub App or teacher credentials built into AnatomIQ Studio.</p>
         <div class="cloud-grid">
           <label>GitHub username or organization<input id="cloud-owner" class="text-input" autocomplete="off" placeholder="teacher-account" /></label>
           <label>Public lesson repository<input id="cloud-repo" class="text-input" autocomplete="off" placeholder="anatomy-lessons" /></label>
           <label>Publishing branch<input id="cloud-branch" class="text-input" value="main" readonly title="Detected from the repository default branch" /></label>
-          <label>Permanent lesson URL name<input id="cloud-slug" class="text-input" autocomplete="off" maxlength="62" placeholder="skull-anatomy" /></label>
+
         </div>
         <label class="field-label" for="cloud-token">Fine-grained GitHub token (Contents: Read and write; selected repository only)</label>
         <input id="cloud-token" class="text-input" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" />
@@ -730,11 +749,19 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <div class="cloud-actions">
           <button id="cloud-connect" type="button" class="button small">Connect GitHub</button>
           <button id="cloud-disconnect" type="button" class="button small subtle" hidden>Disconnect</button>
-          <button id="cloud-export-json" type="button" class="button small subtle">Download lesson JSON</button>
+
         </div>
+        </section>
+        <section id="pc-live" class="pc-panel">
+        <h2>Live lesson publication</h2>
+        <p id="pc-live-notice" role="status"></p>
+        <button id="pc-connect-shortcut" type="button" class="button small subtle">GitHub settings →</button>
+        <div id="pc-live-controls">
+          <label>Permanent lesson URL name<input id="cloud-slug" class="text-input" autocomplete="off" maxlength="62" placeholder="skull-anatomy" /></label>
+        <div id="pc-muscle" hidden><p>Uses the saved Muscle Builder activity settings and the current Studio lesson as its anatomy source.</p><a href="./muscle-builder.html" target="_blank" rel="noopener" class="button small subtle">Open Muscle Builder setup ↗</a><p id="pc-muscle-status" role="status"></p></div>
         <!-- ANATOMIQ_CLOUD_PROGRESS_283 — optional school-account tracking. -->
-        <div class="aiq283-publish">
-          <label><input type="checkbox" id="aiq283-track" /> <strong>Track Guided Lesson progress using a school Google account</strong></label>
+        <div id="pc-school" class="aiq283-publish">
+          <label id="pc-tracking-label"><input type="checkbox" id="aiq283-track" /> <strong>Track Guided Lesson progress using a school Google account</strong></label>
           <label for="aiq283-script-url">Google Apps Script deployment URL</label>
           <input id="aiq283-script-url" class="text-input" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" />
           <small id="aiq283-publish-hint">School progress tracking is available for guided chapter activities.</small>
@@ -747,7 +774,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           <a id="aiq283-dashboard" href="#" target="_blank" rel="noopener noreferrer" class="button small subtle" hidden>Open teacher progress dashboard ↗</a>
         </div>
         <button id="cloud-publish" type="button" class="button primary full">Publish / Update Live Lesson</button>
-        <p id="cloud-publish-status" class="studio-hint" role="status" aria-live="polite">Connect to a public GitHub repository to publish.</p>
+
         <!-- ANATOMIQ_UNIFIED_LESSONS_367: graded school Practical registration acknowledgement -->
         <section id="aiq367-practical-results" class="aiq283-publish" hidden>
           <p id="aiq367-practical-status" role="status" aria-live="polite"></p>
@@ -776,12 +803,14 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
             <p class="studio-hint">Share this Apps Script URL for class-period progress tracking. The standard GitHub link above does not require school sign-in or record cloud progress. Open the tracked link in a normal browser tab, not inside a Schoology iframe.</p>
           </section>
         </div>
-        <p class="footnote">Published lesson JSON is public and can be inspected by anyone. Do not use this as secure exam access control. Image references must already be publicly hosted. Use Snapshot links above when the lesson must not change.</p>
+        <p class="footnote">Published lesson JSON is public and can be inspected by anyone. Do not use this as secure exam access control. Image references must already be publicly hosted. Use Local publishing for snapshot links.</p>
+        </div></section>
       </details>
-      <div id="share-feedback" class="studio-hint" aria-live="polite">Choose a preset, then generate the student links.</div>
-      <p class="footnote">These controls hide UI, not source model data. An HTML/URL-only app cannot securely prevent technically skilled students from accessing anatomical names or changing the viewer; don't treat this as a locked-down assessment environment.</p>
-    </section>
-  </div>
+      <div id="cloud-publish-status" class="pc-status studio-hint" role="status" aria-live="polite">Connect to a public GitHub repository to publish.</div>
+      <p class="footnote">Student controls hide UI, not source model data. Do not treat this browser viewer as a locked-down assessment environment.</p>
+      </section>
+    </div>
+  </main>
      <div class="dialog-backdrop" id="polish-label-dialog" hidden>
      <section class="share-dialog polish-label-dialog" role="dialog" aria-modal="true" aria-labelledby="polish-label-title">
        <div class="dialog-header"><h2 id="polish-label-title"></h2><button id="polish-label-close" type="button" class="icon-button" aria-label="Close label details">✕</button></div>
@@ -992,7 +1021,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>console.warn('[AnatomIQ] Offline worker unavailable:',e));
       }
     }
-    try{await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r9&route=398b');}catch(error){
+    try{await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r9&route=399');}catch(error){
       console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{
@@ -1008,7 +1037,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
   <script type="module" src="./view-menu-polish.js?rev=fadepanel239r2&v=2.2.75&a11y=304"></script>
   <script defer src="./interface-2221.js?rev=workspace241&v=2.2.75&a11y=304&updates=352"></script>
   <script defer src="./student-updates-352.js?rev=352&ui=353"></script> <!-- ANATOMIQ_STUDENT_UPDATES_352 -->
-  <script defer src="./workspace-tabs-241.js?rev=250&v=2.2.75&tabs=345&duplicate=356"></script>
+  <script defer src="./workspace-tabs-241.js?rev=250&v=2.2.75&tabs=345&duplicate=356&center=399"></script>
   <script defer src="./teacher-tools-2240.js?rev=240&v=2.2.75"></script>
 <script type="module" src="./github-library-embed.mjs?rev=235&v=2.2.75"></script> <!-- ANATOMIQ_GITHUB_LIBRARY_EMBED_20261026 -->
 <script defer src="./responsive-chapters-panels.js?rev=233&v=2.2.75&guidedpanel=298&practical=377"></script>

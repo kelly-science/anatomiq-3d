@@ -1,6 +1,6 @@
 {
-  "version": "2.2.176",
+  "version": "2.2.177",
   "channel": "experimental",
   "published": "2026-12-08",
-  "notes": "Pass 398B: separate Muscle Builder student runtime, preserved legacy launch URLs and school bridge."
+  "notes": "Pass 399: dedicated full-page Publishing Center route; original publishing service retained."
 }

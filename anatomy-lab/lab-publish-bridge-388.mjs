@@ -21,7 +21,9 @@ export function initAnatomyLabPublisher388(){
   const toggle=document.createElement('input');toggle.type='checkbox';toggle.id='al-publish-enabled-388';box.append(toggle,document.createTextNode('Register Anatomy Lab in school dashboard after publishing'));
   const message=document.createElement('p');message.id='al-publish-status-388';message.style.cssText='margin:7px 0;color:#c8bce1;font-size:12px';
   const recovery=document.createElement('button');recovery.type='button';recovery.textContent='Finish school registration';recovery.hidden=true;recovery.style.cssText='margin:9px 0;border:1px solid #9c90b4;border-radius:10px;padding:10px;background:#373540;color:white;cursor:pointer';
-  publish.parentElement.insertBefore(box,publish);box.after(message,recovery);
+  const group=document.createElement('div');group.id='pc-lab-registration';group.hidden=true;group.append(box,message,recovery);publish.parentElement.insertBefore(group,publish);
+  toggle.disabled=true;
+  window.dispatchEvent(new Event('anatomiq:lab-publisher-ready'));
   let pending=null;
   publish.addEventListener('click',event=>{
     pending=null;recovery.hidden=true;recovery.onclick=null;message.textContent='';

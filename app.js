@@ -1,3 +1,4 @@
+import {createPublishingCenter,publicationAllowed,publicationState} from './publishing-center-399.mjs?rev=399';
 import {collectNativeAnatomy} from './base-anatomy-catalog.mjs?rev=398b';
 // ANATOMIQ_PRACTICAL_100_379 — question limits match the existing 100-item draft/submit caps.
 // ANATOMIQ_GITHUB_PREVIEW_TEACHER_EDIT_235_20261026
@@ -23,7 +24,7 @@ import {createTriquetrumEntries} from './triquetrum-extension.mjs?rev=245'; // A
 import {createOcclusionIndex} from './label-occlusion-bvh.js?rev=238'; // ANATOMIQ_LABEL_OCCLUSION_BVH_238
 import {normalPractical,newPracticalLabelId,practicalCandidates,practicalAttempt,gradePractical,practicalAnswerName} from './practical-quiz.js?rev=307&pool=349&cloud=360&practicalonly=363&choices=364&questions=379&grouping=385';
 import {renderPracticalReportCard348} from './practical-report-348.mjs?rev=348&report=353'; // ANATOMIQ_PRACTICAL_REPORT_CARD_347
-import {createPracticalWorkspace,normalizeChapterRules,filterPracticalPool,remapChapterRules} from './practical-workspace-336.mjs?rev=336&launch=337&assessment=358&cloud=360&publish=362&practicalonly=363&unified=367&questions=379'; // ANATOMIQ_PRACTICAL_WORKSPACE_336
+import {createPracticalWorkspace,normalizeChapterRules,filterPracticalPool,remapChapterRules} from './practical-workspace-336.mjs?rev=336&launch=337&assessment=358&cloud=360&publish=362&practicalonly=363&unified=367&questions=379&center=399'; // ANATOMIQ_PRACTICAL_WORKSPACE_336
 import {assessmentChapters,assessmentLessonKey,requestGradedStudentName,hasLocalGradedAttempt,recordLocalGradedAttempt} from './practical-assessment-358.mjs?rev=358';
 import {createPracticalCloudBridge,createCloudPayload} from './practical-cloud-360.mjs?rev=360&handshake=365&evidence=370';
 import {createPracticalResume,restoreQuestions} from './practical-resume-361.mjs?rev=361'; // ANATOMIQ_PRACTICAL_RESUME_361 // ANATOMIQ_PRACTICAL_CLOUD_360 // ANATOMIQ_GRADED_PRACTICAL_358
@@ -71,7 +72,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.176'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.177'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 const routeVersionBadge397=document.querySelector('.brand .version');
 if(routeVersionBadge397)routeVersionBadge397.textContent='STUDIO '+APP_VERSION;
@@ -2561,6 +2562,7 @@ async function loadAnatomy(){
       }
     }
     await initializeStudioScene();
+    if(teacherMode)publishingCenter399.resetReloadRoute();
     // ANATOMIQ_LAB_RELEASE_396 — static GitHub Pages release.
     const aqLabQuery396 = new URLSearchParams(location.search);
     const aqLabSchool396 = aqRoute397 ? aqRoute397.schoolLab : aqLabQuery396.get('anatomyLab') === '1' && aqLabQuery396.get('labSchool') === '1';
@@ -2569,7 +2571,7 @@ async function loadAnatomy(){
       import('./anatomy-lab/lab-studio-editor.mjs?rev=398')
         .then(m=>m.initAnatomyLabTeacherEditor387({saveStudioDraft:()=>{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshotProject()));return true;}}))
         .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
-      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=398b')
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=399')
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }
@@ -2830,7 +2832,7 @@ $('zoom-out').addEventListener('click',()=>{camera.position.sub(controls.target)
 $('menu-toggle').addEventListener('click',()=>{if(guidedAccessActive())return;openDetails(false);elements.sidebar.classList.toggle('open');});
 elements.detailsToggle.addEventListener('click',()=>{if(guidedAccessActive())return;elements.sidebar.classList.remove('open');openDetails(!elements.infoSidebar.classList.contains('open'));});
 elements.retry.addEventListener('click',()=>{studentStartupAttempts=0;void loadAnatomy();});
-window.addEventListener('keydown',event=>{if(event.key==='Escape'&&(placingLabel||paintMode)){if(placingLabel)cancelPlacing();if(paintMode)cancelPainting();return;}if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(!event.metaKey&&!event.ctrlKey&&!event.altKey&&event.key.toLowerCase()==='f')orient('front');if(!event.metaKey&&!event.ctrlKey&&!event.altKey&&event.key.toLowerCase()==='b')orient('back');if(event.key==='Escape'){isolated=false;setSelection(null);elements.sidebar.classList.remove('open');openDetails(false);}});
+window.addEventListener('keydown',event=>{if(!$('share-dialog').hidden)return;if(event.key==='Escape'&&(placingLabel||paintMode)){if(placingLabel)cancelPlacing();if(paintMode)cancelPainting();return;}if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(!event.metaKey&&!event.ctrlKey&&!event.altKey&&event.key.toLowerCase()==='f')orient('front');if(!event.metaKey&&!event.ctrlKey&&!event.altKey&&event.key.toLowerCase()==='b')orient('back');if(event.key==='Escape'){isolated=false;setSelection(null);elements.sidebar.classList.remove('open');openDetails(false);}});
 
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;elements.install.hidden=false;});
@@ -2906,7 +2908,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 window.addEventListener('keydown',event=>{
   const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable;
-  const dialogOpen=[...document.querySelectorAll('.dialog-backdrop:not([hidden])')].some(el=>!el.hidden);
+  const dialogOpen=!$('share-dialog').hidden||[...document.querySelectorAll('.dialog-backdrop:not([hidden])')].some(el=>!el.hidden);
   if(typing||dialogOpen)return;
   if((event.metaKey||event.ctrlKey)&&!event.altKey&&event.shiftKey&&event.key.toLowerCase()==='f'){
     if(!teacherMode && !studentPermissions.ss)return;
@@ -4403,6 +4405,7 @@ const CLOUD_TARGETS_KEY='anatomiq-cloud-lesson-targets-v1';
 let cloudToken=''; // Memory only. Never written to localStorage, URLs, lessons or a file.
 let cloudVerified=null;
 let cloudBusy=false;
+let lastPublication399=null; // Only successful writes in this tab; never infer remote equality from a saved URL.
 let githubEditingRef=null; // Current published source, held in memory only.
 function cloudSavedPreferences(){
   try{return JSON.parse(localStorage.getItem(CLOUD_PREFS_KEY)||'{}')||{};}catch{return {};}
@@ -4458,6 +4461,8 @@ async function publishGradedPractical362({config,title,scriptUrl,requestId}){
       confirmOverwrite:()=>safeUpdate||confirm(`This will replace the published lesson at ${r.owner}/${r.repo}/lessons/${r.slug}.json. Continue?`)});
     if(result.cancelled){try{popup.close();}catch{}return null;}
     githubEditingRef=r;
+    lastPublication399={ref:r,snapshot:JSON.stringify(project)};
+    publishingCenter399.refreshIdentity();
     try{
       const saved=await saveLesson(project,libraryLessonId);
       libraryLessonId=saved.id;lastLibrarySnapshot=JSON.stringify(saved.project);saveDraft(false);
@@ -4470,7 +4475,7 @@ async function publishGradedPractical362({config,title,scriptUrl,requestId}){
       chapters:policy.chapters,allowRetakes:policy.allowRetakes,requestId,origin:window.location.origin};
     const registrationUrl=practicalRegistrationURL(school,publication);
     try{popup.location.replace(registrationUrl);}
-    catch(error){throw new Error('GitHub published the lesson, but the school registration tab could not open. Complete registration using the link in Practical Setup. '+error.message);}
+    catch(error){throw new Error('GitHub published the lesson, but the school registration tab could not open. Complete registration using the link in Publishing Center. '+error.message);}
     return {registrationUrl,lessonUrl,commit:result.commit};
   }catch(error){
     try{popup.document.body.textContent='School publication needs attention: '+(error.message||String(error));}catch{}
@@ -4671,7 +4676,7 @@ $('cloud-publish').addEventListener('click',async()=>{
     const selectedTracking=Boolean($('aiq283-track')?.checked);
     if(selectedTracking&&!hasActivities)
       throw new Error('Tracking was selected, but the current lesson has Free Explore enabled or no saved chapter activities.');
-    cloudClient.capturePublish(hasActivities);
+    if(publishingCenter399.section!=='muscle')cloudClient.capturePublish(hasActivities);
     const confirmed=cloudClient.storedConfig();
     if(selectedTracking && (!confirmed.tracked || !confirmed.url))
       throw new Error('School tracking was not configured. Check your Apps Script /exec URL.');
@@ -4705,6 +4710,8 @@ $('cloud-publish').addEventListener('click',async()=>{
     }
 
     githubEditingRef=r;
+    lastPublication399={ref:r,snapshot:JSON.stringify(project)};
+    publishingCenter399.refreshIdentity();
     // Save local lesson identity so a later update can safely reuse its URL even if renamed.
     try{
       const saved=await saveLesson(project,libraryLessonId);
@@ -4845,12 +4852,20 @@ $('publish-preset').addEventListener('change',()=>{
 for(const id of Object.values(PUBLISH_KEYS))$(id).addEventListener('change',()=>{
   $('publish-preset').value='custom';$('publish-results').hidden=true;
 });
+const publishingCenter399=createPublishingCenter({
+  document,window,canOpen:()=>teacherMode&&Boolean(sceneRoot),isBusy:()=>cloudBusy||$('generate-student-link').disabled,
+  getProject:snapshotProject,getIdentity:p=>publicationState(p,githubEditingRef||(libraryLessonId?cloudSavedTargets()[libraryLessonId]:null),lastPublication399),onOpen:preparePublication399,onReturn:()=>{resize();invalidate(2);},onStatus:cloudSetStatus,
+  hasLabBridge:()=>Boolean($('al-publish-enabled-388'))
+});
 function publishScene(){
   if(!teacherMode || !sceneRoot)return;
+  publishingCenter399.open();
+}
+function preparePublication399(){
+  closeStudioMenus();
   publishPermissions={...currentPublishPermissions()};
   $('publish-results').hidden=true;
   $('share-feedback').textContent='Choose student controls and click Generate student links.';
-  $('share-dialog').hidden=false;
   cloudOpenPublishing();
   $('cloud-publishing').open=true;
   const gradeMode=Boolean(snapshotProject()?.practical?.graded===true && snapshotProject()?.practical?.tracking==='google');
@@ -4861,19 +4876,18 @@ function publishScene(){
     'Graded Practicals use a verified Google school link; ordinary student links are disabled.':
     'School progress tracking is available for Guided chapter activities.';
   if(gradeMode){
-    if(!$('aiq283-script-url').value.trim()){
-      try{$('aiq283-script-url').value=localStorage.getItem('anatomiq-practical-teacher-script-360')||'';}catch{}
-    }
+    try{$('aiq283-script-url').value=localStorage.getItem('anatomiq-practical-teacher-script-360')||$('aiq283-script-url').value;}catch{}
     cloudSetStatus('Publish this Graded Practical, then confirm registration with your school Google account.');
   }
-  $('cloud-publish').focus(); // ANATOMIQ_UNIFIED_LESSONS_367
+  // Publishing Center owns section focus; preserve the single existing publishing handler.
 }
 async function generateStudentLink(){
   if(!teacherMode || !sceneRoot)return;
   const button=$('generate-student-link');button.disabled=true;button.textContent='Preparing links…';
   try{
     publishPermissions={...currentPublishPermissions()};
-    const encoded=await encodeScene(snapshotProject());
+    const p=snapshotProject();if(p.practical?.graded&&p.practical.tracking==='google')throw Error('School-tracked graded Practicals require school registration.');
+    const encoded=await encodeScene(p);
     const base=new URL(location.href);base.search='';base.hash='scene='+encoded;
     sharedLink=base.href;
     base.searchParams.set('embed','1');embedLink=base.href;
@@ -4891,8 +4905,14 @@ async function generateStudentLink(){
 }
 $('publish-open').addEventListener('click',publishScene);
 $('generate-student-link').addEventListener('click',generateStudentLink);
-$('close-dialog').addEventListener('click',()=>$('share-dialog').hidden=true);
-$('share-dialog').addEventListener('click',ev=>{if(ev.target===$('share-dialog'))$('share-dialog').hidden=true;});
+// Prevent a hidden or mismatched lesson category from initiating GitHub writes.
+$('cloud-publish').addEventListener('click',event=>{
+  if(!publishingCenter399.active){event.preventDefault();event.stopImmediatePropagation();return;}
+  try{
+    const result=publicationAllowed(publishingCenter399.section,snapshotProject(),Boolean($('al-publish-enabled-388')?.checked));
+    if(result!==true)throw Error(result);
+  }catch(error){event.preventDefault();event.stopImmediatePropagation();cloudSetStatus(String(error.message||error),true);}
+},true);
 async function copyPublishValue(inputId,label){
   const value=$(inputId).value;if(!value)return;
   try {await navigator.clipboard.writeText(value);$('share-feedback').textContent=`✓ ${label} copied.`;}
@@ -5389,7 +5409,7 @@ $('open-menu-help').addEventListener('click',()=>{$('help-dialog').hidden=false;
 $('help-close').addEventListener('click',()=>{$('help-dialog').hidden=true;});
 $('help-dialog').addEventListener('click',event=>{if(event.target===$('help-dialog'))$('help-dialog').hidden=true;});
 window.addEventListener('keydown',event=>{
-  if(!teacherMode)return;
+  if(!teacherMode||!$('share-dialog').hidden)return;
   if(event.key==='Escape'){
     if(openMenuName)closeStudioMenus(true);
     if(!$('help-dialog').hidden)$('help-dialog').hidden=true;
@@ -5728,7 +5748,6 @@ const practicalWorkspace336=teacherMode?createPracticalWorkspace({
   getChapters:()=>chapters,
   getPool:()=>practicalPool(),
   getLessonTitle:()=>$('project-title').value,
-  publishPractical:options=>publishGradedPractical362(options), // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
   getConfig:()=>({...practicalConfig,chapterRules:practicalConfig.chapterRules}),
   saveConfig:next=>{
     practicalConfig=normalizePracticalTargetDisplay(next);
