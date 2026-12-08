@@ -1021,7 +1021,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>console.warn('[AnatomIQ] Offline worker unavailable:',e));
       }
     }
-    try{await import('./app.js?build=2.2.180');}catch(error){
+    try{await import('./app.js?build=2.2.181');}catch(error){
       console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{

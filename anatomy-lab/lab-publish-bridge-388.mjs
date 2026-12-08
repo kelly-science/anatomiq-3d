@@ -14,14 +14,3 @@ export function buildLabPublishURL(scriptURL,lessonURL,settings,id){
   if(payload.length>4000)throw Error('Anatomy Lab settings are too large to register.');
   return `${scriptURL.replace(/\/$/,'')}?view=publish-lab&payload=${payload}`;
 }
-export function initAnatomyLabPublisher388(){
-  if(document.getElementById('al-publish-388'))return;
-  const publish=document.getElementById('cloud-publish');if(!publish)return;
-  const box=document.createElement('label');box.id='al-publish-388';box.style.cssText='display:flex;align-items:center;gap:10px;margin:12px 0;padding:13px 15px;border:1px solid #676073;border-radius:12px;color:#e9e5f3;cursor:pointer;background:#292a33';
-  const toggle=document.createElement('input');toggle.type='checkbox';toggle.id='al-publish-enabled-388';box.append(toggle,document.createTextNode('Register Anatomy Lab in school dashboard after publishing'));
-  const message=document.createElement('p');message.id='al-publish-status-388';message.style.cssText='margin:7px 0;color:#c8bce1;font-size:12px';
-  const group=document.createElement('div');group.id='pc-lab-registration';group.hidden=true;group.append(box,message);publish.parentElement.insertBefore(group,publish);
-  toggle.disabled=true;
-  window.dispatchEvent(new Event('anatomiq:lab-publisher-ready'));
-  message.textContent='School registration is handled by Publishing Center after the GitHub commit.';
-}

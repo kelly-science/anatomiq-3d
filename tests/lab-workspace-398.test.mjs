@@ -46,7 +46,9 @@ test('preview preserves GitHub Pages base path and returns to the dedicated edit
  assert.match(read('anatomy-lab/lab.mjs'),/if\(!schoolMode\)location\.href=query\.get\('labReturn'\)==='setup'/);
 });
 test('preview cannot autosave modified geometry over the Studio draft or mount teacher publishing',()=>{
- const app=read('app.js');assert.match(app,/function queueDraft\(\)\{\s*if\(!teacherMode \|\| aqLabPreview397/);
- assert.match(app,/function saveDraft\(explicit=true\)\{\s*if\(!teacherMode \|\| aqLabPreview397/);
- assert.match(app,/if \(teacherMode && aqLabHost396 && !aqLabSchool396 && !aqLabPreview397\)/);
+ const app=read('app.js'),runtime=read('anatomy-lab/lab-runtime-398b.mjs'),core=read('anatomy-lab/lab-runtime-core-398b.mjs');
+ assert.match(app,/if\(aqRoute397\?\.startRuntime===false/);
+ assert.doesNotMatch(app,/startLab386\(|initAnatomyLabPublisher388/);
+ assert.match(app,/if\(teacherMode && labHost\)/);
+ assert.doesNotMatch(runtime+core,/saveDraft\(|queueDraft\(|DRAFT_KEY[^\n]*setItem|initAnatomyLabPublisher388/);
 });

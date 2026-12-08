@@ -3,8 +3,8 @@ import {validateProject} from './scene-codec.js';
 import {lessonRef,studentLink,publishToGitHub} from './lesson-publishing.js?rev=396r9';
 import {schoolScriptURL,validatePracticalPublication,practicalRegistrationURL,validateSchoolPublicationAck} from './practical-publish-362.mjs?rev=362';
 import {normalizeLabSettings} from './anatomy-lab/lab-policy.mjs?rev=396';
-import {buildLabPublishURL} from './anatomy-lab/lab-publish-bridge-388.mjs?rev=400';
-import {publicationAllowed} from './publishing-center-399.mjs?rev=400';
+import {buildLabPublishURL} from './anatomy-lab/lab-publish-bridge-388.mjs?rev=403';
+import {publicationAllowed} from './publishing-center-399.mjs?rev=403';
 const BASE='https://kelly-science.github.io/anatomiq-3d/';
 export function sameTarget(a,b){return Boolean(a&&b&&a.owner.toLowerCase()===b.owner.toLowerCase()&&a.repo.toLowerCase()===b.repo.toLowerCase()&&a.branch===b.branch&&a.slug===b.slug);}
 export function preparePublication({project,ref,verified,section,selectedTracking=false,schoolURL='',lab=null,requestId,origin,wrapTracked,validTracked}){

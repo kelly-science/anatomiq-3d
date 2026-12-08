@@ -25,13 +25,13 @@ export function publicationState(project,ref,last){
 }
 export function publicationURL(href,section){const u=new URL(href);if(section&&Object.hasOwn(SECTIONS,section)){u.searchParams.set('workspace','publishing');u.searchParams.set('section',section);}else if(u.searchParams.get('workspace')==='publishing'){u.searchParams.delete('workspace');u.searchParams.delete('section');}return u.href;}
 export function sectionFromURL(href){const u=new URL(href);if(u.searchParams.get('workspace')!=='publishing')return null;const section=u.searchParams.get('section');return Object.hasOwn(SECTIONS,section)?section:null;}
-export function createPublishingCenter({document,window,canOpen,isBusy,getProject,getIdentity,onOpen,onReturn,onStatus,hasLabBridge,onSection}){
+export function createPublishingCenter({document,window,canOpen,isBusy,getProject,getIdentity,onOpen,onReturn,onStatus,hasLabSettings,onSection}){
  const $=id=>document.getElementById(id),page=$('share-dialog'),shell=document.querySelector('.app-shell'),root=document.documentElement;
  const buttons=[...page.querySelectorAll('[data-publish-section]')];
  let section=null,active=false,project=null,oldInert=false,oldAria=null,returnFocus=null,trackBeforeMuscle=null;
  const track=$('aiq283-track');
  function restoreTracking(){if(trackBeforeMuscle!==null){track.checked=trackBeforeMuscle;trackBeforeMuscle=null;}}
- function syncLab(){const lab=$('al-publish-enabled-388'),group=$('pc-lab-registration');if(group)group.hidden=section!=='muscle';if(lab)lab.checked=section==='muscle';if(section==='muscle')$('pc-muscle-status').textContent=hasLabBridge()?'Registration is included when you explicitly publish. Finish school registration after the GitHub upload; share only the resulting school link.':'School registration is not available yet. Reopen Studio online if it remains unavailable.';}
+ function syncLab(){if(section==='muscle')$('pc-muscle-status').textContent=hasLabSettings()?'Registration is included when you explicitly publish. Finish school registration after the GitHub upload; share only the resulting school link.':'Save the Muscle Builder activity and valid school Apps Script URL in its setup page before publishing.';}
  function render(next){
   section=next;page.dataset.section=section;
   if(section==='muscle'){if(trackBeforeMuscle===null)trackBeforeMuscle=track.checked;track.checked=false;}else restoreTracking();
@@ -77,7 +77,7 @@ export function createPublishingCenter({document,window,canOpen,isBusy,getProjec
  $('pc-connect-shortcut').addEventListener('click',()=>select('github'));
  $('close-dialog').addEventListener('click',close);
  page.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}event.stopPropagation();});
- window.addEventListener('anatomiq:lab-publisher-ready',()=>{if(active)syncLab();});
+ window.addEventListener('storage',()=>{if(active&&section==='muscle')syncLab();});
  window.addEventListener('popstate',()=>{
   const next=sectionFromURL(window.location.href);
   if(active&&isBusy()){window.history.pushState({...window.history.state,aiqPublish399:true},'',publicationURL(window.location.href,section));onStatus('Finish the current publication operation first.',true);return;}
