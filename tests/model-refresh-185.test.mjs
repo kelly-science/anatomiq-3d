@@ -162,3 +162,17 @@ test('shared model migrates matching bytes from the old persistent cache without
   assert.deepEqual(Buffer.from(await res.arrayBuffer()),bytes);assert.equal(s.requests.length,0);
   assert.equal(s.stores.get('anatomiq-verified-models-v1').size,1);
 });
+
+test('route 397 entry scripts never fall back to a stale revision when offline',async()=>{
+  for(const [path,oldQuery,newQuery] of [['app.js','?lab=396r9','?route=397'],['anatomy-lab/lab.mjs','?rev=396r8','?rev=397']]){
+    const s=setup();const oldURL=new URL(path+oldQuery,origin).href,newURL=new URL(path+newQuery,origin).href;
+    s.stored.set(oldURL,new Response('stale entry'));
+    // Simulate offline only after the worker has loaded; cached old entries are present.
+    s.context.fetch=async()=>{throw new Error('offline');};
+    let result;s.listeners.fetch({request:new Request(newURL),respondWith:p=>result=p,waitUntil:()=>{}});
+    await assert.rejects(result,/offline/);
+    s.stored.set(newURL,new Response('exact entry'));
+    s.listeners.fetch({request:new Request(newURL),respondWith:p=>result=p,waitUntil:()=>{}});
+    assert.equal(await (await result).text(),'exact entry');
+  }
+});

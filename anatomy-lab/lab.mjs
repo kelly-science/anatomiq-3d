@@ -28,10 +28,11 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   const query=new URLSearchParams(location.search);
   const allowedLocal=['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
   const allowedSchool=location.hostname==='kelly-science.github.io'&&query.get('labSchool')==='1';
-  if(!(allowedLocal||allowedSchool)||query.get('anatomyLab')!=='1')return;
+  const route=window.__AnatomIQRoute397;
+  if(route ? !(route.schoolLab||route.labPreview) : (!(allowedLocal||allowedSchool)||query.get('anatomyLab')!=='1'))return;
   if(!Array.isArray(structures)||structures.length<100||!renderer?.domElement)return;
   const canvas=renderer.domElement;
-  const schoolMode=new URLSearchParams(location.search).get('labSchool')==='1';
+  const schoolMode=route?.schoolLab ?? (query.get('labSchool')==='1');
   let settings={...DEFAULT_LAB_SETTINGS,sourceKeys:[...DEFAULT_LAB_SETTINGS.sourceKeys]};
   if(!schoolMode){try{settings=normalizeLabSettings(JSON.parse(localStorage.getItem(LAB_SETTINGS_KEY)));}catch{}}
   let schoolReady=!schoolMode,schoolOrigin='',schoolKey='',schoolRevision=0;
@@ -65,7 +66,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   if(labBackground)scene.background=labBackground;
   const oldStyle={position:canvas.parentElement.style.position,inset:canvas.parentElement.style.inset,width:canvas.parentElement.style.width,height:canvas.parentElement.style.height};
   const style=document.createElement('link');style.rel='stylesheet';style.href='./anatomy-lab/lab.css?rev=396r6';style.id='al-style';
-  style.addEventListener('error',()=>{if(schoolMode)onLaunchError(new Error('Muscle Builder styling could not load. Check your connection and retry.'));},{once:true});
+  style.addEventListener('error',()=>{onLaunchError(new Error('Muscle Builder styling could not load. Check your connection and retry.'));},{once:true});
   document.head.append(style);
   document.body.classList.add('anatlab-local');
   const root=document.createElement('div');root.id=ROOT_ID;
@@ -705,14 +706,14 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   window.__AnatomIQLocalLab386=stateAPI;
   drawAll();layout();focusSkeleton(false);
   function finishSchoolLaunch396r8(){
-    if(!schoolMode||schoolLaunchSignaled396r8||!schoolConfigDrawn396r8||!style.sheet||!root.isConnected)return;
+    if(schoolLaunchSignaled396r8||(schoolMode&&!schoolConfigDrawn396r8)||!style.sheet||!root.isConnected)return;
     layout();if(!state.finished&&!interactionLocked)focusSkeleton(false);invalidate();
     schoolLaunchSignaled396r8=true;onLaunchReady();
   }
   if(!style.sheet)style.addEventListener('load',()=>{try{
     if(!userCameraTouched&&!state.finished&&!interactionLocked&&root.isConnected){layout();focusSkeleton(false);}
     finishSchoolLaunch396r8();
-  }catch(err){if(schoolMode)onLaunchError(err);else console.warn('Muscle Builder layout:',err);}}, {once:true});
+  }catch(err){onLaunchError(err);console.warn('Muscle Builder layout:',err);}}, {once:true});
   finishSchoolLaunch396r8();
   if(state.finished)requestAnimationFrame(showCompletion);
   if(schoolReady&&!state.finished&&settings.maxIncorrect===1)requestAnimationFrame(()=>showResetNotice('warning'));

@@ -4,6 +4,29 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+<!-- ANATOMIQ_ROUTE_397: resolve the entry before markup, renderer or lesson loading. -->
+<script id="aiq-route-397">
+(function(){
+  const url=new URL(location.href), q=url.searchParams;
+  const student=/^#(?:lesson|scene)=/.test(url.hash);
+  const lab=q.get('anatomyLab')==='1', school=lab&&q.get('labSchool')==='1';
+  const supported=['kelly-science.github.io','localhost','127.0.0.1'].includes(url.hostname);
+  const embedded=student&&q.get('embed')==='1';
+  let kind=student?'student':'studio';
+  if(school)kind=supported&&student?'school-lab':'invalid-school-lab';
+  else if(embedded&&q.get('schoologyActive')!=='1')kind='schoology-preview';
+  else if(lab&&supported&&!student)kind='lab-preview';
+  const route=Object.freeze({kind,teacher:kind==='studio'||kind==='lab-preview',embedded,
+    labHost:supported,schoolLab:kind==='school-lab',labPreview:kind==='lab-preview',
+    startRuntime:kind!=='schoology-preview'&&kind!=='invalid-school-lab'});
+  window.__AnatomIQRoute397=route;
+  document.documentElement.dataset.aiqRoute=kind;
+  if(kind==='schoology-preview'){
+    const target=new URL('./schoology-embed.html',url);
+    target.search='';target.hash=url.hash;location.replace(target.href);
+  }
+})();
+</script>
 <!-- ANATOMIQ_DIRECT_LAB_BOOT_396R8: opaque first-paint gate, independent of native loader. -->
 <style id="aiq-lab-boot-style-396r8">
 #aiq-lab-boot-396r8{display:none!important}
@@ -21,12 +44,12 @@ html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:no
 </style>
 <script id="aiq-lab-boot-script-396r8">
 (function(){
-  const q=new URLSearchParams(location.search);
-  if(q.get('anatomyLab')!=='1'||q.get('labSchool')!=='1'||!['kelly-science.github.io','localhost','127.0.0.1'].includes(location.hostname))return;
+  const route=window.__AnatomIQRoute397;
+  if(!['school-lab','lab-preview','invalid-school-lab'].includes(route.kind))return;
   const html=document.documentElement;
-  html.dataset.aiqLabBoot='pending';
+  html.dataset.aiqLabBoot=route.startRuntime?'pending':'failed';
   const by=id=>document.getElementById(id);
-  let detail='Loading the anatomy and activity interface…';
+  let detail=route.startRuntime?'Loading the anatomy and activity interface…':'Invalid school Muscle Builder lesson link. Reopen the assignment from your school portal.';
   let timeout;
   function render(){
     const failed=html.dataset.aiqLabBoot==='failed';
@@ -51,24 +74,12 @@ html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:no
   };
   // A failed dependency may prevent app.js from ever starting. Keep the native
   // UI covered and provide a real reload, rather than revealing an unusable lesson.
-  timeout=setTimeout(()=>fail('Loading is taking longer than expected. Check your connection and try again.'),240000);
+  if(route.startRuntime)timeout=setTimeout(()=>fail('Loading is taking longer than expected. Check your connection and try again.'),240000);
   document.addEventListener('DOMContentLoaded',()=>{
     if(html.dataset.aiqLabBoot==='ready')return;
     const shell=document.querySelector('.app-shell');if(shell)shell.inert=true;
     by('aiq-lab-boot-retry')?.addEventListener('click',()=>location.reload());render();
   },{once:true});
-})();
-</script>
-
-<!-- ANATOMIQ_SCHOOLOGY_EMBED_373: preflight before any 3D script/imports.
-     Existing ?embed=1 lesson links open the static, click-to-load page. -->
-<script id="anatomiq-schoology-preflight-373">
-(function(){
-  const p=new URL(window.location.href);
-  if((p.searchParams.get('anatomyLab')==='1'&&p.searchParams.get('labSchool')==='1')||p.searchParams.get('embed')!=='1'||p.searchParams.get('schoologyActive')==='1'||!(p.hash.startsWith('#lesson=')||p.hash.startsWith('#scene=')))return;
-  const target=new URL('./schoology-embed.html',p);
-  target.search='';target.hash=p.hash;
-  window.location.replace(target.href);
 })();
 </script>
 
@@ -222,7 +233,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
       <div class="brand">
         <img class="brand-mark anat-brand-icon-332" src="./icons/icon-192.png?v=331" width="38" height="38" alt="" aria-hidden="true" decoding="async" />
         <span class="brand-label"><strong>AnatomIQ Studio</strong><small>3D HUMAN ANATOMY</small></span>
-        <span class="version">STUDIO 2.2.54</span>
+        <span class="version">STUDIO</span>
       </div>
       <nav class="mode-tabs" role="group" aria-label="Visible anatomical systems">
         <button id="mode-skeletal" class="mode-tab active" type="button" aria-pressed="true" data-system="skeletal">Skeletal</button>
@@ -815,7 +826,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
     <section class="share-dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="dialog-header"><div><span class="eyebrow">APPLICATION</span><h2 id="settings-title">App Settings</h2></div><button type="button" id="settings-close" class="icon-button" aria-label="Close App Settings">✕</button></div>
       <div class="settings-grid">
-        <span>Installed version</span><strong id="settings-installed">1.9.1</strong>
+        <span>Installed version</span><strong id="settings-installed">Not yet loaded</strong>
         <span>Published version</span><strong id="settings-published">Not checked</strong>
         <span>3D renderer</span><strong id="settings-renderer">Checking…</strong>
         <span>Anatomy model</span><strong id="settings-model">Checking…</strong>
@@ -957,6 +968,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
   <script src="./cloud-progress-283.js?rev=291-district-portal"></script>
   <script src="./recent-lessons-281.js?rev=281"></script>
   <script type="module">
+    if(window.__AnatomIQRoute397.startRuntime){
     // Installer changes the static import map to local files after they are downloaded.
     // Keep the import map before module execution for older managed Chromebooks.
     window.__ANATOMY_RENDERER_SOURCE = document.getElementById('renderer-importmap')
@@ -976,7 +988,17 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>console.warn('[AnatomIQ] Offline worker unavailable:',e));
       }
     }
-    await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r9'); // ANATOMIQ_PRACTICAL_TARGET_TYPE_LOCAL5 // ANATOMIQ_PRACTICAL_CAMERA_CONTINUITY_269I_LOCAL3 // ANATOMIQ_TRIQUETRUM_244
+    try{await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r9&route=397');}catch(error){
+      console.error('[AnatomIQ] Runtime import failed',error);
+      if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
+      else{
+        document.getElementById('loading-title').textContent='Unable to start Anatomy viewer';
+        document.getElementById('loading-description').textContent='Check your connection and try again.';
+        const retry=document.getElementById('retry');retry.hidden=false;retry.addEventListener('click',()=>location.reload(),{once:true});
+      }
+    }
+    } // ANATOMIQ_ROUTE_397: only valid viewer routes start the runtime.
+    // ANATOMIQ_PRACTICAL_TARGET_TYPE_LOCAL5 // ANATOMIQ_PRACTICAL_CAMERA_CONTINUITY_269I_LOCAL3 // ANATOMIQ_TRIQUETRUM_244
   </script>
   <script defer src="./view-effects-304.js?rev=304&defaults=306"></script>
   <script type="module" src="./view-menu-polish.js?rev=fadepanel239r2&v=2.2.75&a11y=304"></script>

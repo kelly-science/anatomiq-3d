@@ -1,6 +1,6 @@
 {
-  "version": "2.2.173",
+  "version": "2.2.174",
   "channel": "experimental",
   "published": "2026-12-01",
-  "notes": "396r9 Classroom Network Optimization: demand caching, shared revision-verified skeleton/muscle assets, no automatic full offline downloads."
+  "notes": "Pass 397: centralized early routing and gated Muscle Builder preview; shared runtime retained."
 }

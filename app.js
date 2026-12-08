@@ -70,8 +70,12 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.173'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.174'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
+const routeVersionBadge397=document.querySelector('.brand .version');
+if(routeVersionBadge397)routeVersionBadge397.textContent='STUDIO '+APP_VERSION;
+const routeInstalledVersion397=document.getElementById('settings-installed');
+if(routeInstalledVersion397)routeInstalledVersion397.textContent=APP_VERSION;
 
 const REMOTE_MODEL = 'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb';
 const MIRROR_MODEL = 'https://charleeh.github.io/ecorche/model/ecorche.glb';
@@ -333,9 +337,13 @@ let selectedHighlight = null;
 let activePreset = 'front';
 let currentModelURL = LOCAL_MODEL;
 let offlineReady = false;
-const teacherMode = !location.hash.startsWith('#scene=') && !location.hash.startsWith('#lesson=');
-// ANATOMIQ_DIRECT_LAB_BOOT_396R8: school route only; retain regular student and teacher paths.
-const aqDirectLab396r8=window.__AnatomIQLabBoot396r8?.active===true;
+// ANATOMIQ_ROUTE_397 — the head resolves entry intent before the renderer loads.
+// Old offline HTML can still load a newer app.js; retain its original route semantics.
+const aqRoute397=window.__AnatomIQRoute397;
+const teacherMode = aqRoute397?.teacher ?? (!location.hash.startsWith('#scene=') && !location.hash.startsWith('#lesson='));
+const aqDirectLab396r8=aqRoute397?.schoolLab ?? (window.__AnatomIQLabBoot396r8?.active===true);
+const aqLabPreview397=aqRoute397?.labPreview===true;
+const aqGatedLab397=aqDirectLab396r8||aqLabPreview397;
 // ANATOMIQ_STUDENT_READINESS_2216D: a different student URL in a running
 // PWA must start a fresh student loader (teacherMode is decided at boot).
 const studentRouteAtBoot=location.hash;
@@ -345,7 +353,7 @@ window.addEventListener('hashchange',()=>{
     location.reload();
   }
 });
-const embeddedMode = !teacherMode && new URLSearchParams(location.search).get('embed') === '1';
+const embeddedMode = aqRoute397?.embedded ?? (!teacherMode && new URLSearchParams(location.search).get('embed') === '1');
 document.body.classList.toggle('embed-mode',embeddedMode);
 let publishPermissions = {...STUDY_PERMISSIONS};
 let studentPermissions = {...STUDY_PERMISSIONS};
@@ -2463,7 +2471,7 @@ let studentStartupAttempts=0;
 async function loadAnatomy(){
   let directLabStarted396r8=false;
   // Begin the module graph download before the first lesson/model request.
-  const labImport396r8=aqDirectLab396r8?import('./anatomy-lab/lab.mjs?rev=396r8').then(module=>({module}),error=>({error})):null;
+  const labImport396r8=aqGatedLab397?import('./anatomy-lab/lab.mjs?rev=397').then(module=>({module}),error=>({error})):null;
   if(!teacherMode){
     window.__AnatomIQStudentReadiness={stage:'loading',attempt:studentStartupAttempts+1,maxAttempts:3};
   }
@@ -2580,8 +2588,8 @@ async function loadAnatomy(){
     await initializeStudioScene();
     // ANATOMIQ_LAB_RELEASE_396 — static GitHub Pages release.
     const aqLabQuery396 = new URLSearchParams(location.search);
-    const aqLabSchool396 = aqLabQuery396.get('anatomyLab') === '1' && aqLabQuery396.get('labSchool') === '1';
-    const aqLabHost396 = ['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
+    const aqLabSchool396 = aqRoute397 ? aqRoute397.schoolLab : aqLabQuery396.get('anatomyLab') === '1' && aqLabQuery396.get('labSchool') === '1';
+    const aqLabHost396 = aqRoute397?.labHost ?? ['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
     if (teacherMode && aqLabHost396 && !aqLabSchool396) {
       import('./anatomy-lab/lab-studio-editor.mjs?rev=396r3')
         .then(m=>m.initAnatomyLabTeacherEditor387())
@@ -2590,7 +2598,7 @@ async function loadAnatomy(){
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }
-    if (aqLabHost396 && aqLabQuery396.get('anatomyLab') === '1' && (aqLabSchool396 || teacherMode)) {
+    if (aqRoute397 ? aqGatedLab397 : (aqLabHost396 && aqLabQuery396.get('anatomyLab') === '1' && (aqLabSchool396 || teacherMode))) {
       const labOptions396r8={
         THREE,scene,structures,camera,controls,renderer,
         getMuscleGroups:()=>muscleGroups,
@@ -2599,21 +2607,21 @@ async function loadAnatomy(){
         invalidate:()=>invalidate(4),
         clearNativeSelection:()=>setSelection(null)
       };
-      if(aqDirectLab396r8){
+      if(aqGatedLab397){
         directLabStarted396r8=true; // A partially mounted Lab must not be initialized twice.
-        window.__AnatomIQLabBoot396r8?.update('Preparing the muscle tray and verifying school progress…');
+        window.__AnatomIQLabBoot396r8?.update(aqDirectLab396r8?'Preparing the muscle tray and verifying school progress…':'Preparing the muscle tray…');
         const result=await labImport396r8;
         if(result.error)throw result.error;
         let timer;
         try{
           await new Promise((resolve,reject)=>{
-            timer=setTimeout(()=>reject(new Error('School Muscle Builder did not finish initializing. Reopen the school assignment and try again.')),90000);
+            timer=setTimeout(()=>reject(new Error('Muscle Builder did not finish initializing. Reopen the activity and try again.')),90000);
             result.module.startLab386({...labOptions396r8,onLaunchReady:resolve,onLaunchError:reject});
             if(!document.getElementById('anatlab-local-386'))reject(new Error('Muscle Builder could not initialize its anatomical interface.'));
           });
         }finally{clearTimeout(timer);}
       }else{
-        import('./anatomy-lab/lab.mjs?rev=396r8').then(m=>m.startLab386(labOptions396r8)).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
+        import('./anatomy-lab/lab.mjs?rev=397').then(m=>m.startLab386(labOptions396r8)).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
       }
     }
 
@@ -2628,7 +2636,7 @@ async function loadAnatomy(){
       ]);
     }
     elements.loader.hidden=true;
-    if(aqDirectLab396r8)window.__AnatomIQLabBoot396r8.ready();
+    if(aqGatedLab397)window.__AnatomIQLabBoot396r8?.ready();
     if(practicalOnly363())maybeLaunchPracticalOnly363(); // ANATOMIQ_PRACTICAL_ONLY_363
     // A recovery notice is shown ONLY after a detailed model load failure.
     // The teacher can restore the approved model by fixing the assets and reloading.
@@ -2680,7 +2688,7 @@ async function loadAnatomy(){
       return loadAnatomy();
     }
     console.error('AnatomIQ student startup failed',err);
-    if(aqDirectLab396r8)window.__AnatomIQLabBoot396r8.fail(err);
+    if(aqGatedLab397)window.__AnatomIQLabBoot396r8?.fail(err);
     if(!teacherMode){
       window.__AnatomIQStudentReadiness={stage:'error',attempt:studentStartupAttempts+1,maxAttempts:3,error:message};
     }
