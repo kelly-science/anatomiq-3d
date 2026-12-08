@@ -2,7 +2,7 @@
  * No school mutations occur from the public GitHub page; a teacher-signed-in
  * Apps Script page performs registration after successful GitHub publication.
  */
-const SCRIPT_RE=/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+|macros)\/s\/[A-Za-z0-9_-]+\/exec\/?$/;
+import {SCRIPT_RE,readLabPublication} from './lab-settings-398.mjs?rev=398';
 function requestId(){const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return [...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function encode(raw){const bytes=new TextEncoder().encode(JSON.stringify(raw));return btoa([...bytes].map(v=>String.fromCharCode(v)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 export function buildLabPublishURL(scriptURL,lessonURL,settings,id){
@@ -26,15 +26,11 @@ export function initAnatomyLabPublisher388(){
   publish.addEventListener('click',event=>{
     pending=null;recovery.hidden=true;recovery.onclick=null;message.textContent='';
     if(!toggle.checked)return;
-    const editor=window.__AnatomIQLabTeacher387;
-    const url=editor?.getScriptURL?.()||'';
-    if(!SCRIPT_RE.test(url)||!editor?.getConfig){
-      event.preventDefault();event.stopImmediatePropagation();
-      message.textContent='Open Edit → Anatomy Lab Setup, save the school Apps Script /exec URL and settings, then publish.';
-      return;
-    }
-    // ANATOMIQ_LAB_PUBLISH_396R4 — keep this tab active for overwrite confirmation.
-    pending={id:requestId(),settings:editor.getConfig(),url};
+    let draft;
+    try{draft=readLabPublication(localStorage);}
+    catch(error){event.preventDefault();event.stopImmediatePropagation();message.textContent=String(error.message||error);return;}
+    // Read the saved configuration at the moment of explicit publication, even if edited in a separate tab.
+    pending={id:requestId(),settings:draft.settings,url:draft.scriptURL};
     recovery.hidden=true;message.textContent='Publishing to GitHub; confirm any existing-lesson overwrite here.';
   },true);
   window.addEventListener('anatomiq:cloud-published',event=>{

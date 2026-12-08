@@ -164,7 +164,7 @@ test('shared model migrates matching bytes from the old persistent cache without
 });
 
 test('route 397 entry scripts never fall back to a stale revision when offline',async()=>{
-  for(const [path,oldQuery,newQuery] of [['app.js','?lab=396r9','?route=397'],['anatomy-lab/lab.mjs','?rev=396r8','?rev=397']]){
+  for(const [path,oldQuery,newQuery] of [['app.js','?lab=396r9','?route=397'],['anatomy-lab/lab.mjs','?rev=396r8','?rev=397'],['app.js','?route=397','?route=398'],['anatomy-lab/lab.mjs','?rev=397','?rev=398'],['anatomy-lab/lab-workspace-398.mjs','?rev=397','?rev=398'],['anatomy-lab/lab-settings-398.mjs','?rev=397','?rev=398'],['anatomy-lab/lab-editor.css','?rev=396','?rev=398']]){
     const s=setup();const oldURL=new URL(path+oldQuery,origin).href,newURL=new URL(path+newQuery,origin).href;
     s.stored.set(oldURL,new Response('stale entry'));
     // Simulate offline only after the worker has loaded; cached old entries are present.

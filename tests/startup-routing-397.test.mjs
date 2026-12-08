@@ -55,8 +55,8 @@ test('Lab readiness callback waits for mounted stylesheet and school handshake, 
 });
 test('bootstrap guards runtime import and exact entry revisions are in offline inventory',()=>{
  assert.match(html,/if\(window\.__AnatomIQRoute397\.startRuntime\)\{/);assert.match(app,/const aqRoute397=window\.__AnatomIQRoute397/);assert.match(app,/const aqGatedLab397=aqDirectLab396r8\|\|aqLabPreview397/);
- const uri=html.match(/await import\('([^']*app\.js[^']*)'\)/)?.[1];assert.ok(uri);assert.match(uri,/&route=397$/);
- const self={};runInContext(read('offline-shell-280.js'),createContext({self}));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(uri));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./anatomy-lab/lab.mjs?rev=397'));
+ const uri=html.match(/await import\('([^']*app\.js[^']*)'\)/)?.[1];assert.ok(uri);assert.match(uri,/&route=398$/);
+ const self={};runInContext(read('offline-shell-280.js'),createContext({self}));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(uri));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./anatomy-lab/lab.mjs?rev=398'));
  assertVersionConsistency();assert.match(app,/routeVersionBadge397\.textContent='STUDIO '\+APP_VERSION/);
 });
 

@@ -1,6 +1,6 @@
 {
-  "version": "2.2.174",
+  "version": "2.2.175",
   "channel": "experimental",
   "published": "2026-12-01",
-  "notes": "Pass 397: centralized early routing and gated Muscle Builder preview; shared runtime retained."
+  "notes": "Pass 398A: standalone teacher Muscle Builder workspace; existing student renderer retained."
 }

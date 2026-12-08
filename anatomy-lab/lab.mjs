@@ -696,7 +696,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   file.addEventListener('change',async()=>{try{const raw=JSON.parse(await file.files[0].text());state.cards=importStudy(raw,byId);persist();state.mode='study';drawAll();say(`Imported ${state.cards.length} compatible cards.`,'success');}catch(e){say('Import failed: '+safeText(e),'warn');}finally{file.value='';}});
   qs('exit').addEventListener('click',()=>{
     // A page reload is the safest way to restore every native renderer callback and project UI.
-    if(!schoolMode)location.href=location.pathname;
+    if(!schoolMode)location.href=query.get('labReturn')==='setup'?new URL('./muscle-builder.html',location.href).href:location.pathname;
   });
   function layout(){centerCamera.cancel();try{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();controls.update();invalidate();}catch(e){console.warn('Anatomy Lab resize:',e);}}
   window.addEventListener('resize',layout);

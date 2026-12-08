@@ -70,7 +70,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.174'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.175'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 const routeVersionBadge397=document.querySelector('.brand .version');
 if(routeVersionBadge397)routeVersionBadge397.textContent='STUDIO '+APP_VERSION;
@@ -2471,7 +2471,7 @@ let studentStartupAttempts=0;
 async function loadAnatomy(){
   let directLabStarted396r8=false;
   // Begin the module graph download before the first lesson/model request.
-  const labImport396r8=aqGatedLab397?import('./anatomy-lab/lab.mjs?rev=397').then(module=>({module}),error=>({error})):null;
+  const labImport396r8=aqGatedLab397?import('./anatomy-lab/lab.mjs?rev=398').then(module=>({module}),error=>({error})):null;
   if(!teacherMode){
     window.__AnatomIQStudentReadiness={stage:'loading',attempt:studentStartupAttempts+1,maxAttempts:3};
   }
@@ -2590,11 +2590,11 @@ async function loadAnatomy(){
     const aqLabQuery396 = new URLSearchParams(location.search);
     const aqLabSchool396 = aqRoute397 ? aqRoute397.schoolLab : aqLabQuery396.get('anatomyLab') === '1' && aqLabQuery396.get('labSchool') === '1';
     const aqLabHost396 = aqRoute397?.labHost ?? ['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
-    if (teacherMode && aqLabHost396 && !aqLabSchool396) {
-      import('./anatomy-lab/lab-studio-editor.mjs?rev=396r3')
-        .then(m=>m.initAnatomyLabTeacherEditor387())
+    if (teacherMode && aqLabHost396 && !aqLabSchool396 && !aqLabPreview397) {
+      import('./anatomy-lab/lab-studio-editor.mjs?rev=398')
+        .then(m=>m.initAnatomyLabTeacherEditor387({saveStudioDraft:()=>{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshotProject()));return true;}}))
         .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
-      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=396r4')
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=398')
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }
@@ -2621,7 +2621,7 @@ async function loadAnatomy(){
           });
         }finally{clearTimeout(timer);}
       }else{
-        import('./anatomy-lab/lab.mjs?rev=397').then(m=>m.startLab386(labOptions396r8)).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
+        import('./anatomy-lab/lab.mjs?rev=398').then(m=>m.startLab386(labOptions396r8)).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
       }
     }
 
@@ -3015,7 +3015,7 @@ function finishGroupLabel(){
 }
 window.addEventListener('anatomiq:lesson-presentation-change',()=>{if(teacherMode)queueDraft();}); // ANATOMIQ_LESSON_PRESENTATION_354
 function queueDraft(){
-  if(!teacherMode || restoringScene || !sceneRoot)return;
+  if(!teacherMode || aqLabPreview397 || restoringScene || !sceneRoot)return;
   clearTimeout(draftTimeout);
   scheduleHistoryCommit();
   draftTimeout=setTimeout(()=>{
@@ -3136,7 +3136,7 @@ let anat249Activated=false;
 for(const eventName of ['pointerdown','keydown'])document.addEventListener(eventName,()=>{anat249Activated=true;},{capture:true,passive:true});
 window.addEventListener('beforeunload',event=>{
   // Chromium controls the actual wording/display and requires prior user activation.
-  if(!sceneRoot||!anat249Activated)return;
+  if(!sceneRoot||!anat249Activated||aqLabPreview397)return;
   
   // ANATOMIQ_SCHOOLOGY_EMBED_373: iframe student navigation must not trigger beforeunload.
   if(!teacherMode && window.self!==window.top)return;
@@ -3638,7 +3638,7 @@ async function deleteChapter(index){
   await applyScene(chapters[activeChapter]);renderChapterUI();queueDraft();
 }
 function saveDraft(explicit=true){
-  if(!teacherMode || !sceneRoot)return;
+  if(!teacherMode || aqLabPreview397 || !sceneRoot)return;
   try {
     localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshotProject()));
     $('draft-status').textContent=explicit?'Draft saved on this Chromebook.':'Draft autosaved on this Chromebook.';
