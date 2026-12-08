@@ -1,6 +1,6 @@
 {
-  "version": "2.2.181",
+  "version": "2.2.182",
   "channel": "experimental",
   "published": "2026-12-08",
-  "notes": "Pass 403: retire Studio Lab startup and obsolete publishing bridge UI."
+  "notes": "Pass 404: local privacy-safe diagnostic reports and worker counters."
 }

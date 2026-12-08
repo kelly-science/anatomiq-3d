@@ -1,5 +1,5 @@
 import {createPublishingCenter,publicationAllowed,publicationState} from './publishing-center-399.mjs?rev=403';
-import {preparePublication,executePublication,registrationRetry,acceptPracticalAck,sameTarget} from './publishing-service-400.mjs?rev=403';
+import {preparePublication,executePublication,registrationRetry,acceptPracticalAck,sameTarget} from './publishing-service-400.mjs?rev=404';
 import {prepareLabPublication400} from './anatomy-lab/lab-publish-bridge-388.mjs?rev=403';
 import {collectNativeAnatomy} from './base-anatomy-catalog.mjs?rev=398b';
 // ANATOMIQ_PRACTICAL_100_379 — question limits match the existing 100-item draft/submit caps.
@@ -28,10 +28,10 @@ import {normalPractical,newPracticalLabelId,practicalCandidates,practicalAttempt
 import {renderPracticalReportCard348} from './practical-report-348.mjs?rev=348&report=353'; // ANATOMIQ_PRACTICAL_REPORT_CARD_347
 import {createPracticalWorkspace,normalizeChapterRules,filterPracticalPool,remapChapterRules} from './practical-workspace-336.mjs?rev=336&launch=337&assessment=358&cloud=360&publish=362&practicalonly=363&unified=367&questions=379&center=399'; // ANATOMIQ_PRACTICAL_WORKSPACE_336
 import {assessmentChapters,assessmentLessonKey,requestGradedStudentName,hasLocalGradedAttempt,recordLocalGradedAttempt} from './practical-assessment-358.mjs?rev=358';
-import {createPracticalCloudBridge,createCloudPayload} from './practical-cloud-360.mjs?rev=360&handshake=365&evidence=370';
+import {createPracticalCloudBridge,createCloudPayload} from './practical-cloud-360.mjs?rev=404';
 import {createPracticalResume,restoreQuestions} from './practical-resume-361.mjs?rev=361'; // ANATOMIQ_PRACTICAL_RESUME_361 // ANATOMIQ_PRACTICAL_CLOUD_360 // ANATOMIQ_GRADED_PRACTICAL_358
 import {isPracticalOnly363,scopedPracticalCandidates363,draftMatchesEligible363} from './practical-policy-363.mjs?rev=363'; // ANATOMIQ_PRACTICAL_ONLY_363
-import {scopedDistractorPool364,requestPracticalName364,showPracticalProblem364,clearPracticalProblem364} from './practical-start-364.mjs?rev=364&distractors=366'; // ANATOMIQ_PRACTICAL_LAUNCH_364
+import {scopedDistractorPool364,requestPracticalName364,showPracticalProblem364,clearPracticalProblem364} from './practical-start-364.mjs?rev=404'; // ANATOMIQ_PRACTICAL_LAUNCH_364
 import {schoolScriptURL} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
 import {chooseStudentPracticalChapter,practicalScopedConfig} from './student-practical-chapters-269.mjs?rev=269'; // ANATOMIQ_STUDENT_PRACTICAL_SCOPE_269
 import {smartLabelFacing,smartOrbitDirections} from './smart-label-focus.js';
@@ -75,7 +75,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.181'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.182'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 // Pass 403: the dedicated runtime is the sole Muscle Builder entry.
 const aqRoute397=window.__AnatomIQRoute397;
 const legacyLabQuery403=new URLSearchParams(location.search);
@@ -2340,6 +2340,7 @@ function restoreDeferredReferences(system,realEntries){
   invalidate(2);
 }
 async function loadNeededAsset(kind){
+  try{
   if(kind==='connective'){
     if(connectiveLoaded)return;
     await loadConnective();
@@ -2381,6 +2382,7 @@ async function loadNeededAsset(kind){
     if(!cardioLoaded)throw new Error('Unable to load the cardiovascular model required by this chapter.');
     restoreDeferredReferences('cardiovascular',cardioEntries);
   }
+  }catch(error){globalThis.AnatomIQDiagnostics404?.record('asset-load-failed-'+kind);throw error;}
 }
 async function ensureChapterAssets(chapter){
   if(teacherMode)return;
@@ -2441,6 +2443,7 @@ function aiq281CheckPublicationLater(ref,initialProject){
 let activeLiveLessonRef=null; // Hoisted before the first student startup (fix TDZ).
 let studentStartupAttempts=0;
 async function loadAnatomy(){
+  globalThis.AnatomIQDiagnostics404?.record('startup-start');
   if(!teacherMode){
     window.__AnatomIQStudentReadiness={stage:'loading',attempt:studentStartupAttempts+1,maxAttempts:3};
   }
@@ -2456,18 +2459,18 @@ async function loadAnatomy(){
         activeLiveLessonRef=parsePublicReference(location.hash);
         elements.loadDesc.textContent='Checking the latest published lesson on GitHub…';
         const live=await aiq281LoadPublishedLesson(activeLiveLessonRef);
-        studentProjectAtStartup=live.project;
+        studentProjectAtStartup=live.project;globalThis.AnatomIQDiagnostics404?.record('lesson-resolved');if(live.offline)globalThis.AnatomIQDiagnostics404?.record('lesson-offline');
         if(live.offline)elements.loadDesc.textContent='Offline: using the most recently cached published lesson.';
-      }else studentProjectAtStartup=await decodeScene(location.hash.slice('#scene='.length));
+      }else {studentProjectAtStartup=await decodeScene(location.hash.slice('#scene='.length));globalThis.AnatomIQDiagnostics404?.record('lesson-resolved');}
       window.AnatomIQLoading376?.setProject(studentProjectAtStartup); // ANATOMIQ_LOADING_EXPERIENCE_376
     }
     // Always attempt the same-origin GLB first; SW serves its cached GET offline.
     const urls=[LOCAL_MODEL,REMOTE_MODEL,SECONDARY_MODEL];
     let loaded=null,lastError;
     for(const url of urls){
-      try{loaded=await loadGLB(url);currentModelURL=url;break;}catch(e){lastError=e;console.warn('Model source unavailable:',url,e);}
+      try{loaded=await loadGLB(url);currentModelURL=url;break;}catch(e){lastError=e;globalThis.AnatomIQDiagnostics404?.record('base-model-source-failed');console.warn('Model source unavailable:',url,e);}
     }
-    if(!loaded)throw lastError||new Error('The 3D model could not be loaded.');
+    if(!loaded)throw lastError||new Error('The 3D model could not be loaded.');globalThis.AnatomIQDiagnostics404?.record('base-model-ready');
     if(sceneRoot)scene.remove(sceneRoot);
     sceneRoot=loaded.scene;scene.add(sceneRoot);
     // Adjust the original GLB's shared bone material without generating a
@@ -2534,7 +2537,7 @@ async function loadAnatomy(){
       const reason=String(__skeletalStatus?.error||__skullWarning||'Detailed geometry unavailable').slice(0,450);
       window.__AnatomIQStudentModelWarning={version:'2.2.68c',scope:'skeletal',reason,
         detailedReady:!!__skeletalReady,skullReady:!__skullWarning,updated:Date.now()};
-      console.warn('AnatomIQ: compatibility rendering while detailed model is unavailable:',reason);
+      globalThis.AnatomIQDiagnostics404?.record('model-fallback');console.warn('AnatomIQ: compatibility rendering while detailed model is unavailable:',reason);
     }else window.__AnatomIQStudentModelWarning=null;
     // ANATOMIQ_REALISTIC_EYES_2214: update visual surfaces of the original
     // four selectable eye anchors, without altering mesh identity or catalog IDs.
@@ -2597,7 +2600,7 @@ async function loadAnatomy(){
       retry.addEventListener('click',()=>window.location.reload());
       note.append(text,retry);
     }else document.getElementById('aiq-skeletal-recovery-268c')?.remove();
-    studentStartupAttempts=0;
+    globalThis.AnatomIQDiagnostics404?.record('startup-ready');studentStartupAttempts=0;
     setStatus(teacherMode?'Studio ready':'Student view');
     elements.offlineButton.hidden=false;
     // ANATOMIQ_DEMAND_CACHE_396R9 — no automatic full offline download.
@@ -2608,11 +2611,11 @@ async function loadAnatomy(){
     // Do not schedule a second publication download during classroom launch.
     void messageWorker('CHECK_OFFLINE');
   }catch(err){
-    console.warn('AnatomIQ startup attempt failed',err);
+    globalThis.AnatomIQDiagnostics404?.record('startup-failed');console.warn('AnatomIQ startup attempt failed',err);
     const message=String(err?.message||err||'');
     const permanent=Boolean(err?.rateLimited)||/invalid (?:live |published )?lesson|incompatible anatomical model|anatomical structure changed|malformed live lesson|missing owner|invalid branch|exceeds 160|not a live lesson|could not retrieve github lesson: this lesson has not been published/i.test(message);
     if(!teacherMode && navigator.onLine!==false && !permanent && studentStartupAttempts<2){
-      studentStartupAttempts++;
+      globalThis.AnatomIQDiagnostics404?.record('startup-retry');studentStartupAttempts++;
       window.__AnatomIQStudentReadiness={stage:'retrying',attempt:studentStartupAttempts+1,maxAttempts:3};
       elements.loader.hidden=false;
       elements.retry.hidden=true;
@@ -2809,7 +2812,7 @@ async function messageWorker(type) {
     ]);
     registration.active?.postMessage({type,route:!teacherMode?location.hash:'',model:LOCAL_MODEL,lessonURL:(!teacherMode&&activeLiveLessonRef)?rawLessonURL(activeLiveLessonRef):'',renderer:window.__ANATOMY_RENDERER_SOURCE||'external',organs:teacherMode&&digestiveAvailable,detail:teacherMode&&detailAvailable,detailMode:digestiveGeometry,cardio:teacherMode&&cardioAvailable,cardioMode:cardioGeometry,skullDetail:skullGeometry==='detailed'&&Boolean(skullDetailStats?.upgraded),respiratory:teacherMode&&respiratoryAvailable,respiratoryMode:respiratoryGeometry,nervous:teacherMode&&nervousAvailable,nervousMode:nervousGeometry,urinary:teacherMode&&urinaryAvailable,urinaryMode:urinaryGeometry,lymphatic:teacherMode&&lymphaticAvailable,lymphaticMode:lymphaticGeometry,lessonModels:!teacherMode?offlineLessonFiles(studentProjectAtStartup,{digestiveGeometry,cardioGeometry,skullGeometry,respiratoryGeometry,nervousGeometry,urinaryGeometry,lymphaticGeometry,connectiveGeometry}):[]});
   } catch (error) {
-    console.warn('Offline setup unavailable:',error);
+    globalThis.AnatomIQDiagnostics404?.record('offline-worker-unavailable');console.warn('Offline setup unavailable:',error);
     offlineReady=false;
     const info=document.getElementById('settings-offline');if(info)info.textContent=String(error?.message||error);
     if(sceneRoot){elements.offlineButton.disabled=false;elements.offlineButton.textContent='Retry offline save';}
@@ -4507,9 +4510,10 @@ $('aiq367-register')?.addEventListener('click',event=>{
   try{
     const receipt=matchingReceipt400(),url=registrationRetry(receipt);
     // Practical acknowledgement needs the opener. Only a prevalidated school URL is opened.
-    const tab=window.open(url,'_blank',receipt.mode==='muscle'?'noopener':'');
+    globalThis.AnatomIQDiagnostics404?.record('registration-open');const tab=window.open(url,'_blank',receipt.mode==='muscle'?'noopener':'');
+    if(!tab&&receipt.mode==='practical')globalThis.AnatomIQDiagnostics404?.record('registration-blocked');
     if(!tab&&receipt.mode==='practical')cloudSetStatus('Allow the school registration tab, then click Finish school registration again. GitHub already confirmed the upload.',true);
-  }catch(error){cloudSetStatus(error.message,true);}
+  }catch(error){globalThis.AnatomIQDiagnostics404?.record('registration-retry-failed');cloudSetStatus(error.message,true);}
 });
 // ANATOMIQ_UNIFIED_DASHBOARD_368 — a single teacher dashboard entry.
 function aq153OpenTeacherResults(){
@@ -4543,7 +4547,7 @@ $('aiq367-results-hub')?.addEventListener('click',aq153OpenTeacherResults);
 
 $('cloud-publish').addEventListener('click',async()=>{
   if(cloudBusy||!teacherMode||!sceneRoot)return;
-  if(!cloudVerified||!cloudToken){cloudSetStatus('Connect or unlock your GitHub publishing credential first.',true);return;}
+  if(!cloudVerified||!cloudToken){globalThis.AnatomIQDiagnostics404?.record('publication-validation-failed');cloudSetStatus('Connect or unlock your GitHub publishing credential first.',true);return;}
   let plan;
   try{
     publishPermissions={...currentPublishPermissions()};const project=snapshotProject();
@@ -4561,12 +4565,12 @@ $('cloud-publish').addEventListener('click',async()=>{
     const script=practical?schoolScriptURL($('aiq283-script-url')?.value.trim()||localStorage.getItem('anatomiq-practical-teacher-script-360')||cloudClient?.storedConfig()?.url||''):'';
     const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     plan=preparePublication({project,ref:r,verified:cloudVerified,section,selectedTracking,schoolURL:script,lab,requestId,origin:location.origin,wrapTracked:url=>cloudClient.wrapLink(url),validTracked:(url,original)=>cloudClient.validTrackedLink(url,original)});
-    if(practical)localStorage.setItem('anatomiq-practical-teacher-script-360',script);
+    globalThis.AnatomIQDiagnostics404?.record('publication-validated');if(practical)localStorage.setItem('anatomiq-practical-teacher-script-360',script);
     if(plan.mode==='guided')plan.schoolURL=schoolScriptURL(cloudClient.storedConfig().url);
     if(plan.mode==='muscle')plan.labSnapshot=JSON.stringify(lab);
     if(matchingReceipt400()?.stage==='registration-pending'&&!confirm('GitHub already confirmed this lesson. Use Finish school registration to retry without uploading. Start a NEW publication instead?'))return;
     if(['localhost','127.0.0.1'].includes(location.hostname)&&!confirm(`This local experimental app will write to the REAL GitHub repository ${r.owner}/${r.repo} (${r.branch}), not your local development branch. Continue?`))return;
-  }catch(error){cloudSetStatus(error.message,true);return;}
+  }catch(error){globalThis.AnatomIQDiagnostics404?.record('publication-validation-failed');cloudSetStatus(error.message,true);return;}
   cloudSetBusy(true);cloudSetStatus('Checking the existing lesson on GitHub…');
   try{
     const r=plan.ref,known=libraryLessonId?cloudSavedTargets()[libraryLessonId]:null;
@@ -5875,7 +5879,7 @@ let practicalOnlyStartPending363=false;
 function maybeLaunchPracticalOnly363(){
   if(!practicalOnly363()||!sceneRoot||!elements.loader.hidden||practicalActive||practicalOnlyStartPending363)return;
   if(practicalConfig.tracking==='google'&&!practicalCloud360.session()?.email){
-    showPracticalProblem364(practicalCloud360.waitingMessage(),{retry:()=>{practicalCloud360.start();maybeLaunchPracticalOnly363();}});
+    globalThis.AnatomIQDiagnostics404?.record('practical-school-waiting');showPracticalProblem364(practicalCloud360.waitingMessage(),{retry:()=>{practicalCloud360.start();maybeLaunchPracticalOnly363();}});
     return;
   } // ANATOMIQ_PRACTICAL_LAUNCH_364
   practicalOnlyStartPending363=true;

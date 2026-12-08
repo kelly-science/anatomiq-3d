@@ -31,6 +31,7 @@
   }
 })();
 </script>
+<script defer src="./diagnostics-404.js?rev=404"></script>
 <!-- ANATOMIQ_DIRECT_LAB_BOOT_396R8: opaque first-paint gate, independent of native loader. -->
 <style id="aiq-lab-boot-style-396r8">
 #aiq-lab-boot-396r8{display:none!important}
@@ -230,7 +231,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
     <div class="aiq-lab-spinner" aria-hidden="true"></div>
     <h2 id="aiq-lab-boot-title">Preparing Muscle Builder…</h2>
     <p id="aiq-lab-boot-detail">Loading the anatomy and activity interface…</p>
-    <button id="aiq-lab-boot-retry" type="button" hidden>Try again</button>
+    <button id="aiq-lab-boot-retry" type="button" hidden>Try again</button><button type="button" data-aiq-diagnostics>Download diagnostics</button>
   </section>
 
   <div class="app-shell">
@@ -339,6 +340,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <div id="menu-help" class="menu-dropdown" role="menu" aria-label="Help" hidden>
           <button id="open-menu-help" class="menu-item" role="menuitem" type="button">Keyboard shortcuts & storage…</button>
           <button class="menu-item" role="menuitem" type="button" data-menu-click="save-offline">Prepare offline access</button>
+          <button class="menu-item" role="menuitem" type="button" data-aiq-diagnostics>Download diagnostics</button>
         </div>
       </div>
       <span class="menubar-context" id="menubar-context">Working draft · Not saved to library</span>
@@ -525,7 +527,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           <p id="loading-description">Loading a detailed anatomical model for the first time.</p>
           <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
           <small id="loading-progress">Connecting to model source…</small>
-          <button id="retry" class="button primary" hidden>Try again</button>
+          <button id="retry" class="button primary" hidden>Try again</button><button type="button" class="button" data-aiq-diagnostics>Download diagnostics</button>
         </div>
         <nav id="chapter-nav" class="chapter-nav" aria-label="Lesson chapter navigation" hidden>
           <button id="previous-chapter" class="chapter-arrow" type="button" aria-label="Previous chapter">‹</button>
@@ -806,7 +808,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <p class="footnote">Published lesson JSON is public and can be inspected by anyone. Do not use this as secure exam access control. Image references must already be publicly hosted. Use Local publishing for snapshot links.</p>
         </div></section>
       </details>
-      <div id="cloud-publish-status" class="pc-status studio-hint" role="status" aria-live="polite">Connect to a public GitHub repository to publish.</div>
+      <div id="cloud-publish-status" class="pc-status studio-hint" role="status" aria-live="polite">Connect to a public GitHub repository to publish.</div><button class="button small subtle" type="button" data-aiq-diagnostics>Download diagnostics</button>
       <p class="footnote">Student controls hide UI, not source model data. Do not treat this browser viewer as a locked-down assessment environment.</p>
       </section>
     </div>
@@ -983,7 +985,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <p class="studio-hint" id="settings-model-refresh-result" role="status" aria-live="polite">Downloads fresh copies from this GitHub Pages site. Verifies each file before replacing the model cache. Does not clear lessons, drafts or settings.</p>
       </div>
       <p id="settings-check-result" class="settings-result" role="status" aria-live="polite">Updates are checked against your own GitHub Pages site's version.json file, not an external update service.</p>
-      <div class="dialog-buttons"><button type="button" id="settings-check-updates" class="button primary">↻ Check for updates</button><button type="button" id="settings-reload" class="button" hidden>Reload to update</button><button type="button" id="settings-recheck-assets" class="button">Check local files</button></div>
+      <div class="dialog-buttons"><button type="button" id="settings-check-updates" class="button primary">↻ Check for updates</button><button type="button" id="settings-reload" class="button" hidden>Reload to update</button><button type="button" id="settings-recheck-assets" class="button">Check local files</button><button type="button" class="button" data-aiq-diagnostics>Download diagnostics</button></div>
       <p class="footnote">For independent hosting, include <code>vendor/three/</code>, <code>models/ecorche.glb</code>, and <code>models/anatomy-organs.glb</code> in this GitHub repository. The app can temporarily use the earlier CDN links when files are missing. For offline access, use <strong>Help → Prepare offline access</strong>. Saved library scenes are local to this Chrome profile; back them up before clearing site data.</p>
     </section>
   </div>
@@ -998,10 +1000,11 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
   <link rel="stylesheet" href="./investigation-272.css?rev=271-hotspot-dissect-carry-278-local" />
   <link rel="stylesheet" href="./native-muscle-catalog.css?rev=270-native-muscles-local" />
   <link rel="stylesheet" href="./cloud-progress-283.css?rev=283" />
-  <script src="./cloud-progress-283.js?rev=291-district-portal"></script>
+  <script src="./cloud-progress-283.js?rev=404"></script>
   <script src="./recent-lessons-281.js?rev=281"></script>
   <script type="module">
     if(window.__AnatomIQRoute397.startRuntime){
+    if(window.AnatomIQCloudProgress283?.enabled)globalThis.AnatomIQDiagnostics404?.record('guided-school-waiting');
     // Installer changes the static import map to local files after they are downloaded.
     // Keep the import map before module execution for older managed Chromebooks.
     window.__ANATOMY_RENDERER_SOURCE = document.getElementById('renderer-importmap')
@@ -1014,15 +1017,15 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
       if (__anatLocalPreview) {
         (window.__AnatomIQWorkerRegistration401=navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}))
           .then(() => console.info('[AnatomIQ] Local preview: worker registered without blocking app startup'))
-          .catch(error => console.warn('[AnatomIQ] Local preview: offline worker unavailable', error));
+          .catch(error => {globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Local preview: offline worker unavailable', error);});
       } else {
         // ANATOMIQ_OFFLINE_RELIABILITY_280 — SW install/update must not block model startup on iOS.
         (window.__AnatomIQWorkerRegistration401=navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}))
-          .catch(e=>console.warn('[AnatomIQ] Offline worker unavailable:',e));
+          .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.181');}catch(error){
-      console.error('[AnatomIQ] Runtime import failed',error);
+    try{await import('./app.js?build=2.2.182');}catch(error){
+      globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{
         document.getElementById('loading-title').textContent='Unable to start Anatomy viewer';

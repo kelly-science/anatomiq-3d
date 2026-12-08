@@ -16,10 +16,11 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./anatomy-lab/lab-thumbnails-391.mjs?rev=396",
   "./anatomy-lab/lab.css?rev=396r6",
   "./anatomy-lab/lab.mjs?rev=398b",
+  "./diagnostics-404.js?rev=404",
   "./muscle-builder.html",
   "./muscle-builder-play.html",
   "./anatomy-lab/lab-runtime-core-398b.mjs?rev=402",
-  "./anatomy-lab/lab-runtime-398b.mjs?rev=402",
+  "./anatomy-lab/lab-runtime-398b.mjs?rev=404",
   "./base-anatomy-catalog.mjs?rev=398b",
   "./scene-codec.js",
 
@@ -29,11 +30,11 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./anatomy-lab/lab-studio-editor.mjs?rev=398",
   "./anatomy-lab/lab-editor.css?rev=398",
   "./publishing-center-399.mjs?rev=403",
-  "./publishing-service-400.mjs?rev=403",
+  "./publishing-service-400.mjs?rev=404",
   "./anatomy-lab/lab-publish-bridge-388.mjs?rev=403",
   "./publishing-center-399.css?rev=399",
 
-  "./app.js?build=2.2.181",
+  "./app.js?build=2.2.182",
   './muscle-extension-383.mjs?rev=384', // ANATOMIQ_MUSCLE_EXTENSION_383
   './muscle-registration-383.mjs?rev=383',
   './models/muscle-extension-383.glb?rev=383',
@@ -42,7 +43,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./loading-experience-376.css?rev=376", // ANATOMIQ_LOADING_EXPERIENCE_376
   "./loading-experience-376.js?rev=376",
   "./practical-quiz.js?rev=307&pool=349&cloud=360&practicalonly=363&choices=364&questions=379", // ANATOMIQ_PRACTICAL_LAUNCH_364
-  "./practical-start-364.mjs?rev=364&distractors=366", // ANATOMIQ_PRACTICAL_LAUNCH_364
+  "./practical-start-364.mjs?rev=404", // ANATOMIQ_PRACTICAL_LAUNCH_364
 
   "./practical-workspace-336.mjs?rev=336&launch=337&assessment=358&cloud=360&publish=362&practicalonly=363&unified=367&questions=379&center=399", // ANATOMIQ_PRACTICAL_ONLY_363
   "./scene-codec.js?rev=311-multi-identify&practical=336&presentation=355&cloud=360&practicalonly=363&questions=379", // ANATOMIQ_PRACTICAL_ONLY_363
@@ -53,7 +54,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
 
   "./practical-resume-361.css?rev=361", // ANATOMIQ_PRACTICAL_RESUME_361
   "./practical-resume-361.mjs?rev=361", // ANATOMIQ_PRACTICAL_RESUME_361
-  "./practical-cloud-360.mjs?rev=360&handshake=365&evidence=370", // ANATOMIQ_PRACTICAL_CLOUD_360
+  "./practical-cloud-360.mjs?rev=404", // ANATOMIQ_PRACTICAL_CLOUD_360
   "./practical-assessment-358.mjs?rev=358", // ANATOMIQ_GRADED_PRACTICAL_358
   "./chapter-import-core-357.mjs?rev=357", // ANATOMIQ_CHAPTER_IMPORT_357
   "./chapter-import-357.mjs?rev=357", // ANATOMIQ_CHAPTER_IMPORT_357
@@ -243,7 +244,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./cloud-progress-283.css?rev=283",
-  "./cloud-progress-283.js?rev=291-district-portal",
+  "./cloud-progress-283.js?rev=404",
   "./guided-lessons-269j.mjs?rev=283-cloud-progress",
   "./index.html",
   "./interface-2221.css?rev=2222&v=2.2.74",
@@ -378,7 +379,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "anatomy-lab/lab-policy.mjs": "cecf7fc798c53b108753979ba419a5f84a9b156b1aa951ec7e432ecd45820e55",
   "anatomy-lab/lab-publish-bridge-388.mjs": "3855d9202c6036848197e5f70f27ed5834023b47a338a54692bd71d2b08f7011",
   "anatomy-lab/lab-report-388.mjs": "1af6da09b669d55f5cdbc463af876ac90fbfea1544a504d61eeb81f62a965f9e",
-  "anatomy-lab/lab-runtime-398b.mjs": "3ab3d1c72466e3380add248281a19f2bece993ad554fe889775795eeef779147",
+  "anatomy-lab/lab-runtime-398b.mjs": "5638c7c1293e65a94ddf191b0b85e65e7fb9b6b4389ccd00c4e10035b6596b5b",
   "anatomy-lab/lab-runtime-core-398b.mjs": "b297d9a8671703482f788ebdeda09655c860e918d3e539fb951da8dd3f0f42a6",
   "anatomy-lab/lab-settings-398.mjs": "de9ff1c81b7d33ba18364093c7e88da5831d7df704d86bc755d74afc6cb7d9f9",
   "anatomy-lab/lab-sources.mjs": "6c85670fbacd96c0eb1e6bdc48bc96385b434e4d67b2ef4362d0d1aa5e3ad1c5",
@@ -390,7 +391,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "anatomy-lab/lab.mjs": "376c8035322c1e7571e87c0bf787cbc17bfcc19d2b60b3215635aa554fdeefde",
   "anatomy-sidebar-2219.css": "794117ac6c707544650e8834b7c5fe1434d57be7db944ff4c004595f2442daf3",
   "anatomy-sidebar-2219.mjs": "12625607919418339e749853f74d1d6c39e6819bce47e55f3ce7b46670db7917",
-  "app.js": "004cb2e95a8eb4ceaee3ea888ba6d2d03b66f0780e7d5f4a552d93ff99401431",
+  "app.js": "5f935aaebfc0ab307f6cc272169fcba68bd9292e77a349d4e1608cf5d647292a",
   "base-anatomy-catalog.mjs": "deac793acbb0d410df090f5c93f5407d1d4ae3e67d04d4555d5c765aed403023",
   "bone-appearance.js": "d101727db37166ecc6aeb27ea76b5dc42d7af045599c3a61c90b667b78411e96",
   "bone-smoothing-265e.mjs": "825f7fb7af58ff3025f82d94756c07d11b68aa04d4a033cd5302c6441c01cd31",
@@ -411,8 +412,9 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "chapter-start-263.css": "7397e9f0efba5e8b9aa32183d4a9f8a40c5cdcb7b74a79cac236c6cf9a3052df",
   "cinematic-dof-268.mjs": "c14a618e9caa6f811d6589d91c2636a08874284185657751e2836621324b65ac",
   "cloud-progress-283.css": "34e96acf824fbc7465b976d2d429cc52cd76feb2409a5a8a5a36d5c0f13c36e9",
-  "cloud-progress-283.js": "81a034b02a202207aeb4d43c55e0adeab704f56adc9c8bb2637f1566c614cefa",
+  "cloud-progress-283.js": "2cc90ace8dbb19e41cd413e6f59d9e92d7593b152f544d18fcbb77a9cceeab53",
   "connective-model.js": "f2be866b28f04cce96fde3e1cc565da39d72892d90af8f8d40cae8c5c7493444",
+  "diagnostics-404.js": "97916243f0be4117a6bd190a81b818c4e5ffcc63f9048f03d481708cafb15c32",
   "digestive-detail.js": "565512f8bc6281d37a2324eed9a3c9eaf60eeca4d6a12fdc0bf2b4798dba334f",
   "digestive-model.js": "864407e66888b6aec0f34056d449648877a379594aa52363f0d5c3c49c70532f",
   "dissection-carry-278.mjs": "70d47aed9edcdc4c742e92355dbfb084f71fb06fc54c9c7d932eae82399e597c",
@@ -441,7 +443,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "hotspot-attempts-277.mjs": "4196be523954c27043dac09d3133c0d77fa8b37457b2eac2540b87d692f36775",
   "hotspot-feedback-315.mjs": "edaed270310f6e3380ba64897d962f545ab22d4faf67396f5f38f492126997dc",
   "identify-multi-311.mjs": "44ffe18745b15b95d39134a0f9a960ca5cffd410988aa9e973f11ef84df6dd72",
-  "index.html": "fe675f1b9b277e1d3680d0c4a8c9a8e1aa1d176f37e7da3385a1aaee186915c8",
+  "index.html": "765e40c5e658ad3737f45bd69eb356f8ef896a62611db1ac5b7b99f3ea624cde",
   "interface-2221.css": "2e11ea4c7399b66167569c6026c178bbdaedb66a7e878556ebb3ecb311d8017d",
   "interface-2221.js": "751d831d1465dbf3f4129d2292a8eaf87b120b601e7e0d3b19882a84e12a7e23",
   "investigation-272.css": "0f12b4134f3e00e45d2d3c1257071ff9654773ca53311470799297c7d6bc4ac0",
@@ -478,8 +480,8 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "model-manager-353.css": "1149f39a15fe4141b261d8df06592a0c69cd68c5aa2a7134bf54fc3631f36563",
   "model-manager-353.js": "1d42364356195fa58aae5ffd869e2e01d16bc65a612af725267f909c696c3032",
   "motion-blur-279.mjs": "67fd46cb38821b667aeba9ee849af86fc709be9b153c1c243e2dbad392c0bfcc",
-  "muscle-builder-play.html": "65afa0f88e86f578b23eae8b283652eecfb4ec50f2d83bfdae4f700bc8a33f14",
-  "muscle-builder.html": "0c4d14974f9716e36a85a6a825db709e54a412b1e681e17b027275a88923d49a",
+  "muscle-builder-play.html": "732c57a47d0637ec6ed0a37f5f262adbbf2d19f0357fd0f88cd02d82f0a7ab48",
+  "muscle-builder.html": "a9233c7406e6ac04fab0c6b070cae4ffde5c697570b2365d3a18b196c7f60d8b",
   "muscle-extension-383.mjs": "6b386e124f3ae90b8ce02826e65e05acfa956eee59d8df243c495c11f4617ec6",
   "muscle-groups-270.css": "a123ab0f51150142b98cfd380443184f5dbe487c2909de87466757cc0c08e8c3",
   "muscle-groups-270.mjs": "de5e600359e1676b880983055820131892ff9557edb88805b4677856514a01b3",
@@ -489,7 +491,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "painted-hotspot-274.mjs": "057278d108adc4cc1cde7354006846e80d9406cd24c6aa017f8520edd3425e2b",
   "pinch-guard-328.js": "216b120f273d3fd9b56b6a88aaf70c7c3694a40724033210e8172defc188b111",
   "practical-assessment-358.mjs": "4f25b0615f7f4a0fcb1d026b89744be8ebf4e3f5ed0a6746dade015ad95bf95a",
-  "practical-cloud-360.mjs": "67cc036eee7cbbb19e53d4097af3091abaf0027ffdb30d44e9d9899de0f718e8",
+  "practical-cloud-360.mjs": "175e27164aff9c8e1475334aece3bb40bba59a06c0a337835844ffe9976882a7",
   "practical-only-363.css": "a17fb4825132395ac7661e23342ace0ec671cbf3a468575436a76428bca264f2",
   "practical-policy-363.mjs": "6ac5f66873d45f65f948942705f5e498a3cc5b737b50c6c96ae0da42e0201e03",
   "practical-publish-362.mjs": "2900f80dc720b2732130f3394be90fdb1fac365529595d92df8d6f18b509fab3",
@@ -500,12 +502,12 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "practical-report-348.mjs": "2143a9b7cddb94d2c736d92467d1f74ec8ecd4e63d4803ba1fa03bb21034bf49",
   "practical-resume-361.css": "094a569071887a8448b328c535fdbe430eb01a98f4be07790f843308b595f8d6",
   "practical-resume-361.mjs": "236968a837a5b1cddb5f42ba2c686c2a2654fb5d2e192e768339d61bb371d2eb",
-  "practical-start-364.mjs": "b831c309490706beb71f781b890f483229fc68a7fe5a43b8911dc77444748cb9",
+  "practical-start-364.mjs": "f057fbdd89897ca62735e832aa33407d5cb7fce814e11cdab1b834ace2b34e22",
   "practical-workspace-336.css": "6153abdf81de3131bed7280db88f8a428fe15aaafd37099164860da00c05cba5",
   "practical-workspace-336.mjs": "af3fdaa47fac9c3b9c8a894e22c915ceb68f53dcc54f0d9fc1cc354abc3057bc",
   "publishing-center-399.css": "8213f8e3a2547d3947e8e73b606d5f97074afe53c0bc59a8f3bcfb3d2ddd0299",
   "publishing-center-399.mjs": "cf65395687b26e8706329887707a66352aaae41df767ef9de37b602b27d35e3d",
-  "publishing-service-400.mjs": "82dee108b1182f5cce101984cce76c1c0ec7f63ec74fc94994c0308797284c47",
+  "publishing-service-400.mjs": "72be0fe560c45c6c816e5878f1aa5147e278dc9fbd8171d87ab6865337c961fe",
   "realistic-eye-model.js": "22c990d7bbe4d17111e0b961e3a8a4d038265e8aaffde058331613aa8956dcab",
   "recent-lessons-281.js": "44be673f7c71d7a32f39dc8f4836e348b3b029e99344ed20aa8ef2b2e296e05f",
   "render-performance.js": "a945f0b666c74db78c04460ea232ae3a26078e9edbd9bdc7aa9731af82aac97a",

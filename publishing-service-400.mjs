@@ -34,14 +34,16 @@ export function preparePublication({project,ref,verified,section,selectedTrackin
  return {project:p,ref:r,section,mode,standard,embed,tracked,registration};
 }
 export async function executePublication(plan,{token,confirmOverwrite,publish=publishToGitHub,preview,saveLocal,onCommitted}){
- const result=await publish({ref:plan.ref,project:plan.project,token,confirmOverwrite});
- if(result.cancelled)return {cancelled:true};
- if(!result.commit)throw Error('GitHub did not confirm the publication commit.');
+ globalThis.AnatomIQDiagnostics404?.record('github-start');
+ let result;try{result=await publish({ref:plan.ref,project:plan.project,token,confirmOverwrite});}catch(error){globalThis.AnatomIQDiagnostics404?.record('github-failed');throw error;}
+ if(result.cancelled){globalThis.AnatomIQDiagnostics404?.record('github-cancelled');return {cancelled:true};}
+ if(!result.commit){globalThis.AnatomIQDiagnostics404?.record('github-failed');throw Error('GitHub did not confirm the publication commit.');}
+ globalThis.AnatomIQDiagnostics404?.record('github-confirmed');if(plan.registration)globalThis.AnatomIQDiagnostics404?.record('registration-pending');
  const receipt={...plan,commit:result.commit,updated:result.updated,stage:plan.registration?'registration-pending':'github-published',warnings:[],schoolLink:''};
  // Record the commit before any optional operation. No second GitHub upload on retry.
  for(const [label,action] of [['Publication receipt',onCommitted],['Local library save',saveLocal],['Schoology preview',preview]]){
   if(!action)continue;
-  try{await action(receipt);}catch(error){receipt.warnings.push(`${label} failed: ${String(error?.message||error)}`);}
+  try{await action(receipt);}catch(error){globalThis.AnatomIQDiagnostics404?.record({'Publication receipt':'publication-receipt-failed','Local library save':'publication-library-failed','Schoology preview':'publication-preview-failed'}[label]);receipt.warnings.push(`${label} failed: ${String(error?.message||error)}`);}
  }
  return receipt;
 }
@@ -50,5 +52,5 @@ export function acceptPracticalAck(receipt,event){
  if(receipt?.stage!=='registration-pending'||receipt.registration?.kind!=='practical')return false;
  const ack=validateSchoolPublicationAck(event,receipt.registration.requestId,receipt.registration.script);
  if(!ack)return false;
- receipt.stage='school-registered';receipt.schoolLink=ack.url;return true;
+ globalThis.AnatomIQDiagnostics404?.record('registration-confirmed');receipt.stage='school-registered';receipt.schoolLink=ack.url;return true;
 }

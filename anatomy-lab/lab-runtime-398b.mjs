@@ -26,7 +26,7 @@ function paintMaterial(material,hex,fade){
 async function loadBase(){
  let last;
  for(const url of ['./models/ecorche.glb','https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb','https://charleeh.github.io/ecorche/model/ecorche.glb']){
-  try{return (await new GLTFLoader().loadAsync(url)).scene;}catch(e){last=e;console.warn('[Muscle Builder] Model source unavailable:',url,e);}
+  try{return (await new GLTFLoader().loadAsync(url)).scene;}catch(e){last=e;globalThis.AnatomIQDiagnostics404?.record('base-model-source-failed');console.warn('[Muscle Builder] Model source unavailable:',url,e);}
  }
  throw last||Error('The anatomy model could not load.');
 }
@@ -34,9 +34,9 @@ export async function startStandaloneLab(){
  const route=resolveLabRoute(location.href);window.__AnatomIQRoute397=route;
  // Resolve and validate school lesson before any geometry is fetched.
  update(route.schoolLab?'Checking published lesson…':'Reading saved Studio chapter…');
- const project=await resolveLabProject(location.href,route,{storage:route.schoolLab?null:localStorage});
+ const project=await resolveLabProject(location.href,route,{storage:route.schoolLab?null:localStorage});globalThis.AnatomIQDiagnostics404?.record('lab-lesson-resolved');
  update('Loading skeletal and muscular anatomy…');
- const [root,metadata]=await Promise.all([loadBase(),project?readLabMetadata():Promise.resolve([])]);
+ const [root,metadata]=await Promise.all([loadBase(),project?readLabMetadata():Promise.resolve([])]);globalThis.AnatomIQDiagnostics404?.record('lab-model-ready');
  const scene=new THREE.Scene(),materials=new Map();scene.add(root);
  const camera=new THREE.PerspectiveCamera(38,1,.001,60);camera.position.set(0,1.7,.85);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -72,13 +72,13 @@ export async function startStandaloneLab(){
   update('Applying approved skeletal detail and muscle registration…');
   const pilot=installVertebraPilot(structures,THREE,{invalidate,teacherMode:false,storage:deviceStore});
   const detail=installSkeletalGeometryUpgrade(structures,THREE,{invalidate,teacherMode:false,storage:deviceStore,pilot,boneAppearanceController:boneAppearance,materials,renderer});
-  const detailed=await detail.apply('detailed');if(!detailed||detail.status.skullError)console.warn('[Muscle Builder] Using existing compatible skeletal fallback:',detail.status.error||detail.status.skullError);
+  const detailed=await detail.apply('detailed');if(!detailed||detail.status.skullError){globalThis.AnatomIQDiagnostics404?.record('model-fallback');console.warn('[Muscle Builder] Using existing compatible skeletal fallback:',detail.status.error||detail.status.skullError);}
   registerMuscleExtension383(THREE,extension,structures);
   const paint=new Map(chapter?.pc||[]),fade=new Set(chapter?.fa||[]);
   for(const s of structures){if(paint.has(s.index)||fade.has(s.index))s.mesh.material=paintMaterial(s.mesh.material,paint.get(s.index),fade.has(s.index));}
   configureAnatomyShadows(scene,shadows.profile.enabled);
   function navigate(action){const nav=labNavAction(action);if(!nav)return false;const distance=camera.position.distanceTo(controls.target);if(nav.direction)camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...nav.direction),distance);else camera.position.sub(controls.target).multiplyScalar(nav.factor).add(controls.target);controls.update();invalidate();return true;}
-  update(route.schoolLab?'Preparing tray and verifying school assignment…':'Preparing muscle tray…');
+  globalThis.AnatomIQDiagnostics404?.record('lab-tray-start');if(route.schoolLab)globalThis.AnatomIQDiagnostics404?.record('lab-school-waiting');update(route.schoolLab?'Preparing tray and verifying school assignment…':'Preparing muscle tray…');
   window.__AnatomIQLabRuntime398b={catalogCount:catalog.structures.length,fingerprint:catalog.fullFingerprint,chapter:chapter?.t??null,school:route.schoolLab};
   let timer;
   try{await new Promise((resolve,reject)=>{
@@ -86,6 +86,6 @@ export async function startStandaloneLab(){
    startLab386({THREE,scene,structures,camera,controls,renderer,getMuscleGroups:()=>groups,isChapterVisible:visible,chapterName:()=>chapter?.t||'Current chapter',invalidate,onNavigate:navigate,onLaunchReady:resolve,onLaunchError:reject});
    if(!document.getElementById('anatlab-local-386'))reject(Error('The muscle tray could not initialize.'));
   });}finally{clearTimeout(timer);}
-  window.__AnatomIQLabBoot396r8.ready();invalidate();
+  if(route.schoolLab)globalThis.AnatomIQDiagnostics404?.record('lab-school-ready');globalThis.AnatomIQDiagnostics404?.record('lab-ready');window.__AnatomIQLabBoot396r8.ready();invalidate();
  }catch(error){cleanup();throw error;}
 }

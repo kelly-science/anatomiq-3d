@@ -227,3 +227,12 @@ test('401: offline readiness recognizes both dedicated Muscle Builder HTML docum
 test('401: cached HTML cannot masquerade as a script revision',async()=>{
  const s=setup(),url=scriptURL(scriptPath+'?rev=fadepanel239r2');s.stored.set(url,new Response('<html>error</html>',{headers:{'content-type':'text/html'}}));s.context.fetch=async()=>{throw Error('offline');};await assert.rejects(fetchAsset(s,scriptPath+'?rev=fadepanel239r2'),/offline/);
 });
+
+function diagnostics404(s){let report;s.listeners.message({data:{type:'AIQ_DIAGNOSTICS_404',secret:'private'},ports:[{postMessage:m=>report=m}]});return JSON.parse(JSON.stringify(report));}
+test('404: worker reports actual shared model hits, downloads and deduplication without network or URLs',async()=>{
+ const s=setup();await Promise.all([fetchAsset(s,sharedPath+'?secret=private'),fetchAsset(s,sharedPath+'?secret=other')]);await fetchAsset(s,sharedPath);const before=s.requests.length,report=diagnostics404(s);assert.equal(s.requests.length,before);assert.equal(report.type,'AIQ_DIAGNOSTICS_404_RESULT');assert.equal(report.version,JSON.parse(readFileSync(new URL('../version.json',import.meta.url),'utf8')).version);assert.equal(report.counters['model-download'],1);assert.equal(report.counters['model-cache-hit'],1);assert.equal(report.counters['model-deduplicated'],1);assert.ok(!JSON.stringify(report).includes('private'));assert.ok(!JSON.stringify(report).includes(sharedPath));
+});
+test('404: worker distinguishes rate limits, backoff, integrity failure and model refresh failure',async()=>{
+ const denied=setup({sharedFailure:429});await fetchAsset(denied,sharedPath);await fetchAsset(denied,sharedPath);assert.deepEqual(diagnostics404(denied).counters,{'model-http-429':1,'model-backoff':1});
+ const corrupt=setup({corruptShared:true,absent:'cardiovascular-detailed.glb'});await fetchAsset(corrupt,sharedPath);await runRefresh(corrupt);const report=diagnostics404(corrupt);assert.equal(report.counters['model-integrity-failed'],1);assert.equal(report.counters['model-refresh-failed'],1);
+});

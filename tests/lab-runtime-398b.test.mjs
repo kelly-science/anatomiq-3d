@@ -68,5 +68,5 @@ test('play page has independent entry and exact offline inventory; runtime never
  assert.match(html,/id="canvas-container"/);assert.doesNotMatch(html,/app\.js|guided-workspace|practical-workspace/);
  assert.doesNotMatch(runtime,/import[^\n]*app\.js/);assert.ok(runtime.indexOf('await resolveLabProject')<runtime.indexOf('await Promise.all([loadBase()'));
  assert.match(runtime,/await detail\.apply\('detailed'\)/);assert.match(runtime,/registerMuscleExtension383\(THREE,extension,structures\)/);
- const self={};runInNewContext(read('offline-shell-280.js'),{self});for(const path of ['./muscle-builder-play.html','./anatomy-lab/lab-runtime-398b.mjs?rev=402','./anatomy-lab/lab-runtime-core-398b.mjs?rev=402','./base-anatomy-catalog.mjs?rev=398b'])assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);
+ const self={};runInNewContext(read('offline-shell-280.js'),{self});for(const path of ['./muscle-builder-play.html','./anatomy-lab/lab-runtime-398b.mjs?rev=404','./anatomy-lab/lab-runtime-core-398b.mjs?rev=402','./base-anatomy-catalog.mjs?rev=398b'])assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);
 });

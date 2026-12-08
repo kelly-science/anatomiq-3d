@@ -8,7 +8,10 @@ importScripts('./offline-shell-280.js'); // ANATOMIQ_OFFLINE_RELIABILITY_280
 // AnatomIQ 2.1.0 HTML startup repair: refresh precached shell without clearing lessons.
 /* Anatomy Studio 1.1 — same-origin-first installable PWA.
    Student scenes remain URL-contained. Library scenes remain in IndexedDB. */
-const VERSION='anatomy-shell-2.2.181'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
+const VERSION='anatomy-shell-2.2.182'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
+// Pass 404: aggregate counters for this worker lifetime; never store request URLs or messages.
+const DIAG_COUNTS_404=Object.create(null);
+function diag404(code){DIAG_COUNTS_404[code]=Math.min(1000000,(DIAG_COUNTS_404[code]||0)+1);}
 const POLISH_MODELS='anatomiq-models-persistent-v1';
 const SHELL=self.ANATOMIQ_OFFLINE_SHELL_280;
 const MODEL_INDEX_396R9={"ecorche.glb":{"sha256":"7328ccdf8a1b86a449babc5f83fe12aa1c8941c0cfed85295e438af024d3d12c","size":21878220},"muscle-extension-383.glb":{"sha256":"e2b735b420d643f4ee0851a890293c11a39c33f7e910e2243bc9a21e9886491c","size":10644124},"muscle-landmarks-383.json":{"sha256":"13cc599be5fe832d98c10c0865c0b184afc649188f3a09e8c1d49650163108ed","size":16334},"skeletal-detailed-265c-report.json":{"sha256":"6162ad37b3e39a2b98b6ef64567064ad30c33285284b95518626a21d152ad45e","size":41629},"skeletal-detailed-265c.glb":{"sha256":"8fcdccb0715877a61cf2a3557d02e925e2b52efeb371fb38daa3cd9407c673d3","size":12417380},"skull-native-266d-report.json":{"sha256":"df4700eec9ecb9e993bd34db71048a027a0e25cdd614ec8c3f1c9e925649f4af","size":5721},"skull-native-266d.glb":{"sha256":"8d1a86658362b8cf2553114ffcecceee82a85b07cdf317563fe6d1b4c60bd20c","size":11530696}};
@@ -43,7 +46,7 @@ async function cachedModel396r9(spec){
       const u=new URL(request.url);if(u.origin!==new URL(spec.url).origin||u.pathname!==new URL(spec.url).pathname)continue;
       const response=await old.match(request);
       if(await validModel396r9(response,spec)){
-        try{await verified.put(key,response.clone());}catch(e){console.warn('[AnatomIQ] Shared model cache quota:',e);}
+        try{await verified.put(key,response.clone());}catch(e){diag404('cache-error');console.warn('[AnatomIQ] Shared model cache quota:',e);}
         return response;
       }
     }
@@ -58,11 +61,12 @@ async function sharedModel396r9(request,{download=true}={}){
   if(!download)return cachedModel396r9(spec);
   if(!modelFlights396r9.has(key)){
     const pending=(async()=>{
-      let hit;try{hit=await cachedModel396r9(spec);}catch(e){console.warn('[AnatomIQ] Cache unavailable:',e);}
-      if(hit){console.info('[AnatomIQ] Shared model cache hit:',spec.name);return hit;}
-      if(Date.now()<modelDeniedUntil396r9)return new Response('Model host temporarily unavailable: '+spec.url,{status:modelDeniedStatus396r9});
-      const response=await fetch(spec.url,{cache:'default',credentials:'same-origin'});
+      let hit;try{hit=await cachedModel396r9(spec);}catch(e){diag404('cache-error');console.warn('[AnatomIQ] Cache unavailable:',e);}
+      if(hit){diag404('model-cache-hit');console.info('[AnatomIQ] Shared model cache hit:',spec.name);return hit;}
+      if(Date.now()<modelDeniedUntil396r9){diag404('model-backoff');return new Response('Model host temporarily unavailable: '+spec.url,{status:modelDeniedStatus396r9});}
+      let response;try{response=await fetch(spec.url,{cache:'default',credentials:'same-origin'});}catch(error){diag404('model-network-failed');throw error;}
       if(!response.ok){
+        diag404(response.status===403?'model-http-403':response.status===429?'model-http-429':'model-http-other');
         if(response.status===429||response.status===403){
           const value=response.headers.get('retry-after')||'';
           const retry=/^\d+$/.test(value)?Date.now()+Number(value)*1000:Date.parse(value);
@@ -72,15 +76,15 @@ async function sharedModel396r9(request,{download=true}={}){
         console.warn('[AnatomIQ] Model request failed:',spec.url,response.status);return response;
       }
       if(!await validModel396r9(response,spec)){
-        console.error('[AnatomIQ] Model revision mismatch:',spec.url);
+        diag404('model-integrity-failed');console.error('[AnatomIQ] Model revision mismatch:',spec.url);
         return new Response('AnatomIQ model revision mismatch: '+spec.name,{status:503,statusText:'Model revision mismatch'});
       }
-      try{await (await caches.open(VERIFIED_MODELS_396R9)).put(key,response.clone());}catch(e){console.warn('[AnatomIQ] Model cache unavailable:',e);}
-      console.info('[AnatomIQ] Shared model downloaded:',spec.name);return response;
+      try{await (await caches.open(VERIFIED_MODELS_396R9)).put(key,response.clone());}catch(e){diag404('cache-error');console.warn('[AnatomIQ] Model cache unavailable:',e);}
+      diag404('model-download');console.info('[AnatomIQ] Shared model downloaded:',spec.name);return response;
     })();
     modelFlights396r9.set(key,pending);
     pending.then(()=>modelFlights396r9.delete(key),()=>modelFlights396r9.delete(key));
-  }
+  }else diag404('model-deduplicated');
   return (await modelFlights396r9.get(key)).clone();
 }
 
@@ -135,7 +139,7 @@ async function verifiedAlias401(cache,url){
   // ignoreSearch is only a candidate lookup; the exact release hash must match.
   const candidate=await cache.match(url,{ignoreSearch:true});
   if(!await matchesHash401(candidate,expected,url))return null;
-  try{await cache.put(url,candidate.clone());}catch(error){console.warn('[AnatomIQ] Shell alias cache:',error);}
+  try{await cache.put(url,candidate.clone());}catch(error){diag404('cache-error');console.warn('[AnatomIQ] Shell alias cache:',error);}
   return candidate;
 }
 function oldShell401(name){return /^anatomy-(?:shell-|v)\d/.test(name)&&name!==VERSION;}
@@ -163,7 +167,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
         if(!remaining.length)continue;
         const value=await previous.match(request);
         if(await matchesHash401(value,shellHash401(remaining[0]),remaining[0]))for(const url of remaining)await current.put(url,value.clone());
-      }catch(error){retain=true;console.warn('[AnatomIQ] Cache migration retained for recovery:',error);}
+      }catch(error){retain=true;diag404('cache-error');console.warn('[AnatomIQ] Cache migration retained for recovery:',error);}
     }
     // Never delete another application's cache, or the last copy after quota failure.
     if(own&&!retain)await caches.delete(key);
@@ -189,8 +193,8 @@ self.addEventListener('fetch',event=>{
     let cached=await cache.match(cacheKey);
     if(!usable401(cached,url.href))cached=null;
     if(modelFile&&!cached){const saved=await (await caches.open(POLISH_MODELS)).match(request);if(usable401(saved,url.href))cached=saved;}
-    if(staticFile&&!cached)cached=await verifiedAlias401(cache,url.href);
-    if(!navigation&&!modelFile&&!manifest&&cached)return cached;
+    if(staticFile&&!cached){cached=await verifiedAlias401(cache,url.href);if(cached)diag404('shell-verified-reuse');}
+    if(!navigation&&!modelFile&&!manifest&&cached){if(staticFile)diag404('shell-cache-hit');return cached;}
     try{
       const fresh=await fetch(modelFile||staticFile||manifest?new Request(request,{cache:'no-cache'}):request);
       if(fresh.ok&&(fresh.type==='basic'||fresh.type==='cors')&&usable401(fresh,url.href)&&(!navigation||document401(url.href))){
@@ -199,7 +203,7 @@ self.addEventListener('fetch',event=>{
       }
       return fresh;
     }catch(error){
-      if(cached)return cached;
+      if(cached){diag404('offline-cache-fallback');return cached;}
       // A quota failure during activation may have left the only copy in a retained cache.
       if(modelFile)for(const name of (await caches.keys()).filter(oldShell401)){
         const saved=await (await caches.open(name)).match(request);
@@ -275,9 +279,10 @@ async function refreshModelAssets(scope,reply){
     await Promise.all(originals.map(({url,response})=>response?cache.put(url,response):cache.delete(url)));
     throw new Error('Browser could not save the new models (check device storage): '+String(error?.message||error));
   }
-  reply({type:'MODEL_REFRESH_RESULT',ok:true,scope,count:downloads.length});
+  diag404('model-refresh-ready');reply({type:'MODEL_REFRESH_RESULT',ok:true,scope,count:downloads.length});
 }
 self.addEventListener('message',event=>{
+  if(event.data?.type==='AIQ_DIAGNOSTICS_404'){event.ports?.[0]?.postMessage({type:'AIQ_DIAGNOSTICS_404_RESULT',version:VERSION.replace(/^anatomy-shell-/,''),counters:{...DIAG_COUNTS_404}});return;}
   if(event.data?.type==='MODEL_REFRESH_PING'){
     event.ports?.[0]?.postMessage({type:'MODEL_REFRESH_PONG',version:VERSION});
     return;
@@ -286,7 +291,7 @@ self.addEventListener('message',event=>{
     const port=event.ports?.[0];
     if(!port)return;
     event.waitUntil(refreshModelAssets(event.data.scope,msg=>port.postMessage(msg))
-      .catch(error=>port.postMessage({type:'MODEL_REFRESH_RESULT',ok:false,error:String(error?.message||error)})));
+      .catch(error=>{diag404('model-refresh-failed');port.postMessage({type:'MODEL_REFRESH_RESULT',ok:false,error:String(error?.message||error)});}));
     return;
   }
   if(!['CACHE_OFFLINE','CHECK_OFFLINE'].includes(event.data?.type))return;
@@ -386,11 +391,11 @@ self.addEventListener('message',event=>{
     }
     // A status is never based on attempted downloads, earlier cache versions,
     // or the older persistent model cache: only current-build cache responses.
-    const complete=completed===urls.length;
+    const complete=completed===urls.length;diag404(complete?'offline-ready':'offline-incomplete');
     source?.postMessage({type:'OFFLINE_STATUS',route,complete,completed,total:urls.length,
       missing:missing.slice(0,15),message:complete?'All current app and model assets cached.':'Missing offline assets'});
   })().catch(error=>{
-    console.error('[AnatomIQ] Offline preparation error',error);
+    diag404('offline-error');console.error('[AnatomIQ] Offline preparation error',error);
     source?.postMessage({type:'OFFLINE_STATUS',route:typeof event.data.route==='string'?event.data.route:'',complete:false,completed:0,total:0,
       missing:[],message:'Offline cache error: '+String(error?.message||error)});
   }));

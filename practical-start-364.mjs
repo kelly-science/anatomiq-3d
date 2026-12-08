@@ -56,5 +56,6 @@ export function showPracticalProblem364(message,{doc=document,retry=null,detail=
     const b=doc.createElement('button');b.type='button';b.textContent='Try starting Practical again';b.style.cssText='border:0;border-radius:9px;background:#8bdbcb;color:#103338;padding:10px 15px;font:700 14px system-ui;cursor:pointer';
     b.addEventListener('click',()=>{root.remove();retry();});root.append(b);
   }
+  const diagnostics=doc.createElement('button');diagnostics.type='button';diagnostics.textContent='Download diagnostics';diagnostics.setAttribute('data-aiq-diagnostics','');diagnostics.style.cssText='margin:8px 0 0 8px;padding:8px;cursor:pointer';root.append(diagnostics);
 }
 export function clearPracticalProblem364(doc=document){doc.getElementById('anat364-start-status')?.remove();}
