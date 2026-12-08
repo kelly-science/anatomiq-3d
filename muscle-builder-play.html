@@ -37,10 +37,10 @@ html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:no
 </script>
 <script type="module">
  try{
-  const core=await import('./anatomy-lab/lab-runtime-core-398b.mjs?rev=398b');
+  const core=await import('./anatomy-lab/lab-runtime-core-398b.mjs?rev=402');
   core.resolveLabRoute(location.href); // Reject invalid links before loading Three.js.
   if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(error=>console.warn('[Muscle Builder] Offline worker:',error));
-  const runtime=await import('./anatomy-lab/lab-runtime-398b.mjs?rev=398b');
+  const runtime=await import('./anatomy-lab/lab-runtime-398b.mjs?rev=402');
   await runtime.startStandaloneLab();
  }catch(error){console.error('[Muscle Builder] Startup failed:',error);window.__AnatomIQLabBoot396r8.fail(error);}
 </script></body></html>

@@ -1,6 +1,6 @@
 {
-  "version": "2.2.179",
+  "version": "2.2.180",
   "channel": "experimental",
   "published": "2026-12-08",
-  "notes": "Pass 401: release stamping, exact cache revisions and verified shell reuse."
+  "notes": "Pass 402: shared structure registry and validated lesson migration."
 }

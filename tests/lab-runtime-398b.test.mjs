@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {createStructureRegistry} from '../structure-registry-402.mjs';
 import {collectNativeAnatomy} from '../base-anatomy-catalog.mjs';
 import {resolveLabRoute,resolveLabProject,readLabMetadata,resolveLabCatalog,selectLabChapter,chapterMusclePredicate,labNavAction} from '../anatomy-lab/lab-runtime-core-398b.mjs';
 import {resolveMuscleGroups} from '../muscle-groups-270.mjs';
@@ -37,6 +38,7 @@ test('preview reads saved draft without writing; absent draft remains empty',asy
 test('real source inventory reproduces the 1484-entry published fingerprint using metadata only',async()=>{
  const {entries,paths}=await manifestOnly();assert.equal(paths.length,7);assert.ok(paths.every(p=>p.includes('.json')&&!p.includes('.glb')));
  const catalog=resolveLabCatalog(actualInventory(),entries,fixture());assert.equal(catalog.structures.length,1484);assert.equal(catalog.fullFingerprint,'bghen3');
+ const registry=createStructureRegistry(catalog),p=fixture();assert.deepEqual(registry.prepareProject(p),p);assert.deepEqual(p.chapters[0].labels.map(l=>registry.at(l.s).id),[382,538,276,277]);assert.equal(registry.at(1480).name,'Right platysma');
  assert.equal(catalog.structures[1480].name,'Right platysma');assert.equal(catalog.structures[1483].name,'Left buccinator');assert.equal(catalog.structures.filter(s=>s.mesh.userData.deferredAsset).length,844);
 });
 test('chapter scope uses exact saved visibility, groups, and chapter start policy',async()=>{
@@ -66,5 +68,5 @@ test('play page has independent entry and exact offline inventory; runtime never
  assert.match(html,/id="canvas-container"/);assert.doesNotMatch(html,/app\.js|guided-workspace|practical-workspace/);
  assert.doesNotMatch(runtime,/import[^\n]*app\.js/);assert.ok(runtime.indexOf('await resolveLabProject')<runtime.indexOf('await Promise.all([loadBase()'));
  assert.match(runtime,/await detail\.apply\('detailed'\)/);assert.match(runtime,/registerMuscleExtension383\(THREE,extension,structures\)/);
- const self={};runInNewContext(read('offline-shell-280.js'),{self});for(const path of ['./muscle-builder-play.html','./anatomy-lab/lab-runtime-398b.mjs?rev=398b','./anatomy-lab/lab-runtime-core-398b.mjs?rev=398b','./base-anatomy-catalog.mjs?rev=398b'])assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);
+ const self={};runInNewContext(read('offline-shell-280.js'),{self});for(const path of ['./muscle-builder-play.html','./anatomy-lab/lab-runtime-398b.mjs?rev=402','./anatomy-lab/lab-runtime-core-398b.mjs?rev=402','./base-anatomy-catalog.mjs?rev=398b'])assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);
 });

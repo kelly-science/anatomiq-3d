@@ -55,10 +55,11 @@ import {CARDIO_PRESETS,cardioVisibleInPreset,cardioPresetCounts,cardioCanApply,c
 import {classCoreVisible,classCoreCoverage,classCoreCoverageJSON} from './cardio-class-core.js';
 import {auditCardiovascular,loadCardioReview,saveCardioReview,cardioAuditExport} from './cardio-vascular-audit.js';
 import {detailStructureEntries, shouldPreferDetailedWhenChoosingDigestive, correctedDetailTransform} from './digestive-detail.js';
-import { encodeScene, decodeScene, validateScene, validateProject, validatePermissions, STUDY_PERMISSIONS, EXAM_PERMISSIONS, MAX_CHAPTERS, makeVisibilityBits, readVisibilityBits, hashForStructures } from './scene-codec.js?rev=311-multi-identify&practical=336&presentation=355&cloud=360&practicalonly=363&questions=379';
+import { encodeScene, decodeScene, validateScene, validateProject, validatePermissions, STUDY_PERMISSIONS, EXAM_PERMISSIONS, MAX_CHAPTERS, makeVisibilityBits, readVisibilityBits } from './scene-codec.js?rev=311-multi-identify&practical=336&presentation=355&cloud=360&practicalonly=363&questions=379';
 import {listLessons, getLesson, saveLesson, deleteLesson, prepareBackup, parseBackup, restoreBackup} from './library-store.js';
 import {SceneHistory} from './scene-history.js';
-import {catalogAnatomy, sceneModelCompatible, upgradeLegacyScene} from './structure-layout.js';
+import {catalogAnatomy} from './structure-layout.js';
+import {createStructureRegistry} from './structure-registry-402.mjs?rev=402';
 import {normalizeMode, resolveRenderProfile, cappedPixelRatio} from './render-performance.js';
 import {normalizeSurfaceMode, applySurfaceFinish, finishSourceAnatomy, installSurfaceLighting} from './surface-lighting.js';
 import {normalizeBoneAppearance,createBoneAppearanceController,isAnatomicalBone,BONE_APPEARANCE_STORAGE_KEY} from './bone-appearance.js?rev=natural-bone-approved-detail-v1-265b'; // ANATOMIQ_NATURAL_BONE_PHASE1_20261025
@@ -74,7 +75,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.179'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.180'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 const routeVersionBadge397=document.querySelector('.brand .version');
 if(routeVersionBadge397)routeVersionBadge397.textContent='STUDIO '+APP_VERSION;
@@ -165,14 +166,11 @@ let cardioReviews={};try{cardioReviews=loadCardioReview(window.localStorage);}ca
 let cardioAuditFilter='action';
 let cardioPreviewIDs=null,cardioPreviewCamera=null; // transient review-only view; never serialized into student scenes.
 
-let preCardioStructureCount=0,preCardioFingerprint='';
-let originalCardioStructureCount=0,originalCardioFingerprint='';
 const DIGESTIVE_QUALITY_KEY='anatomy-studio-digestive-geometry-v1';
 let digestiveGeometry='standard';
 try{digestiveGeometry=localStorage.getItem(DIGESTIVE_QUALITY_KEY)==='detailed'?'detailed':'standard';}catch{}
 let detailAvailable=false, detailEnabled=false, detailRoot=null, detailEntries=[];
 let detailLayerExplicitlyChanged=false; // Respect the teacher's deliberate choice when switching views.
-let previousStructureCount=0,previousFingerprint='';
 let digestiveAvailable=false;
 let digestiveRoot=null;
 let legacyLoaded=false,detailLoaded=false,cardioLoaded=false;
@@ -180,7 +178,7 @@ let studentProjectAtStartup=null;
 let studentAssetBusy=false;
 let digestMetadata=null,cardioMetadata=null,respMetadata=null,legacyPresent=false;
 let digestiveSourceEntries=[];
-let baseStructureCount=0,baseFingerprint='';
+let baseStructureCount=0;
 const $ = id => document.getElementById(id);
 const elements = {
   stage:$('canvas-container'), loader:$('loader'), progress:$('progress-bar'), loadTitle:$('loading-title'), loadDesc:$('loading-description'), loadText:$('loading-progress'), retry:$('retry'),
@@ -209,6 +207,7 @@ function __anatInvestigationReset(){
   if(used&&sceneRoot)refreshVisibility();
 }
 let structures = [];
+let structureRegistry=null;
 // ANATOMIQ_MUSCLE_GROUPS_270_STAGE1: Read-only parent groups from source-native muscle mesh names.
 // All IDs stay intact; group multi-selection is transient, labels use native group anchors.
 let muscleGroups=[];
@@ -328,7 +327,6 @@ let muscleExtension383=null,muscleExtensionEntries=[]; // ANATOMIQ_MUSCLE_EXTENS
 let eyeStructures=[];
 let legacyEyeVisibilityPending=true;
 let legacyStructureCount = 0;
-let legacyFingerprint = '';
 const systemLayers = {ocular:false,skeletal:true,deep:false,superficial:true,digestive:false,cardiovascular:false,respiratory:false,nervous:false,urinary:false,lymphatic:false,connective:true};
 const materials = new Map(); // Model-authored original material(s) for each anatomical structure.
 const paintedMaterials = new Map(); // Cloned materials owned by the editor (never mutate the GLB originals).
@@ -1916,15 +1914,10 @@ function prepareStructures(root){
   // Append muscles AFTER the exact legacy skeleton ordering. This preserves
   // label/paint structure indices from 0.3–0.9 and permits older shared scenes.
   const catalog=catalogAnatomy([...found,...digestiveSourceEntries,...detailEntries,...cardioEntries,...respiratoryEntriesList,...nervousEntriesList,...urinaryEntriesList,...lymphaticEntriesList,...connectiveEntriesList,...eyeStructures,...triquetrumEntries,...muscleExtensionEntries]);
+  structureRegistry=createStructureRegistry(catalog);
   structures=catalog.structures;
   legacyStructureCount=catalog.legacyCount;
-  legacyFingerprint=catalog.legacyFingerprint;
   baseStructureCount=catalog.baseCount;
-  baseFingerprint=catalog.baseFingerprint;
-  previousStructureCount=catalog.previousCount;
-  previousFingerprint=catalog.previousFingerprint;
-  preCardioStructureCount=catalog.preCardioCount;preCardioFingerprint=catalog.preCardioFingerprint;
-  originalCardioStructureCount=catalog.originalCardioCount;originalCardioFingerprint=catalog.originalCardioFingerprint;
   sceneFingerprint=catalog.fullFingerprint;
   structures.forEach((entry,i)=>entry.index=i);
   muscleGroups=resolveMuscleGroups(structures);
@@ -2523,7 +2516,7 @@ async function loadAnatomy(){
       // reproduce its exact original fingerprint. Fall back safely on older
       // atlas variants instead of assigning labels to incorrect structures.
       const sample=studentProjectAtStartup.v===1?studentProjectAtStartup:studentProjectAtStartup.chapters[0];
-      if(!sceneModelCompatible(sample,structures.length,sceneFingerprint,legacyStructureCount,legacyFingerprint,baseStructureCount,baseFingerprint,previousStructureCount,previousFingerprint,preCardioStructureCount,preCardioFingerprint,originalCardioStructureCount,originalCardioFingerprint,structures)){
+      if(!structureRegistry.compatible(sample)){
         console.warn('Deferred catalog differs from published lesson; verifying real anatomy files for backward compatibility.');
         await loadDigestiveModel();await loadDetailedDigestive();await loadCardiovascular();await loadRespiratory();await loadNervous();await loadUrinary();await loadLymphatic();await loadConnective();
         prepareStructures(sceneRoot);
@@ -3322,20 +3315,14 @@ function snapshotProject(){
   if (!chapters.length) chapters = [current];
   chapters[activeChapter] = current;
   if(teacherMode)publishPermissions={...currentPublishPermissions()};
-  return validateProject({v:2,t:$('project-title').value.trim()||current.t,start:activeChapter,chapters:chapters.map(c=>structuredClone(c)),sp:{...publishPermissions},practical:{...normalPractical(practicalConfig),markerStyle:practicalTargetDisplay(practicalConfig),chapterRules:practicalConfig.chapterRules},guided:guided.serialize()});
+  return structureRegistry.verifyProject({v:2,t:$('project-title').value.trim()||current.t,start:activeChapter,chapters:chapters.map(c=>structuredClone(c)),sp:{...publishPermissions},practical:{...normalPractical(practicalConfig),markerStyle:practicalTargetDisplay(practicalConfig),chapterRules:practicalConfig.chapterRules},guided:guided.serialize()});
 }
 function verifyProjectModel(project){
-  // ANATOMIQ_TRIQUETRUM_REFINEMENT_245: Every historical chapter must be an
-  // exact index-prefix match before it is upgraded. Never migrate by count alone.
-  const scenes=project.v===1?[project]:project.chapters;
-  for(const sample of scenes){
-    if(!sceneModelCompatible(sample,structures.length,sceneFingerprint,legacyStructureCount,legacyFingerprint,baseStructureCount,baseFingerprint,previousStructureCount,previousFingerprint,preCardioStructureCount,preCardioFingerprint,originalCardioStructureCount,originalCardioFingerprint,structures)){
-      console.warn('AnatomIQ lesson catalog fingerprint mismatch',{
-        savedCount:sample.n,savedFingerprint:sample.f,currentCount:structures.length,
-        prefixFingerprint:sample.n<=structures.length?hashForStructures(structures.slice(0,sample.n).map(s=>`${s.name}|${s.side}|${s.tissue}|${s.mesh.name}`)):null
-      });
-      throw new Error('This lesson uses a different anatomical structure catalog. Your original is preserved; open a matching older AnatomIQ version or provide its JSON for safe migration.');
-    }
+  try{return structureRegistry.verifyProject(project);}
+  catch(error){
+    const scenes=project?.v===1?[project]:project?.chapters;
+    if(Array.isArray(scenes))for(const sample of scenes)if(sample&&!structureRegistry.compatible(sample))console.warn('AnatomIQ lesson catalog fingerprint mismatch',structureRegistry.mismatch(sample));
+    throw error;
   }
 }
 // ANATOMIQ_LESSON_RENAME_250 — inline chapter title, no changes to chapter identity.
@@ -4285,7 +4272,7 @@ async function applyScene(saved){
   smartFocusClearGhosts();
   if(cardioPreviewIDs)endCardioPreview();
   validateScene(saved);
-  if(!sceneModelCompatible(saved,structures.length,sceneFingerprint,legacyStructureCount,legacyFingerprint,baseStructureCount,baseFingerprint,previousStructureCount,previousFingerprint,preCardioStructureCount,preCardioFingerprint,originalCardioStructureCount,originalCardioFingerprint,structures)){
+  if(!structureRegistry.compatible(saved)){
     throw new Error(saved?.m==='digestive'?'This digestive scene requires the locally hosted digestive GLB and Draco decoder.':'The anatomical model has changed since this scene was published.');
   }
   restoringScene=true;
@@ -4355,10 +4342,10 @@ async function applyScene(saved){
   }finally{restoringScene=false;}
 }
 async function loadProject(data){
-  const project=validateProject(data);
-  verifyProjectModel(project);
-  // v1 scene links and v1 saved drafts are automatically treated as one-chapter lessons.
-  chapters=(project.v===1?[project]:project.chapters).map(ch=>upgradeLegacyScene(ch,structures.length,sceneFingerprint));
+  verifyProjectModel(data);
+  const project=structureRegistry.prepareProject(data);
+  // Preserve the original v1 format, treating it as one chapter in the workspace.
+  chapters=project.v===1?[project]:project.chapters;
   activeChapter=!teacherMode?0:(project.v===1?0:project.start);
   practicalConfig=normalizePracticalTargetDisplay(project.v===2?project.practical:null);
   if(!teacherMode)document.body.classList.toggle('anat-practical-only-363',practicalOnly363()); // ANATOMIQ_PRACTICAL_ONLY_363
@@ -4906,6 +4893,7 @@ $('import-file').addEventListener('change',async()=>{
 /* ANATOMIQ_WORKSPACE_BRIDGE_241: access only existing validated Teacher project workflows. */
 window.__AnatomIQWorkspaceBridge={
   ready:()=>teacherMode && !!sceneRoot && !!window.__AnatomIQWorkspaceBootReady && !libraryBusy,
+  exportStructureIndex:()=>{if(!teacherMode||!structureRegistry)throw Error("Teacher structure registry is not ready.");return structureRegistry.exportIndex();},
   capture:()=>({
     project:structuredClone(snapshotProject()),
     libraryLessonId:libraryLessonId??null,

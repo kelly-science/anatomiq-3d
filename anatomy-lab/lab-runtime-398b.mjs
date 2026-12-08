@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {collectNativeAnatomy} from '../base-anatomy-catalog.mjs?rev=398b';
-import {resolveLabRoute,resolveLabProject,readLabMetadata,resolveLabCatalog,selectLabChapter,chapterMusclePredicate,labNavAction} from './lab-runtime-core-398b.mjs?rev=398b';
+import {resolveLabRoute,resolveLabProject,readLabMetadata,resolveLabCatalog,selectLabChapter,chapterMusclePredicate,labNavAction} from './lab-runtime-core-398b.mjs?rev=402';
 import {resolveMuscleGroups} from '../muscle-groups-270.mjs?rev=270-native-muscles-local';
 import {applyApprovedFacialAlignment} from '../facial-muscle-alignment-271.mjs?rev=271-facial-pose';
 import {createTriquetrumEntries} from '../triquetrum-extension.mjs?rev=245';

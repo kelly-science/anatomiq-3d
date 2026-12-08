@@ -1,6 +1,7 @@
 /** Muscle Builder route and saved scene scope; no DOM, renderer or Studio state. */
 import {validateProject,decodeScene,readVisibilityBits} from '../scene-codec.js';
-import {catalogAnatomy,sceneModelCompatible,upgradeLegacyScene} from '../structure-layout.js';
+import {catalogAnatomy} from '../structure-layout.js';
+import {createStructureRegistry} from '../structure-registry-402.mjs?rev=402';
 import {effectiveSystemLayers} from '../system-layers.js';
 import {parsePublicReference,fetchPublicLesson} from '../lesson-publishing.js?rev=396r9';
 import {digestiveMeshEntries} from '../digestive-model.js';
@@ -44,13 +45,14 @@ export async function readLabMetadata(fetchFn=fetch){
  }));
  return results.flat();
 }
-function compatible(scene,c){return sceneModelCompatible(scene,c.structures.length,c.fullFingerprint,c.legacyCount,c.legacyFingerprint,c.baseCount,c.baseFingerprint,c.previousCount,c.previousFingerprint,c.preCardioCount,c.preCardioFingerprint,c.originalCardioCount,c.originalCardioFingerprint,c.structures);}
 export function resolveLabCatalog(real,metadata,project){
  const chapters=project?(project.v===1?[project]:project.chapters):[];
  for(const names of LEGACY_ORGAN_VARIANTS){
   const legacy=names.length?digestiveMeshEntries(virtualRoot(names)):[];
   const c=catalogAnatomy([...real,...legacy,...metadata]);
-  if(chapters.every(ch=>compatible(ch,c))){c.structures.forEach((s,index)=>s.index=index);return c;}
+  if(!c.structures.length)continue;
+  const registry=createStructureRegistry(c);
+  if(chapters.every(registry.compatible)){c.structures.forEach((s,index)=>s.index=index);return c;}
  }
  throw Error('This lesson uses a different anatomical structure catalog. Open a matching AnatomIQ version or ask your teacher to republish. No structure IDs were remapped.');
 }
@@ -58,8 +60,7 @@ export function selectLabChapter(project,route,catalog){
  if(!project)return null;
  // Existing Studio preview restores project.start; student lessons start at chapter 1.
  const chapter=project.v===1?project:project.chapters[route.schoolLab?0:project.start];
- if(!compatible(chapter,catalog))throw Error('Incompatible Muscle Builder chapter catalog.');
- return upgradeLegacyScene(chapter,catalog.structures.length,catalog.fullFingerprint);
+ return createStructureRegistry(catalog).prepareScene(chapter);
 }
 export function chapterMusclePredicate(chapter){
  if(!chapter)return ()=>false; // New Studio drafts default to Skull.
