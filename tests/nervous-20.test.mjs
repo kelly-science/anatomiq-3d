@@ -1,3 +1,4 @@
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -31,7 +32,7 @@ test('brain, cord, peripheral counts and preset selections',()=>{
  assert.ok(items.filter(x=>nervousVisibleInPreset(x,'cns')).length>=65);
 });
 test('new layer toggles without affecting preexisting systems',()=>{
- const old={skeletal:true,superficial:false,deep:false,digestive:false,cardiovascular:true,respiratory:true,nervous:false};
+ const old={skeletal:true,superficial:false,deep:false,digestive:false,cardiovascular:true,respiratory:true,nervous:false,urinary:false,lymphatic:false,connective:false,ocular:false};
  const next=toggleAnatomySystem('systems',old,'nervous',true,true,true,true);
  assert.equal(activeSystemTabs('systems',next).nervous,true);
  assert.equal(next.cardiovascular,true);assert.equal(next.respiratory,true);
@@ -56,10 +57,9 @@ test('student links load only nervous assets where chapter requires them',()=>{
  const files=offlineLessonFiles(project,{nervousGeometry:'detailed'});
  assert.deepEqual(files.filter(f=>f.includes('nervous')),['models/nervous-structures.json','models/nervous-detailed.glb']);
 });
-test('2.0.1 version, UI, worker, deferred loading and refresh support new system',()=>{
+test('current version, UI, worker, deferred loading and refresh support nervous system',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('sw.js');
- assert.equal(JSON.parse(read('version.json')).version,'2.0.1');
- assert.match(sw,/anatomy-v2\.0\.1/);
+ assertVersionConsistency();
  assert.match(sw,/nervous-standard\.glb/);assert.match(sw,/nervous-detailed\.glb/);
  assert.match(app,/createDeferredCatalog/);assert.match(app,/restoreDeferredReferences\('nervous'/);
  assert.match(app,/if\(requirements\.nervous\)await loadNervous/);

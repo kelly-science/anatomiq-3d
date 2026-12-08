@@ -1,3 +1,4 @@
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -27,12 +28,9 @@ test('installed legacy 125-mesh inventory still validates unchanged',()=>{
  assert.ok(validateNervousManifest(catalog).structures.length>=125);
  assert.equal(nervousEntries(roots(catalog.structures.map(s=>s.id)),catalog).length,catalog.structures.length);
 });
-test('2.0.1 viewer, worker and version are coherent',()=>{
+test('viewer, worker and version are coherent',()=>{
  const files=['app.js','index.html','sw.js','version.json'].map(f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'));
- assert.match(files[0],/APP_VERSION = '2\.0\.1'/);
- assert.match(files[0],/anatomy-v2\.0\.1/);
+ assertVersionConsistency();
  assert.match(files[1],/data-nervous-preset="deep"/);
  assert.match(files[1],/data-nervous-preset="verified"/);
- assert.match(files[2],/anatomy-v2\.0\.1/);
- assert.equal(JSON.parse(files[3]).version,'2.0.1');
 });

@@ -1,3 +1,5 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -62,11 +64,16 @@ test('virtual entries have identical indexed names and fingerprint to their even
 });
 test('new student boot reads link before geometry and service worker requires explicit lesson-model caching',()=>{
   const app=read('app.js'),sw=read('sw.js');
-  assert.ok(app.indexOf('studentProjectAtStartup=await decodeScene')<app.indexOf('let localAvailable=false'));
-  assert.match(app,/if\(teacherMode\)cacheOffline\(\)/);
+  const boot=app.slice(app.indexOf('async function loadAnatomy(){'));
+  for(const anchor of ['studentProjectAtStartup=await decodeScene','studentProjectAtStartup=live.project','await loadGLB(url)'])assert.ok(boot.includes(anchor),anchor);
+  assert.ok(boot.indexOf('studentProjectAtStartup=await decodeScene')<boot.indexOf('await loadGLB(url)'));
+  assert.ok(boot.indexOf('studentProjectAtStartup=live.project')<boot.indexOf('await loadGLB(url)'));
+  assert.match(app,/elements\.offlineButton\.addEventListener\('click',cacheOffline\)/);
+  assert.match(app,/messageWorker\('CHECK_OFFLINE'\)/);
+  assert.doesNotMatch(app,/if\(teacherMode\)cacheOffline\(\)/);
   assert.match(app,/await ensureChapterAssets\(chapters\[index\]\)/);
-  assert.match(sw,/lessonAllow/);
+  assert.match(sw,/lessonModels[^;]+allow\.test/);
   assert.match(sw,/lessonModels/);
-  assert.match(sw,/scene-assets\.js/);
-  assert.equal(JSON.parse(read('version.json')).version,'1.8.5');
+  assertShellAsset('scene-assets.js');
+  assertVersionConsistency();
 });

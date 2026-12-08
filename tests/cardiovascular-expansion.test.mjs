@@ -1,3 +1,4 @@
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -35,5 +36,5 @@ test('1.6 install and UI expose heart internals with local-only model files',()=
  assert.match(read('tools/install-cardiovascular-43.sh'),/fetch-cardiovascular-expansion\.py/);
  assert.match(read('app.js'),/data\.?menuCardiac|menuCardiac/);
  assert.match(read('index.html'),/data-menu-cardiac="interior"/);
- assert.match(read('sw.js'),/anatomy-v1\.8\.5/);
+ assertVersionConsistency();
 });

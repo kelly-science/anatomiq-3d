@@ -1,3 +1,4 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -27,6 +28,6 @@ test('performance controls work in both teacher and student views and are device
   assert.match(index,/id="settings-render-quality"/);
   assert.match(app,/localStorage\.setItem\(RENDER_MODE_KEY,renderProfile\.requested\)/);
   assert.match(app,/renderer\.setPixelRatio\(cappedPixelRatio/);
-  assert.match(sw,/render-performance\.js/);
+  assertShellAsset('render-performance.js');
   assert.match(index,/\.\/vendor\/three\/build\/three\.module\.js/);
 });

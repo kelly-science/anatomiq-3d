@@ -1,3 +1,4 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogAnatomy,sceneModelCompatible,upgradeLegacyScene} from '../structure-layout.js';
@@ -35,9 +36,9 @@ test('system UI and offline shell include new controls and structure layout modu
  const read=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
  const html=read('index.html'),app=read('app.js'),sw=read('sw.js');
  for(const id of ['mode-skeletal','mode-muscular','mode-digestive','mode-cardiovascular','system-deep','system-superficial'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(app,/catalogAnatomy\(\[\.\.\.found,\.\.\.digestiveSourceEntries,\.\.\.detailEntries,\.\.\.cardioEntries\]\)/);
+ assert.match(app,/catalogAnatomy\(\[\.\.\.found,\.\.\.digestiveSourceEntries,\.\.\.detailEntries,\.\.\.cardioEntries,\.\.\.respiratoryEntriesList,\.\.\.nervousEntriesList,\.\.\.urinaryEntriesList,\.\.\.lymphaticEntriesList,\.\.\.connectiveEntriesList,\.\.\.eyeStructures,\.\.\.triquetrumEntries,\.\.\.muscleExtensionEntries\]\)/);
  assert.match(app,/saved\.sb \?\? true/);
- assert.match(sw,/structure-layout\.js/);
+ assertShellAsset('structure-layout.js');
 });
 
 test('legacy multi-chapter lessons migrate both chapters before resaving',async()=>{

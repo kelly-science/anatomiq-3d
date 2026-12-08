@@ -1,3 +1,4 @@
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -25,5 +26,5 @@ test('interior and coronary require actual downloaded anatomy',()=>{
 test('installer downloads expanded subset using absolute script location',()=>{
  const script=readFileSync(new URL('../tools/install-cardiovascular-43.sh',import.meta.url),'utf8');
  assert.match(script,/"\$PY" "\$ROOT\/tools\/fetch-cardiovascular-expansion\.py"/);
- assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/anatomy-v1\.8\.5/);
+ assertVersionConsistency();
 });
