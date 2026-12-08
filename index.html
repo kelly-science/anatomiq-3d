@@ -18,12 +18,15 @@
   else if(lab&&supported&&!student)kind='lab-preview';
   const route=Object.freeze({kind,teacher:kind==='studio'||kind==='lab-preview',embedded,
     labHost:supported,schoolLab:kind==='school-lab',labPreview:kind==='lab-preview',
-    startRuntime:kind!=='schoology-preview'&&kind!=='invalid-school-lab'});
+    startRuntime:kind==='studio'||kind==='student'});
   window.__AnatomIQRoute397=route;
   document.documentElement.dataset.aiqRoute=kind;
   if(kind==='schoology-preview'){
     const target=new URL('./schoology-embed.html',url);
     target.search='';target.hash=url.hash;location.replace(target.href);
+  }else if(kind==='school-lab'||kind==='lab-preview'){
+    const target=new URL('./muscle-builder-play.html',url);
+    target.search=url.search;target.hash=url.hash;location.replace(target.href);
   }
 })();
 </script>
@@ -47,9 +50,10 @@ html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:no
   const route=window.__AnatomIQRoute397;
   if(!['school-lab','lab-preview','invalid-school-lab'].includes(route.kind))return;
   const html=document.documentElement;
-  html.dataset.aiqLabBoot=route.startRuntime?'pending':'failed';
+  const validLab=route.kind!=='invalid-school-lab';
+  html.dataset.aiqLabBoot=validLab?'pending':'failed';
   const by=id=>document.getElementById(id);
-  let detail=route.startRuntime?'Loading the anatomy and activity interface…':'Invalid school Muscle Builder lesson link. Reopen the assignment from your school portal.';
+  let detail=validLab?'Loading the anatomy and activity interface…':'Invalid school Muscle Builder lesson link. Reopen the assignment from your school portal.';
   let timeout;
   function render(){
     const failed=html.dataset.aiqLabBoot==='failed';
@@ -74,7 +78,7 @@ html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:no
   };
   // A failed dependency may prevent app.js from ever starting. Keep the native
   // UI covered and provide a real reload, rather than revealing an unusable lesson.
-  if(route.startRuntime)timeout=setTimeout(()=>fail('Loading is taking longer than expected. Check your connection and try again.'),240000);
+  if(validLab)timeout=setTimeout(()=>fail('Loading is taking longer than expected. Check your connection and try again.'),240000);
   document.addEventListener('DOMContentLoaded',()=>{
     if(html.dataset.aiqLabBoot==='ready')return;
     const shell=document.querySelector('.app-shell');if(shell)shell.inert=true;
@@ -988,7 +992,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>console.warn('[AnatomIQ] Offline worker unavailable:',e));
       }
     }
-    try{await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r9&route=398');}catch(error){
+    try{await import('./app.js?rev=motionblur279b&offline=281&progress=285&student=288&fix=289&portal=291&short=292&visual=293&rotation=294&scalpel=295&autotools=296&guidedaccess=297&guidedpanel=298&certificate=299&mistakes=303&a11y=304&delivery=305&defaults=306&practicalgroup=307&finalpractical=308&guidedlabels=310&identify=311&tree=312&highlight=313&priority=314&hotspot=315&size=316&restart=317&report=320&successfullscreen=321&reportsave=322&flyout=325&settings=326&cleanup=327&pinch=328&hold=329&whole=330&icon=331&brand=332&menu=333&renderhotfix=334&grammar=335&practical=336&launch=337&cleanup=338&guided=339&chapters=340&layout=341&restore=342&activityscope=343&guidedsettings=344&tabs=345&controls=346&practicalreport=347&review=348&pool=349&reviewnav=350&labelreview=351&updates=352&ui=353&presentation=355&duplicate=356&chapterimport=357&assessment=358&cloud=360&resume=361&publish=362&practicalonly=363&practicalstart=364&school=365&distractors=366&unified=367&dashboard=368&evidence=370&loader=376&panels=377&chapters=378&questions=379&muscles=383&musclecolor=384&grouping=385&lab=396r9&route=398b');}catch(error){
       console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{

@@ -1,4 +1,4 @@
-import {readLabDraft,saveLabDraft,previewURL,SCRIPT_KEY} from './lab-settings-398.mjs?rev=398';
+import {readLabDraft,saveLabDraft,previewURL,SCRIPT_KEY} from './lab-settings-398.mjs?rev=398b';
 import {DEFAULT_LAB_SETTINGS,LAB_SETTINGS_KEY} from './lab-policy.mjs?rev=396';
 const $=id=>document.getElementById(id),form=$('lab-form'),status=$('status');
 let dirty=false,conflict=false;

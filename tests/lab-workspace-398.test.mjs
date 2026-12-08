@@ -36,13 +36,13 @@ test('missing or malformed saved publication configuration fails closed',()=>{
 });
 test('workspace is a real page and does not load the Studio or renderer',()=>{
  const html=read('muscle-builder.html'),editor=read('anatomy-lab/lab-studio-editor.mjs');
- assert.match(html,/id="lab-form"/);assert.match(html,/src="\.\/anatomy-lab\/lab-workspace-398\.mjs\?rev=398"/);
+ assert.match(html,/id="lab-form"/);assert.match(html,/src="\.\/anatomy-lab\/lab-workspace-398\.mjs\?rev=398b"/);
  assert.doesNotMatch(html,/app\.js|three\.module|importmap|canvas-container/);
  assert.match(editor,/muscle-builder\.html/);assert.match(editor,/muscleButton\.target='_blank'/);assert.match(editor,/saveStudioDraft\(\)/);assert.doesNotMatch(editor,/panel\.innerHTML|al-teacher-editor-387/);
 });
 test('preview preserves GitHub Pages base path and returns to the dedicated editor',()=>{
- assert.equal(previewURL('https://kelly-science.github.io/anatomiq-3d/muscle-builder.html'),'https://kelly-science.github.io/anatomiq-3d/?anatomyLab=1&labReturn=setup');
- assert.equal(previewURL('http://localhost:8765/muscle-builder.html'),'http://localhost:8765/?anatomyLab=1&labReturn=setup');
+ assert.equal(previewURL('https://kelly-science.github.io/anatomiq-3d/muscle-builder.html'),'https://kelly-science.github.io/anatomiq-3d/muscle-builder-play.html?anatomyLab=1&labReturn=setup');
+ assert.equal(previewURL('http://localhost:8765/muscle-builder.html'),'http://localhost:8765/muscle-builder-play.html?anatomyLab=1&labReturn=setup');
  assert.match(read('anatomy-lab/lab.mjs'),/if\(!schoolMode\)location\.href=query\.get\('labReturn'\)==='setup'/);
 });
 test('preview cannot autosave modified geometry over the Studio draft or mount teacher publishing',()=>{

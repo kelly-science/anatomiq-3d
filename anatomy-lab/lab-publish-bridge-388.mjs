@@ -2,7 +2,7 @@
  * No school mutations occur from the public GitHub page; a teacher-signed-in
  * Apps Script page performs registration after successful GitHub publication.
  */
-import {SCRIPT_RE,readLabPublication} from './lab-settings-398.mjs?rev=398';
+import {SCRIPT_RE,readLabPublication} from './lab-settings-398.mjs?rev=398b';
 function requestId(){const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return [...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function encode(raw){const bytes=new TextEncoder().encode(JSON.stringify(raw));return btoa([...bytes].map(v=>String.fromCharCode(v)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 export function buildLabPublishURL(scriptURL,lessonURL,settings,id){

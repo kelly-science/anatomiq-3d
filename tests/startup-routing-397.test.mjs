@@ -33,13 +33,13 @@ test('Schoology click-to-load redirects once and preserves fragment without star
  assert.equal(boot('?embed=1&schoologyActive=1#lesson=ref').redirect,undefined);
 });
 test('school Muscle Builder wins over embed preview, never grants teacher route',()=>{
- const b=boot('?embed=1&anatomyLab=1&labSchool=1#lesson=ref');assert.equal(b.route.kind,'school-lab');assert.equal(b.route.teacher,false);assert.equal(b.route.startRuntime,true);assert.equal(b.redirect,undefined);assert.equal(b.root.dataset.aiqLabBoot,'pending');assert.equal(b.shell.inert,true);
+ const b=boot('?embed=1&anatomyLab=1&labSchool=1#lesson=ref');assert.equal(b.route.kind,'school-lab');assert.equal(b.route.teacher,false);assert.equal(b.route.startRuntime,false);assert.equal(b.redirect,base+'muscle-builder-play.html?embed=1&anatomyLab=1&labSchool=1#lesson=ref');assert.equal(b.root.dataset.aiqLabBoot,'pending');assert.equal(b.shell.inert,true);
 });
 test('school Muscle Builder without lesson or on unsupported host fails before runtime',()=>{
  for(const b of [boot('?anatomyLab=1&labSchool=1'),boot('?anatomyLab=1&labSchool=1#lesson=ref','https://other.example/')]){assert.equal(b.route.kind,'invalid-school-lab');assert.equal(b.route.teacher,false);assert.equal(b.route.startRuntime,false);assert.equal(b.root.dataset.aiqLabBoot,'failed');assert.equal(b.shell.inert,true);assert.equal(b.timers.length,0);assert.match(b.elements.get('aiq-lab-boot-detail').textContent,/Invalid school/);}
 });
 test('teacher Muscle Builder preview is gated, unsupported preview hosts and ordinary student links stay unchanged',()=>{
- for(const origin of [base,'http://localhost:8080/','http://127.0.0.1:8080/']){const b=boot('?anatomyLab=1',origin);assert.equal(b.route.kind,'lab-preview');assert.equal(b.route.teacher,true);assert.equal(b.root.dataset.aiqLabBoot,'pending');assert.equal(b.shell.inert,true);}
+ for(const origin of [base,'http://localhost:8080/','http://127.0.0.1:8080/']){const b=boot('?anatomyLab=1',origin);assert.equal(b.route.kind,'lab-preview');assert.equal(b.route.teacher,true);assert.equal(b.route.startRuntime,false);assert.equal(b.redirect,new URL('muscle-builder-play.html?anatomyLab=1',origin).href);assert.equal(b.root.dataset.aiqLabBoot,'pending');assert.equal(b.shell.inert,true);}
  assert.equal(boot('?anatomyLab=1','https://other.example/').route.kind,'studio');assert.equal(boot('?anatomyLab=1#lesson=ref').route.kind,'student');
 });
 test('Lab boot gate releases only on ready, then removes loading overlay',()=>{
@@ -55,15 +55,15 @@ test('Lab readiness callback waits for mounted stylesheet and school handshake, 
 });
 test('bootstrap guards runtime import and exact entry revisions are in offline inventory',()=>{
  assert.match(html,/if\(window\.__AnatomIQRoute397\.startRuntime\)\{/);assert.match(app,/const aqRoute397=window\.__AnatomIQRoute397/);assert.match(app,/const aqGatedLab397=aqDirectLab396r8\|\|aqLabPreview397/);
- const uri=html.match(/await import\('([^']*app\.js[^']*)'\)/)?.[1];assert.ok(uri);assert.match(uri,/&route=398$/);
- const self={};runInContext(read('offline-shell-280.js'),createContext({self}));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(uri));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./anatomy-lab/lab.mjs?rev=398'));
+ const uri=html.match(/await import\('([^']*app\.js[^']*)'\)/)?.[1];assert.ok(uri);assert.match(uri,/&route=398b$/);
+ const self={};runInContext(read('offline-shell-280.js'),createContext({self}));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(uri));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./anatomy-lab/lab.mjs?rev=398b'));
  assertVersionConsistency();assert.match(app,/routeVersionBadge397\.textContent='STUDIO '\+APP_VERSION/);
 });
 
 test('actual bootstrap body skips renderer import and worker registration on non-runtime routes',async()=>{
  const source=[...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('ANATOMIQ_ROUTE_397'));
  assert.ok(source);const instrumented=source.replace(/await import\('([^']+)'\)/,'await importRuntime("$1")');assert.notEqual(instrumented,source);
- for(const [suffix,expected] of [['?embed=1#lesson=ref',0],['?anatomyLab=1&labSchool=1',0],['?anatomyLab=1',1],['#lesson=ref',1],['',1]]){
+ for(const [suffix,expected] of [['?embed=1#lesson=ref',0],['?anatomyLab=1&labSchool=1',0],['?anatomyLab=1',0],['#lesson=ref',1],['',1]]){
   const b=boot(suffix);let imports=0,registrations=0;
   const context=createContext({window:{__AnatomIQRoute397:b.route},document:{getElementById:()=>({textContent:'"./vendor/three/build/three.module.js"'})},location:new URL(suffix,base),navigator:{serviceWorker:{register(){registrations++;return Promise.resolve();}}},console:{info(){},warn(){},error(){}},importRuntime:async()=>{imports++;}});
   await runInContext('(async()=>{'+instrumented+'})()',context);assert.equal(imports,expected,suffix);assert.equal(registrations,expected,suffix);

@@ -21,4 +21,4 @@ export function readLabPublication(storage){
  if(!draft.saved||!SCRIPT_RE.test(draft.scriptURL))throw Error('Save Muscle Builder settings and a valid school Apps Script /exec URL first.');
  return draft;
 }
-export function previewURL(base){return new URL('./?anatomyLab=1&labReturn=setup',base).href;}
+export function previewURL(base){return new URL('./muscle-builder-play.html?anatomyLab=1&labReturn=setup',base).href;}

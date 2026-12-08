@@ -1,6 +1,6 @@
 {
-  "version": "2.2.175",
+  "version": "2.2.176",
   "channel": "experimental",
-  "published": "2026-12-01",
-  "notes": "Pass 398A: standalone teacher Muscle Builder workspace; existing student renderer retained."
+  "published": "2026-12-08",
+  "notes": "Pass 398B: separate Muscle Builder student runtime, preserved legacy launch URLs and school bridge."
 }

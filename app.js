@@ -1,3 +1,4 @@
+import {collectNativeAnatomy} from './base-anatomy-catalog.mjs?rev=398b';
 // ANATOMIQ_PRACTICAL_100_379 — question limits match the existing 100-item draft/submit caps.
 // ANATOMIQ_GITHUB_PREVIEW_TEACHER_EDIT_235_20261026
 // ANATOMIQ_CONNECTIVE_228: append-only source atlas and legacy-safe cartilage classification.
@@ -70,7 +71,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.175'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.176'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 const routeVersionBadge397=document.querySelector('.brand .version');
 if(routeVersionBadge397)routeVersionBadge397.textContent='STUDIO '+APP_VERSION;
@@ -807,11 +808,6 @@ new ResizeObserver(resize).observe(elements.stage);
 window.addEventListener('resize',resize);
 resize();
 
-function isSkull(name,tissue){
-  const n=name.toLowerCase();
-  if(tissue==='tooth')return true;
-  return /(?:frontal bone|parietal bone|temporal bone|occipital bone|sphenoid|ethmoid|mandible|maxilla|zygomatic|lacrimal|nasal bone|palatine|vomer|inferior nasal concha|septal nasal cartilage|nasal cartilage)/.test(n);
-}
 function openDetails(open) {
   if(guidedAccessActive())open=false;
   elements.infoSidebar.classList.toggle('open',open);
@@ -1912,29 +1908,8 @@ async function loadTriquetrumExtension(){
 }
 function prepareStructures(root){
   // Triquetra join the shared catalog at the end, never inside the sorted legacy skeleton.
-  const found=[];
-  eyeStructures=[];
-  root.traverse(obj=>{
-    if(!obj.isMesh)return;
-    const meta=obj.userData||{};
-    if(String(meta.tissue||'').toLowerCase()==='eye'){
-      const name=(meta.name||obj.name||'Eye').trim();
-      eyeStructures.push({mesh:obj,name,side:meta.side||'midline',tissue:'eye',
-        system:'ocular',layer:'eyes',skull:false});
-      materials.set(obj,obj.material);obj.visible=false;
-      return;
-    }
-    if(!['skeleton','deep muscles','superficial muscles'].includes(meta.layer)){
-      obj.visible=false;return;
-    }
-    const system=meta.layer==='skeleton'?'skeletal':'muscular';
-    const tissue=system==='muscular'?'muscle':(meta.tissue||'bone');
-    if(tissue==='eye'){obj.visible=false;return;} // Defensive legacy fallback for malformed metadata
-    const name=(meta.name||obj.name||'Unnamed structure').trim();
-    found.push({mesh:obj,name,side:meta.side||'midline',tissue,
-      system,layer:meta.layer,skull:system==='skeletal'&&isSkull(name,tissue)});
-    materials.set(obj,obj.material);
-  });
+  const native=collectNativeAnatomy(root,materials);
+  const found=native.found;eyeStructures=native.eyeStructures;
   // Append muscles AFTER the exact legacy skeleton ordering. This preserves
   // label/paint structure indices from 0.3–0.9 and permits older shared scenes.
   const catalog=catalogAnatomy([...found,...digestiveSourceEntries,...detailEntries,...cardioEntries,...respiratoryEntriesList,...nervousEntriesList,...urinaryEntriesList,...lymphaticEntriesList,...connectiveEntriesList,...eyeStructures,...triquetrumEntries,...muscleExtensionEntries]);
@@ -2471,7 +2446,7 @@ let studentStartupAttempts=0;
 async function loadAnatomy(){
   let directLabStarted396r8=false;
   // Begin the module graph download before the first lesson/model request.
-  const labImport396r8=aqGatedLab397?import('./anatomy-lab/lab.mjs?rev=398').then(module=>({module}),error=>({error})):null;
+  const labImport396r8=aqGatedLab397?import('./anatomy-lab/lab.mjs?rev=398b').then(module=>({module}),error=>({error})):null;
   if(!teacherMode){
     window.__AnatomIQStudentReadiness={stage:'loading',attempt:studentStartupAttempts+1,maxAttempts:3};
   }
@@ -2594,7 +2569,7 @@ async function loadAnatomy(){
       import('./anatomy-lab/lab-studio-editor.mjs?rev=398')
         .then(m=>m.initAnatomyLabTeacherEditor387({saveStudioDraft:()=>{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshotProject()));return true;}}))
         .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
-      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=398')
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=398b')
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }
@@ -2621,7 +2596,7 @@ async function loadAnatomy(){
           });
         }finally{clearTimeout(timer);}
       }else{
-        import('./anatomy-lab/lab.mjs?rev=398').then(m=>m.startLab386(labOptions396r8)).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
+        import('./anatomy-lab/lab.mjs?rev=398b').then(m=>m.startLab386(labOptions396r8)).catch(e=>console.error('AnatomIQ Anatomy Lab:',e));
       }
     }
 

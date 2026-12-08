@@ -12,7 +12,7 @@ import {evaluateHeldDrop392} from './lab-drop-392.mjs?rev=396';
 import {skeletonDrop395} from './lab-contact-394.mjs?rev=396';
 import {frontFrame394,createCenterCamera394} from './lab-camera-394.mjs?rev=396';
 import {createMuscleThumbnails391} from './lab-thumbnails-391.mjs?rev=396';
-import {createLabNavigation390} from './lab-navigation-390.mjs?rev=396';
+import {createLabNavigation390} from './lab-navigation-390.mjs?rev=398b';
 const ROOT_ID='anatlab-local-386';
 const STORAGE='anatomiq-anatomy-lab-386-local-only';
 const qs=(id)=>document.getElementById('al-'+id);
@@ -23,7 +23,7 @@ const el=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.class
 const btn=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
 const memberMeshes=t=>t?.members?.map(s=>s.mesh).filter(m=>m?.isMesh)||[];
 
-export function startLab386({THREE,scene,structures,camera,controls,renderer,getMuscleGroups,isChapterVisible,chapterName,invalidate,clearNativeSelection=()=>{},onLaunchReady=()=>{},onLaunchError=()=>{}}){
+export function startLab386({THREE,scene,structures,camera,controls,renderer,getMuscleGroups,isChapterVisible,chapterName,invalidate,clearNativeSelection=()=>{},onNavigate=null,onLaunchReady=()=>{},onLaunchError=()=>{}}){
   if(document.getElementById(ROOT_ID))return;
   const query=new URLSearchParams(location.search);
   const allowedLocal=['127.0.0.1','localhost','kelly-science.github.io'].includes(location.hostname);
@@ -107,7 +107,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   `;
   document.body.append(root);
   if(schoolMode)qs('exit').hidden=true;
-  const navigation=createLabNavigation390({doc:document,onCenter:()=>{userCameraTouched=true;focusSkeleton();},onAction:()=>invalidate(),onBeforeAction:()=>cancelCenter()});
+  const navigation=createLabNavigation390({doc:document,onCenter:()=>{userCameraTouched=true;focusSkeleton();},onAction:()=>invalidate(),onBeforeAction:()=>cancelCenter(),navigate:onNavigate});
   root.append(navigation);
   const prior={scope:effectiveSource('head',settings),mode:'builder',selected:null,level:settings.placementChallenge,finished:false,reportOpen:false,placed:new Set(),tries:{},totalIncorrect:0,incorrect:0,resets:0,cards:[],quiz:[],quizIndex:0,quizAnswers:[],quizResponded:false,quizChoice:null,hint:false,hintsUsed:{},totalHintsUsed:0};
   const state=prior;
@@ -696,7 +696,7 @@ export function startLab386({THREE,scene,structures,camera,controls,renderer,get
   file.addEventListener('change',async()=>{try{const raw=JSON.parse(await file.files[0].text());state.cards=importStudy(raw,byId);persist();state.mode='study';drawAll();say(`Imported ${state.cards.length} compatible cards.`,'success');}catch(e){say('Import failed: '+safeText(e),'warn');}finally{file.value='';}});
   qs('exit').addEventListener('click',()=>{
     // A page reload is the safest way to restore every native renderer callback and project UI.
-    if(!schoolMode)location.href=query.get('labReturn')==='setup'?new URL('./muscle-builder.html',location.href).href:location.pathname;
+    if(!schoolMode)location.href=query.get('labReturn')==='setup'?new URL('./muscle-builder.html',location.href).href:new URL('./',location.href).href;
   });
   function layout(){centerCamera.cancel();try{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();controls.update();invalidate();}catch(e){console.warn('Anatomy Lab resize:',e);}}
   window.addEventListener('resize',layout);
