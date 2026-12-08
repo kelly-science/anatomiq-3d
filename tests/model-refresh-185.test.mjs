@@ -236,3 +236,28 @@ test('404: worker distinguishes rate limits, backoff, integrity failure and mode
  const denied=setup({sharedFailure:429});await fetchAsset(denied,sharedPath);await fetchAsset(denied,sharedPath);assert.deepEqual(diagnostics404(denied).counters,{'model-http-429':1,'model-backoff':1});
  const corrupt=setup({corruptShared:true,absent:'cardiovascular-detailed.glb'});await fetchAsset(corrupt,sharedPath);await runRefresh(corrupt);const report=diagnostics404(corrupt);assert.equal(report.counters['model-integrity-failed'],1);assert.equal(report.counters['model-refresh-failed'],1);
 });
+
+// Pass 405: concurrent requests in ONE service worker, not independent devices.
+test('405: 32 concurrent same-worker requests share one verified model download',async()=>{
+ const s=setup(), bytes=readFileSync(new URL('../'+sharedPath,import.meta.url));
+ const responses=await Promise.all(Array.from({length:32},(_,i)=>fetchAsset(s,sharedPath+'?rev=classroom-'+i)));
+ await Promise.all(responses.map(async response=>{assert.equal(response.status,200);assert.deepEqual(Buffer.from(await response.arrayBuffer()),bytes);}));
+ assert.equal(s.requests.length,1);assert.equal(s.stores.get('anatomiq-verified-models-v1').size,1);
+});
+test('405: 32 concurrent denied requests and a second wave respect host backoff',async()=>{
+ const s=setup({sharedFailure:429});
+ for(let wave=0;wave<2;wave++){
+  const responses=await Promise.all(Array.from({length:32},(_,i)=>fetchAsset(s,sharedPath+'?rev=denied-'+wave+'-'+i)));
+  for(const response of responses){assert.equal(response.status,429);await response.text();}
+ }
+ assert.equal(s.requests.length,1);assert.equal(s.stores.get('anatomiq-verified-models-v1').size,0);
+});
+test('405: warmed verified model survives worker activation and concurrent offline reopening',async()=>{
+ const s=setup(), bytes=readFileSync(new URL('../'+sharedPath,import.meta.url));
+ await (await fetchAsset(s,sharedPath)).arrayBuffer();
+ await activate401(s);let offlineCalls=0;
+ s.context.fetch=async()=>{offlineCalls++;throw Error('offline');};
+ const responses=await Promise.all(Array.from({length:16},(_,i)=>fetchAsset(s,sharedPath+'?rev=offline-'+i)));
+ await Promise.all(responses.map(async response=>{assert.equal(response.status,200);assert.deepEqual(Buffer.from(await response.arrayBuffer()),bytes);}));
+ assert.equal(offlineCalls,0);assert.equal(s.requests.length,1);
+});
