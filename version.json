@@ -1,6 +1,6 @@
 {
-  "version": "2.2.178",
+  "version": "2.2.179",
   "channel": "experimental",
   "published": "2026-12-08",
-  "notes": "Pass 400: unified publishing transaction and school registration retry."
+  "notes": "Pass 401: release stamping, exact cache revisions and verified shell reuse."
 }

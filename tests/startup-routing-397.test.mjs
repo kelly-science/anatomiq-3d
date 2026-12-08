@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {createContext,runInContext} from 'node:vm';
 import {assertVersionConsistency} from './support/current-contracts.mjs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
@@ -55,7 +56,7 @@ test('Lab readiness callback waits for mounted stylesheet and school handshake, 
 });
 test('bootstrap guards runtime import and exact entry revisions are in offline inventory',()=>{
  assert.match(html,/if\(window\.__AnatomIQRoute397\.startRuntime\)\{/);assert.match(app,/const aqRoute397=window\.__AnatomIQRoute397/);assert.match(app,/const aqGatedLab397=aqDirectLab396r8\|\|aqLabPreview397/);
- const uri=html.match(/await import\('([^']*app\.js[^']*)'\)/)?.[1];assert.ok(uri);assert.match(uri,/&route=400$/);
+ const uri=html.match(/await import\('([^']*app\.js[^']*)'\)/)?.[1];assert.ok(uri);assert.equal(uri,'./app.js?build='+JSON.parse(read('version.json')).version);
  const self={};runInContext(read('offline-shell-280.js'),createContext({self}));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(uri));assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./anatomy-lab/lab.mjs?rev=398b'));
  assertVersionConsistency();assert.match(app,/routeVersionBadge397\.textContent='STUDIO '\+APP_VERSION/);
 });
@@ -69,3 +70,8 @@ test('actual bootstrap body skips renderer import and worker registration on non
   await runInContext('(async()=>{'+instrumented+'})()',context);assert.equal(imports,expected,suffix);assert.equal(registrations,expected,suffix);
  }
 });
+
+ test('401: generated release hash manifest matches current entry and runtime sources',()=>{
+ const self={};runInContext(read('offline-shell-280.js'),createContext({self}));const hashes=self.ANATOMIQ_STATIC_HASHES_401;
+ for(const name of ['app.js','index.html','muscle-builder.html','muscle-builder-play.html','publishing-service-400.mjs','anatomy-lab/lab-runtime-398b.mjs'])assert.equal(hashes[name],createHash('sha256').update(readFileSync(new URL('../'+name,import.meta.url))).digest('hex'),name);
+ });

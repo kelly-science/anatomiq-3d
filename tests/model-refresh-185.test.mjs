@@ -176,3 +176,54 @@ test('route 397 entry scripts never fall back to a stale revision when offline',
     assert.equal(await (await result).text(),'exact entry');
   }
 });
+
+// Pass 401 — general cache policy, not a special-case list of route names.
+const scriptPath='view-menu-polish.js';
+const currentEntry401='app.js?build='+JSON.parse(readFileSync(new URL('../version.json',import.meta.url),'utf8')).version;
+const scriptBytes=()=>readFileSync(new URL('../'+scriptPath,import.meta.url));
+const scriptURL=path=>new URL(path,origin).href;
+async function activate401(s){let pending;s.listeners.activate({waitUntil:p=>pending=p});await pending;}
+function basic401(body,type='application/javascript'){const r=new Response(body,{headers:{'content-type':type}});Object.defineProperty(r,'type',{value:'basic'});return r;}
+test('401: any unrecognized script revision fails offline instead of returning an old script',async()=>{
+ const s=setup();s.stored.set(scriptURL(scriptPath+'?rev=old'),new Response('old'));
+ s.context.fetch=async()=>{throw Error('offline');};await assert.rejects(fetchAsset(s,scriptPath+'?rev=unseen'),/offline/);
+});
+test('401: a known alias reuses identical release bytes without network',async()=>{
+ const s=setup();s.stored.set(scriptURL(scriptPath+'?rev=legacy'),new Response(scriptBytes()));
+ const r=await fetchAsset(s,scriptPath+'?rev=fadepanel239r2');assert.deepEqual(Buffer.from(await r.arrayBuffer()),scriptBytes());assert.equal(s.requests.length,0);assert.ok(s.stored.has(scriptURL(scriptPath+'?rev=fadepanel239r2')));
+});
+test('401: a known alias with stale bytes fetches the actual revision',async()=>{
+ const s=setup();s.stored.set(scriptURL(scriptPath+'?rev=legacy'),new Response('stale'));
+ let calls=0;s.context.fetch=async req=>{calls++;assert.equal(req.cache,'no-cache');return basic401(scriptBytes());};
+ const r=await fetchAsset(s,scriptPath+'?rev=fadepanel239r2');assert.deepEqual(Buffer.from(await r.arrayBuffer()),scriptBytes());assert.equal(calls,1);
+});
+test('401: activation migrates only hash-matching shell bytes and preserves downloaded models',async()=>{
+ const s=setup(),old=await s.caches.open('anatomy-shell-2.2.178-publish400');
+ await old.put(scriptURL(scriptPath+'?rev=legacy'),new Response(scriptBytes()));
+ await old.put(scriptURL(currentEntry401),new Response('stale app'));
+ await old.put(scriptURL('models/cardiovascular-standard.glb'),new Response(glb(['FJ111','FJ222'])));
+ await (await s.caches.open('unrelated-cache')).put('https://example.test/data',new Response('keep'));
+ await activate401(s);assert.equal(s.requests.length,0);assert.ok(s.stored.has(scriptURL(scriptPath+'?rev=fadepanel239r2')));assert.ok(!s.stored.has(scriptURL(currentEntry401)));assert.ok(await (await s.caches.open('anatomiq-models-persistent-v1')).match(scriptURL('models/cardiovascular-standard.glb')));assert.ok(s.stores.has('unrelated-cache'));assert.ok(!s.stores.has('anatomy-shell-2.2.178-publish400'));
+});
+test('401: activation retains previous cache when model preservation fails',async()=>{
+ const s=setup(),key='anatomy-shell-2.2.178-publish400';await (await s.caches.open(key)).put(scriptURL('models/cardiovascular-standard.glb'),new Response(glb(['FJ111'])));
+ const open=s.caches.open;s.caches.open=async name=>{const c=await open(name);if(name==='anatomiq-models-persistent-v1')c.put=async()=>{throw Error('quota');};return c;};await activate401(s);assert.ok(s.stores.has(key));
+ s.context.fetch=async()=>{throw Error('offline');};const recovered=await fetchAsset(s,'models/cardiovascular-standard.glb');assert.deepEqual(new Uint8Array(await recovered.arrayBuffer()),glb(['FJ111']));
+});
+test('401: explicit version checks bypass stale data and never cache timestamp URLs',async()=>{
+ const s=setup();s.stored.set(scriptURL('version.json?check=1'),new Response('{"version":"2.2.178"}'));
+ s.context.fetch=async req=>{assert.equal(req.cache,'no-store');throw Error('offline');};await assert.rejects(fetchAsset(s,'version.json?check=1'),/offline/);
+ s.context.fetch=async req=>{assert.equal(req.cache,'no-store');return basic401('{"version":"2.2.180"}','application/json');};assert.equal((await (await fetchAsset(s,'version.json?check=2')).json()).version,'2.2.180');assert.ok(!s.stored.has(scriptURL('version.json?check=2')));
+});
+test('401: school and preview navigation queries share one cached document, not one per student link',async()=>{
+ const s=setup();let calls=0;s.context.fetch=async()=>{calls++;return basic401('<html>Lab</html>','text/html');};
+ const nav=async path=>{let result;const jobs=[];s.listeners.fetch({request:{url:scriptURL(path),method:'GET',headers:new Headers(),mode:'navigate'},respondWith:p=>result=p,waitUntil:p=>jobs.push(p)});const response=await result;await Promise.all(jobs);return response;};
+ await nav('muscle-builder-play.html?anatomyLab=1&labSchool=1');assert.ok(s.stored.has(scriptURL('muscle-builder-play.html')));assert.equal(s.stored.size,1);s.context.fetch=async()=>{throw Error('offline');};assert.equal(await (await nav('muscle-builder-play.html?anatomyLab=1')).text(),'<html>Lab</html>');assert.equal(calls,1);
+});
+test('401: offline readiness recognizes both dedicated Muscle Builder HTML documents',async()=>{
+ const s=setup(),check=async()=>{let pending;const messages=[];s.listeners.message({data:{type:'CHECK_OFFLINE'},source:{postMessage:m=>messages.push(m)},waitUntil:p=>pending=p});await pending;return messages.at(-1);};
+ const before=await check();for(const f of ['muscle-builder.html','muscle-builder-play.html'])s.stored.set(scriptURL(f),new Response('<html>Lab</html>',{headers:{'content-type':'text/html'}}));const after=await check();assert.equal(after.completed,before.completed+2);assert.equal(s.requests.length,0);
+});
+test('401: cached HTML cannot masquerade as a script revision',async()=>{
+ const s=setup(),url=scriptURL(scriptPath+'?rev=fadepanel239r2');s.stored.set(url,new Response('<html>error</html>',{headers:{'content-type':'text/html'}}));s.context.fetch=async()=>{throw Error('offline');};await assert.rejects(fetchAsset(s,scriptPath+'?rev=fadepanel239r2'),/offline/);
+});
