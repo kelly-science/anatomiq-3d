@@ -1,6 +1,6 @@
 {
-  "version": "2.2.177",
+  "version": "2.2.178",
   "channel": "experimental",
   "published": "2026-12-08",
-  "notes": "Pass 399: dedicated full-page Publishing Center route; original publishing service retained."
+  "notes": "Pass 400: unified publishing transaction and school registration retry."
 }

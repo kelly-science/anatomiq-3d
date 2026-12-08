@@ -1,4 +1,6 @@
-import {createPublishingCenter,publicationAllowed,publicationState} from './publishing-center-399.mjs?rev=399';
+import {createPublishingCenter,publicationAllowed,publicationState} from './publishing-center-399.mjs?rev=400';
+import {preparePublication,executePublication,registrationRetry,acceptPracticalAck,sameTarget} from './publishing-service-400.mjs?rev=400';
+import {prepareLabPublication400} from './anatomy-lab/lab-publish-bridge-388.mjs?rev=400';
 import {collectNativeAnatomy} from './base-anatomy-catalog.mjs?rev=398b';
 // ANATOMIQ_PRACTICAL_100_379 — question limits match the existing 100-item draft/submit caps.
 // ANATOMIQ_GITHUB_PREVIEW_TEACHER_EDIT_235_20261026
@@ -30,10 +32,10 @@ import {createPracticalCloudBridge,createCloudPayload} from './practical-cloud-3
 import {createPracticalResume,restoreQuestions} from './practical-resume-361.mjs?rev=361'; // ANATOMIQ_PRACTICAL_RESUME_361 // ANATOMIQ_PRACTICAL_CLOUD_360 // ANATOMIQ_GRADED_PRACTICAL_358
 import {isPracticalOnly363,scopedPracticalCandidates363,draftMatchesEligible363} from './practical-policy-363.mjs?rev=363'; // ANATOMIQ_PRACTICAL_ONLY_363
 import {scopedDistractorPool364,requestPracticalName364,showPracticalProblem364,clearPracticalProblem364} from './practical-start-364.mjs?rev=364&distractors=366'; // ANATOMIQ_PRACTICAL_LAUNCH_364
-import {schoolScriptURL,validatePracticalPublication,practicalRegistrationURL,validateSchoolPublicationAck} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
+import {schoolScriptURL} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
 import {chooseStudentPracticalChapter,practicalScopedConfig} from './student-practical-chapters-269.mjs?rev=269'; // ANATOMIQ_STUDENT_PRACTICAL_SCOPE_269
 import {smartLabelFacing,smartOrbitDirections} from './smart-label-focus.js';
-import {studentLink,parsePublicReference,fetchPublicLesson,rawLessonURL,resolveLessonMedia,normalizeSlug,lessonRef,verifyPublishingRepository,publishToGitHub,publishSchoologyPreview373} from './lesson-publishing.js?rev=396r9';
+import {studentLink,parsePublicReference,fetchPublicLesson,rawLessonURL,resolveLessonMedia,normalizeSlug,lessonRef,verifyPublishingRepository,publishSchoologyPreview373} from './lesson-publishing.js?rev=396r9';
 import {captureSchoologyPreview373} from './schoology-preview-373.mjs?rev=373'; // ANATOMIQ_SCHOOLOGY_EMBED_373
 import {hasRememberedConnection,savedConnectionIdentity,isTabUnlocked,lockRememberedConnection,forgetRememberedConnection,rememberConnection,unlockRememberedConnection} from './github-token-vault.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -72,7 +74,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.177'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.178'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 window.__AnatomIQBuildVersion=APP_VERSION; // Runtime source for About dialog
 const routeVersionBadge397=document.querySelector('.brand .version');
 if(routeVersionBadge397)routeVersionBadge397.textContent='STUDIO '+APP_VERSION;
@@ -2571,7 +2573,7 @@ async function loadAnatomy(){
       import('./anatomy-lab/lab-studio-editor.mjs?rev=398')
         .then(m=>m.initAnatomyLabTeacherEditor387({saveStudioDraft:()=>{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshotProject()));return true;}}))
         .catch(e=>console.warn('Anatomy Lab teacher editor:',e));
-      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=399')
+      import('./anatomy-lab/lab-publish-bridge-388.mjs?rev=400')
         .then(m=>m.initAnatomyLabPublisher388())
         .catch(e=>console.warn('Anatomy Lab publisher:',e));
     }
@@ -4421,68 +4423,51 @@ function cloudCurrentLessonSlug(){
   const target=libraryLessonId?cloudSavedTargets()[libraryLessonId]:null;
   try{return githubEditingRef?.slug||target?.slug||normalizeSlug($('project-title').value||'lesson');}catch{return 'anatomy-lesson';}
 }
-// ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362 — publish from Practical Setup with existing GitHub credentials.
-// The school Apps Script registration page is the only trusted teacher write path.
-async function publishGradedPractical362({config,title,scriptUrl,requestId}){
-  const policy=validatePracticalPublication(config);
-  const school=schoolScriptURL(scriptUrl);
-  if(!teacherMode||!sceneRoot)throw new Error('Open the teacher Studio to publish a Practical.');
-  if(!cloudVerified||!cloudToken)throw new Error('Connect or unlock GitHub under File → Publish Lesson.');
-  if(cloudBusy)throw new Error('Another GitHub publishing operation is in progress.');
-  const prefs=cloudSavedPreferences();
-  const r=lessonRef($('cloud-owner')?.value||cloudVerified.owner||prefs.owner,
-    $('cloud-repo')?.value||cloudVerified.repo||prefs.repo,
-    $('cloud-branch')?.value||cloudVerified.branch||prefs.branch||'main',
-    $('cloud-slug')?.value||cloudCurrentLessonSlug());
-  if(r.owner.toLowerCase()!==cloudVerified.owner.toLowerCase()||r.repo.toLowerCase()!==cloudVerified.repo.toLowerCase()||r.branch!==cloudVerified.branch)
-    throw new Error('The selected publishing repository differs from the connected GitHub account.');
-  if(r.owner.toLowerCase()!=='kelly-science'||!['anatomiq-3d','anatomiq-lessons'].includes(r.repo.toLowerCase()))
-    throw new Error('School tracking supports the kelly-science/anatomiq-3d and anatomiq-lessons repositories.');
-  publishPermissions={...currentPublishPermissions()};
-  const project=snapshotProject();
-  if(project?.practical?.graded!==true||project.practical.tracking!=='google')
-    throw new Error('Save your Graded Practical with Google tracking before publishing.');
-  const selected=assessmentChapters(project.practical,chapters.length);
-  if(selected.join(',')!==policy.chapters.join(',')||Boolean(project.practical.allowRetakes)!==policy.allowRetakes)
-    throw new Error('The saved assessment differs from the publish settings. Save and retry.');
-  // Create the browser tab during this direct click, BEFORE awaiting GitHub.
-  // Browsers typically block tabs opened only after an asynchronous upload.
-  const popup=window.open('about:blank','_blank');
-  if(!popup)throw new Error('Allow the school registration pop-up for AnatomIQ, then retry. Nothing was published.');
+// Pass 400: a single in-tab receipt, independent of token storage.
+let publicationReceipt400=null;
+function publicationTarget400(){return lessonRef($('cloud-owner').value,$('cloud-repo').value,$('cloud-branch').value,$('cloud-slug').value);}
+function matchingReceipt400(){
   try{
-    popup.document.title='AnatomIQ · Publishing Practical';
-    popup.document.body.textContent='Publishing your AnatomIQ Practical to GitHub. School registration will begin after GitHub confirms it.';
-  }catch{}
-  cloudBusy=true;
-  try{
-    const known=libraryLessonId?cloudSavedTargets()[libraryLessonId]:null;
-    const safeUpdate=known&&known.owner.toLowerCase()===r.owner.toLowerCase()&&known.repo.toLowerCase()===r.repo.toLowerCase()&&known.branch===r.branch&&known.slug===r.slug;
-    const result=await publishToGitHub({ref:r,token:cloudToken,project,
-      confirmOverwrite:()=>safeUpdate||confirm(`This will replace the published lesson at ${r.owner}/${r.repo}/lessons/${r.slug}.json. Continue?`)});
-    if(result.cancelled){try{popup.close();}catch{}return null;}
-    githubEditingRef=r;
-    lastPublication399={ref:r,snapshot:JSON.stringify(project)};
-    publishingCenter399.refreshIdentity();
-    try{
-      const saved=await saveLesson(project,libraryLessonId);
-      libraryLessonId=saved.id;lastLibrarySnapshot=JSON.stringify(saved.project);saveDraft(false);
-      const targets=cloudSavedTargets();targets[saved.id]=r;
-      localStorage.setItem(CLOUD_TARGETS_KEY,JSON.stringify(targets));
-      noteLibraryState(`✓ Published graded Practical: ${project.t}`);
-    }catch(error){console.warn('Published Practical; could not update local library',error);}
-    const lessonUrl=studentLink('https://kelly-science.github.io/anatomiq-3d/',r);
-    const publication={lessonUrl,title:String(title||project.t||'Practical').trim().slice(0,120),
-      chapters:policy.chapters,allowRetakes:policy.allowRetakes,requestId,origin:window.location.origin};
-    const registrationUrl=practicalRegistrationURL(school,publication);
-    try{popup.location.replace(registrationUrl);}
-    catch(error){throw new Error('GitHub published the lesson, but the school registration tab could not open. Complete registration using the link in Publishing Center. '+error.message);}
-    return {registrationUrl,lessonUrl,commit:result.commit};
-  }catch(error){
-    try{popup.document.body.textContent='School publication needs attention: '+(error.message||String(error));}catch{}
-    throw error;
-  }finally{cloudBusy=false;}
+    const r=publicationReceipt400;
+    if(!r||!publishingCenter399.active||r.section!==publishingCenter399.section||!sameTarget(r.ref,publicationTarget400())||JSON.stringify(r.project)!==JSON.stringify(snapshotProject()))return null;
+    // A receipt belongs to the uploaded snapshot and school settings, not a new draft.
+    const client=window.AnatomIQCloudProgress283;
+    if(r.mode==='practical'&&schoolScriptURL($('aiq283-script-url').value.trim()||localStorage.getItem('anatomiq-practical-teacher-script-360')||client?.storedConfig()?.url||'')!==r.registration.script)return null;
+    if(r.mode==='muscle'){
+      const lab=prepareLabPublication400();
+      if(JSON.stringify(lab)!==r.labSnapshot)return null;
+    }
+    if(r.mode==='guided'||r.mode==='standard'){
+      if(Boolean($('aiq283-track').checked)!==(r.mode==='guided'))return null;
+      if(r.mode==='guided'&&schoolScriptURL($('aiq283-script-url').value)!==r.schoolURL)return null;
+    }
+    return r;
+  }catch{return null;}
 }
-
+function renderReceipt400(){
+  const r=matchingReceipt400();
+  $('cloud-publish-results').hidden=true;$('aiq367-practical-results').hidden=true;
+  $('aiq367-practical-ready').hidden=true;$('aiq367-practical-link').value='';
+  $('aiq367-register').hidden=true;$('aiq367-register').href='#';
+  $('cloud-student-url').value='';$('cloud-embed-url').value='';$('aiq285-tracked-url').value='';
+  if(!r){if(publicationReceipt400)cloudSetStatus('No confirmed publication matches these settings in this tab. Review the current lesson and target.');return;}
+  const warnings=r.warnings.length?' '+r.warnings.join(' '):'';
+  if(r.registration){
+    $('aiq367-practical-results').hidden=false;
+    if(r.stage==='school-registered'){
+      $('aiq367-practical-link').value=r.schoolLink;$('aiq367-practical-ready').hidden=false;
+      unifiedShowPracticalStatus367('School Practical registered. Copy ONLY the verified school student link below.'+warnings);
+    }else{
+      $('aiq367-register').href=registrationRetry(r);$('aiq367-register').hidden=false;
+      unifiedShowPracticalStatus367('GitHub commit '+r.commit.slice(0,8)+' confirmed. Finish school registration below. Retry this step without uploading again. '+(r.mode==='muscle'?'Use the student link provided by the school page; this tab cannot verify Lab registration.':'The verified Practical student link appears after school confirmation.')+warnings);
+    }
+    return;
+  }
+  $('cloud-student-url').value=r.standard;$('cloud-embed-url').value=r.embed;$('aiq285-tracked-url').value=r.tracked;
+  $('aiq285-tracked-results').hidden=!r.tracked;$('aiq285-tracked-results').style.display=r.tracked?'grid':'none';$('cloud-publish-results').hidden=false;
+  cloudSetStatus('GitHub commit '+r.commit.slice(0,8)+' confirmed. '+(r.tracked?'School-tracked link generated; share ONLY the school link.':'Standard student link ready (no school login).')+warnings);
+}
+window.addEventListener('message',event=>{if(acceptPracticalAck(publicationReceipt400,event))renderReceipt400();});
 function cloudOpenPublishing(){
   window.AnatomIQCloudProgress283?.preparePublish(!guided.config.free && guided.config.chapters.some(ch=>ch.length>0));
   const preferences=cloudSavedPreferences();
@@ -4492,7 +4477,7 @@ function cloudOpenPublishing(){
   $('cloud-slug').value=cloudCurrentLessonSlug();
   $('cloud-token').value='';
   $('cloud-publish-results').hidden=true;
-  $('aiq367-practical-results').hidden=!$('aiq367-practical-link').value; // ANATOMIQ_UNIFIED_LESSONS_367
+  $('aiq367-practical-results').hidden=true; // ANATOMIQ_UNIFIED_LESSONS_367
   const mismatch=githubEditingRef && cloudVerified &&
       (githubEditingRef.owner.toLowerCase()!==cloudVerified.owner.toLowerCase() ||
        githubEditingRef.repo.toLowerCase()!==cloudVerified.repo.toLowerCase() ||
@@ -4507,7 +4492,8 @@ function cloudOpenPublishing(){
 }
 function cloudSetBusy(active){
   cloudBusy=active;
-  for(const id of ['cloud-connect','cloud-disconnect','cloud-publish','cloud-export-json','cloud-unlock','cloud-forget-saved'])$(id).disabled=active;
+  for(const id of ['cloud-connect','cloud-disconnect','cloud-publish','cloud-export-json','cloud-unlock','cloud-forget-saved','cloud-owner','cloud-repo','cloud-branch','cloud-slug','aiq283-script-url'])$(id).disabled=active;
+  if($('aiq283-track'))$('aiq283-track').disabled=active||Boolean(practicalConfig?.graded&&practicalConfig?.tracking==='google');
 }
 $('cloud-connect').addEventListener('click',async()=>{
   if(cloudBusy)return;
@@ -4551,20 +4537,12 @@ $('cloud-export-json').addEventListener('click',()=>{
 
 // ANATOMIQ_UNIFIED_LESSONS_367 — one publisher entry point; school link is
 // shown ONLY after the authenticated Apps Script teacher confirms registration.
-let unifiedAckCleanup367=null;
 function unifiedShowPracticalStatus367(text,bad=false){
   const status=$('aiq367-practical-status');
   const block=$('aiq367-practical-results');
   if(block)block.hidden=false;
   if(status){status.textContent=text;status.classList.toggle('error',bad);}
   cloudSetStatus(text,bad);
-}
-function unifiedRenderPracticalLink367(url){
-  const input=$('aiq367-practical-link');
-  if(!input)return;
-  input.value=url;
-  $('aiq367-practical-ready').hidden=false;
-  unifiedShowPracticalStatus367('School Practical registered. Copy ONLY the verified school student link below.');
 }
 $('aiq367-copy-practical')?.addEventListener('click',async()=>{
   const input=$('aiq367-practical-link');
@@ -4573,9 +4551,13 @@ $('aiq367-copy-practical')?.addEventListener('click',async()=>{
   catch{input.focus();input.select();cloudSetStatus('Select and copy the verified school Practical link.');}
 });
 $('aiq367-register')?.addEventListener('click',event=>{
-  if(!event.currentTarget.href||event.currentTarget.getAttribute('href')==='#'){
-    event.preventDefault();cloudSetStatus('Publish the Practical before opening school registration.',true);
-  }
+  event.preventDefault();if(cloudBusy)return;
+  try{
+    const receipt=matchingReceipt400(),url=registrationRetry(receipt);
+    // Practical acknowledgement needs the opener. Only a prevalidated school URL is opened.
+    const tab=window.open(url,'_blank',receipt.mode==='muscle'?'noopener':'');
+    if(!tab&&receipt.mode==='practical')cloudSetStatus('Allow the school registration tab, then click Finish school registration again. GitHub already confirmed the upload.',true);
+  }catch(error){cloudSetStatus(error.message,true);}
 });
 // ANATOMIQ_UNIFIED_DASHBOARD_368 — a single teacher dashboard entry.
 function aq153OpenTeacherResults(){
@@ -4608,133 +4590,44 @@ $('anat367-teacher-results')?.addEventListener('click',aq153OpenTeacherResults);
 $('aiq367-results-hub')?.addEventListener('click',aq153OpenTeacherResults);
 
 $('cloud-publish').addEventListener('click',async()=>{
-  if(cloudBusy)return;
-  if(!teacherMode||!sceneRoot)return;
+  if(cloudBusy||!teacherMode||!sceneRoot)return;
   if(!cloudVerified||!cloudToken){cloudSetStatus('Connect or unlock your GitHub publishing credential first.',true);return;}
-
-  // ANATOMIQ_UNIFIED_LESSONS_367. Must execute while in the original user click
-  // so publishGradedPractical362 can open the registration tab before any await.
-  let unifiedProject367;
-  try{publishPermissions={...currentPublishPermissions()};unifiedProject367=snapshotProject();}
-  catch(error){cloudSetStatus(error.message,true);return;}
-  if(unifiedProject367?.practical?.graded===true && unifiedProject367.practical.tracking==='google'){
-    const p=unifiedProject367;
-    const hasGuided=Boolean(p.guided?.free===false &&
-      Array.isArray(p.guided?.chapters) && p.guided.chapters.some(a=>Array.isArray(a)&&a.length));
-    if(hasGuided && p.practical.practicalOnly!==true){
-      cloudSetStatus('This assignment combines graded Practical questions and Guided activities. School-tracked mixed grading needs a unified Google backend; no partial grade was published. Use Practical Only or publish Guided activities separately for now.',true);
-      return;
+  let plan;
+  try{
+    publishPermissions={...currentPublishPermissions()};const project=snapshotProject();
+    const section=publishingCenter399.section,r=publicationTarget400();
+    const practical=project.practical?.graded===true&&project.practical.tracking==='google';
+    const selectedTracking=section!=='muscle'&&!practical&&Boolean($('aiq283-track')?.checked);
+    const cloudClient=window.AnatomIQCloudProgress283;
+    const hasActivities=project.guided?.free===false&&project.guided.chapters?.some(a=>Array.isArray(a)&&a.length);
+    if(section!=='muscle'&&!practical){
+      if(!cloudClient||typeof cloudClient.capturePublish!=='function'||typeof cloudClient.wrapLink!=='function')throw Error('Google progress bridge did not load. Reload AnatomIQ online before publishing.');
+      if(selectedTracking&&!hasActivities)throw Error('Tracking requires saved Guided activities.');
+      if(publishingCenter399.section!=='muscle')cloudClient.capturePublish(hasActivities);
     }
-    let script;
-    try{
-      validatePracticalPublication(p.practical);
-      script=schoolScriptURL($('aiq283-script-url')?.value.trim() ||
-        localStorage.getItem('anatomiq-practical-teacher-script-360') ||
-        window.AnatomIQCloudProgress283?.storedConfig()?.url || '');
-      localStorage.setItem('anatomiq-practical-teacher-script-360',script);
-    }catch(error){cloudSetStatus(error.message,true);return;}
-    if(unifiedAckCleanup367)unifiedAckCleanup367();
-    const requestId='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,19);
-    const area=$('aiq367-practical-results');
-    area.hidden=false;$('aiq367-practical-ready').hidden=true;
-    $('aiq367-practical-link').value='';
-    $('aiq367-register').href='#';
-    let completed=false;
-    const onAck=event=>{
-      const confirmation=validateSchoolPublicationAck(event,requestId,script);
-      if(!confirmation)return;
-      completed=true;
-      unifiedRenderPracticalLink367(confirmation.url);
-      window.removeEventListener('message',onAck);
-      unifiedAckCleanup367=null;
-    };
-    window.addEventListener('message',onAck);
-    unifiedAckCleanup367=()=>{window.removeEventListener('message',onAck);unifiedAckCleanup367=null;};
-    // This function owns cloudBusy and opens the teacher registration tab.
-    // Do not call cloudSetBusy before invoking it.
-    try{
-      unifiedShowPracticalStatus367('Publishing Practical to GitHub and opening school registration…');
-      const result=await publishGradedPractical362({config:p.practical,title:p.t,scriptUrl:script,requestId});
-      if(!result){unifiedAckCleanup367?.();unifiedShowPracticalStatus367('Practical publishing cancelled.');return;}
-      $('aiq367-register').href=result.registrationUrl;
-      $('aiq367-register').hidden=false;
-      if(!completed)unifiedShowPracticalStatus367('GitHub lesson published. Finish the Google teacher registration in the opened tab, then the verified student link will appear here.');
-    }catch(error){unifiedAckCleanup367?.();unifiedShowPracticalStatus367('Practical publication needs attention: '+(error?.message||String(error)),true);}
-    return;
-  }
+    const lab=section==='muscle'?prepareLabPublication400():null;
+    const script=practical?schoolScriptURL($('aiq283-script-url')?.value.trim()||localStorage.getItem('anatomiq-practical-teacher-script-360')||cloudClient?.storedConfig()?.url||''):'';
+    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    plan=preparePublication({project,ref:r,verified:cloudVerified,section,selectedTracking,schoolURL:script,lab,requestId,origin:location.origin,wrapTracked:url=>cloudClient.wrapLink(url),validTracked:(url,original)=>cloudClient.validTrackedLink(url,original)});
+    if(practical)localStorage.setItem('anatomiq-practical-teacher-script-360',script);
+    if(plan.mode==='guided')plan.schoolURL=schoolScriptURL(cloudClient.storedConfig().url);
+    if(plan.mode==='muscle')plan.labSnapshot=JSON.stringify(lab);
+    if(matchingReceipt400()?.stage==='registration-pending'&&!confirm('GitHub already confirmed this lesson. Use Finish school registration to retry without uploading. Start a NEW publication instead?'))return;
+    if(['localhost','127.0.0.1'].includes(location.hostname)&&!confirm(`This local experimental app will write to the REAL GitHub repository ${r.owner}/${r.repo} (${r.branch}), not your local development branch. Continue?`))return;
+  }catch(error){cloudSetStatus(error.message,true);return;}
   cloudSetBusy(true);cloudSetStatus('Checking the existing lesson on GitHub…');
   try{
-    // ANATOMIQ_PUBLISH_LINKS_285 — never silently publish a normal link when school tracking was selected.
-    const cloudClient=window.AnatomIQCloudProgress283;
-    if(!cloudClient || typeof cloudClient.capturePublish!=='function' || typeof cloudClient.wrapLink!=='function')
-      throw new Error('Google progress bridge did not load. Reload AnatomIQ online before publishing.');
-    publishPermissions={...currentPublishPermissions()};
-    const project=snapshotProject();
-    const hasActivities=project.guided?.free===false &&
-      Array.isArray(project.guided?.chapters) &&
-      project.guided.chapters.some(steps=>Array.isArray(steps)&&steps.length>0);
-    const selectedTracking=Boolean($('aiq283-track')?.checked);
-    if(selectedTracking&&!hasActivities)
-      throw new Error('Tracking was selected, but the current lesson has Free Explore enabled or no saved chapter activities.');
-    if(publishingCenter399.section!=='muscle')cloudClient.capturePublish(hasActivities);
-    const confirmed=cloudClient.storedConfig();
-    if(selectedTracking && (!confirmed.tracked || !confirmed.url))
-      throw new Error('School tracking was not configured. Check your Apps Script /exec URL.');
-    const r=lessonRef($('cloud-owner').value,$('cloud-repo').value,$('cloud-branch').value,$('cloud-slug').value);
-    if(r.owner.toLowerCase()!==cloudVerified.owner.toLowerCase()||r.repo.toLowerCase()!==cloudVerified.repo.toLowerCase()||r.branch!==cloudVerified.branch)
-      throw new Error('Repository settings changed. Disconnect and reconnect before publishing.');
-    // ANATOMIQ_PUBLISH_DISSECTION_289 — the viewer lives in anatomiq-3d; lessons can live in a separate repo.
-    // This is deliberately a fixed trusted origin, never a localhost URL or user-entered host.
-    const canonicalBase='https://kelly-science.github.io/anatomiq-3d/';
-    if(selectedTracking && (r.owner.toLowerCase()!=='kelly-science' ||
-       !['anatomiq-3d','anatomiq-lessons'].includes(r.repo.toLowerCase())))
-      throw new Error('School tracking supports the kelly-science/anatomiq-lessons and anatomiq-3d repositories.');
-    const standardStudentLink=studentLink(canonicalBase,r);
-    const trackedStudentLink=selectedTracking?cloudClient.wrapLink(standardStudentLink):'';
-    // ANATOMIQ_DISTRICT_PORTAL_291: validate the genuine Google-hosted portal including Workspace /a/macros/<domain>/s/ URLs.
-    if(selectedTracking && !cloudClient.validTrackedLink(trackedStudentLink,standardStudentLink))
-      throw new Error('The Google Apps Script student link could not be generated. The lesson was not published.');
-    const known=libraryLessonId?cloudSavedTargets()[libraryLessonId]:null;
-    const safeUpdate=known && known.owner.toLowerCase()===r.owner.toLowerCase() && known.repo.toLowerCase()===r.repo.toLowerCase() && known.branch===r.branch && known.slug===r.slug;
-    const result=await publishToGitHub({ref:r,token:cloudToken,project,
-      confirmOverwrite:()=>safeUpdate||confirm(`This will replace the currently published lesson at ${r.owner}/${r.repo}/lessons/${r.slug}.json. Existing student links will immediately point to your NEW lesson contents. Continue?`)});
+    const r=plan.ref,known=libraryLessonId?cloudSavedTargets()[libraryLessonId]:null;
+    const result=await executePublication(plan,{token:cloudToken,
+      confirmOverwrite:()=>sameTarget(known,r)||confirm(`Replace the published lesson at ${r.owner}/${r.repo}/lessons/${r.slug}.json? Existing student links will point to the new contents.`),
+      onCommitted:receipt=>{publicationReceipt400=receipt;githubEditingRef=r;lastPublication399={ref:r,snapshot:JSON.stringify(plan.project)};publishingCenter399.refreshIdentity();},
+      saveLocal:async()=>{const saved=await saveLesson(plan.project,libraryLessonId);libraryLessonId=saved.id;lastLibrarySnapshot=JSON.stringify(saved.project);saveDraft(false);const targets=cloudSavedTargets();targets[saved.id]=r;localStorage.setItem(CLOUD_TARGETS_KEY,JSON.stringify(targets));noteLibraryState(`✓ Saved and published: ${plan.project.t}`);},
+      preview:plan.mode==='practical'?null:async()=>{const image373=captureSchoologyPreview373({renderer,scene,camera,stage:elements.stage});await publishSchoologyPreview373({ref:r,token:cloudToken,dataUrl:image373});}
+    });
     if(result.cancelled){cloudSetStatus('Publication cancelled. Nothing was changed.');return;}
-    // ANATOMIQ_SCHOOLOGY_EMBED_373: optional preview. A failed image upload never unpublishes a lesson.
-    let schoologyPreviewWarning373='';
-    try{
-      const image373=captureSchoologyPreview373({renderer,scene,camera,stage:elements.stage});
-      await publishSchoologyPreview373({ref:r,token:cloudToken,dataUrl:image373});
-    }catch(e){
-      schoologyPreviewWarning373='Schoology image unavailable; the click-to-load placeholder will be shown. '+String(e?.message||e);
-      console.warn(schoologyPreviewWarning373);
-    }
-
-    githubEditingRef=r;
-    lastPublication399={ref:r,snapshot:JSON.stringify(project)};
-    publishingCenter399.refreshIdentity();
-    // Save local lesson identity so a later update can safely reuse its URL even if renamed.
-    try{
-      const saved=await saveLesson(project,libraryLessonId);
-      libraryLessonId=saved.id;lastLibrarySnapshot=JSON.stringify(saved.project);saveDraft(false);
-      const targets=cloudSavedTargets();targets[saved.id]=r;
-      localStorage.setItem(CLOUD_TARGETS_KEY,JSON.stringify(targets));
-      noteLibraryState(`✓ Saved and published: ${project.t}`);
-    }catch(error){console.warn('GitHub publish succeeded; local library save failed:',error);}
-    // Always show BOTH links with unambiguous labels.
-    $('cloud-student-url').value=standardStudentLink;
-    window.dispatchEvent(new CustomEvent('anatomiq:cloud-published',{detail:{lessonUrl:standardStudentLink}})); // ANATOMIQ_LAB_PUBLISH_388
-
-    $('cloud-embed-url').value=studentLink(canonicalBase,r,{embed:true});
-    $('aiq285-tracked-url').value=trackedStudentLink;
-    $('aiq285-tracked-results').hidden=!selectedTracking;
-    $('aiq285-tracked-results').style.display=selectedTracking?'grid':'none';
-    $('cloud-publish-results').hidden=false;
-    if(selectedTracking)cloudSetStatus('✓ Published to GitHub and generated a SCHOOL-TRACKED student link. Share ONLY the Apps Script link in the Tracked Student Link section.');
-
-    if(!selectedTracking)cloudSetStatus(`✓ ${result.updated?'Updated':'Published'} on GitHub. Standard student link ready (no school login). Commit ${result.commit.slice(0,8)}.`);
-    if(schoologyPreviewWarning373)cloudSetStatus(($('cloud-publish-status')?.textContent||'Lesson published.')+' '+schoologyPreviewWarning373);
-  }catch(error){cloudSetStatus(error.message,true);}
-  finally{cloudSetBusy(false);window.dispatchEvent(new Event('anatomiq:cloud-publish-finished'));}
+    publicationReceipt400=result;renderReceipt400();
+  }catch(error){cloudSetStatus('GitHub publication not confirmed: '+error.message,true);}
+  finally{cloudSetBusy(false);}
 });
 $('aiq283-dashboard')?.addEventListener('click',event=>{
   try{
@@ -4855,7 +4748,7 @@ for(const id of Object.values(PUBLISH_KEYS))$(id).addEventListener('change',()=>
 const publishingCenter399=createPublishingCenter({
   document,window,canOpen:()=>teacherMode&&Boolean(sceneRoot),isBusy:()=>cloudBusy||$('generate-student-link').disabled,
   getProject:snapshotProject,getIdentity:p=>publicationState(p,githubEditingRef||(libraryLessonId?cloudSavedTargets()[libraryLessonId]:null),lastPublication399),onOpen:preparePublication399,onReturn:()=>{resize();invalidate(2);},onStatus:cloudSetStatus,
-  hasLabBridge:()=>Boolean($('al-publish-enabled-388'))
+  onSection:renderReceipt400,hasLabBridge:()=>Boolean($('al-publish-enabled-388'))
 });
 function publishScene(){
   if(!teacherMode || !sceneRoot)return;
@@ -4903,6 +4796,8 @@ async function generateStudentLink(){
   }catch(err){$('share-feedback').textContent='Could not generate link: '+err.message;}
   finally{button.disabled=false;button.textContent='Generate student links & embed code';}
 }
+for(const id of ['cloud-owner','cloud-repo','cloud-branch','cloud-slug','aiq283-track','aiq283-script-url'])$(id)?.addEventListener('change',()=>{if(!cloudBusy&&publishingCenter399.active)renderReceipt400();});
+window.addEventListener('storage',()=>{if(!cloudBusy&&publishingCenter399.active&&publishingCenter399.section==='muscle')renderReceipt400();});
 $('publish-open').addEventListener('click',publishScene);
 $('generate-student-link').addEventListener('click',generateStudentLink);
 // Prevent a hidden or mismatched lesson category from initiating GitHub writes.

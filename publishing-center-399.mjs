@@ -25,7 +25,7 @@ export function publicationState(project,ref,last){
 }
 export function publicationURL(href,section){const u=new URL(href);if(section&&Object.hasOwn(SECTIONS,section)){u.searchParams.set('workspace','publishing');u.searchParams.set('section',section);}else if(u.searchParams.get('workspace')==='publishing'){u.searchParams.delete('workspace');u.searchParams.delete('section');}return u.href;}
 export function sectionFromURL(href){const u=new URL(href);if(u.searchParams.get('workspace')!=='publishing')return null;const section=u.searchParams.get('section');return Object.hasOwn(SECTIONS,section)?section:null;}
-export function createPublishingCenter({document,window,canOpen,isBusy,getProject,getIdentity,onOpen,onReturn,onStatus,hasLabBridge}){
+export function createPublishingCenter({document,window,canOpen,isBusy,getProject,getIdentity,onOpen,onReturn,onStatus,hasLabBridge,onSection}){
  const $=id=>document.getElementById(id),page=$('share-dialog'),shell=document.querySelector('.app-shell'),root=document.documentElement;
  const buttons=[...page.querySelectorAll('[data-publish-section]')];
  let section=null,active=false,project=null,oldInert=false,oldAria=null,returnFocus=null,trackBeforeMuscle=null;
@@ -46,7 +46,7 @@ export function createPublishingCenter({document,window,canOpen,isBusy,getProjec
   $('pc-live-controls').hidden=allowed!==true;$('pc-live-notice').textContent=allowed===true?'Review the current lesson and permanent URL before publishing.':(local||github?'':allowed);
   $('pc-muscle').hidden=!muscle;$('pc-school').hidden=muscle;$('pc-tracking-label').hidden=gradeSchool||!(project?.guided?.free===false&&project.guided.chapters?.some(a=>Array.isArray(a)&&a.length));
   $('cloud-publish').textContent=muscle?'Publish & Register Muscle Builder':gradeSchool?'Publish & Register School Practical':'Publish / Update Live Lesson';
-  syncLab();
+  syncLab();onSection?.(section);
  }
  function select(next,{history=true,focus=true}={}){
   if(!active||!Object.hasOwn(SECTIONS,next))return false;

@@ -8,7 +8,7 @@ importScripts('./offline-shell-280.js'); // ANATOMIQ_OFFLINE_RELIABILITY_280
 // AnatomIQ 2.1.0 HTML startup repair: refresh precached shell without clearing lessons.
 /* Anatomy Studio 1.1 — same-origin-first installable PWA.
    Student scenes remain URL-contained. Library scenes remain in IndexedDB. */
-const VERSION='anatomy-shell-2.2.177-publish399'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
+const VERSION='anatomy-shell-2.2.178-publish400'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
 const POLISH_MODELS='anatomiq-models-persistent-v1';
 const SHELL=self.ANATOMIQ_OFFLINE_SHELL_280;
 const MODEL_INDEX_396R9={"ecorche.glb":{"sha256":"7328ccdf8a1b86a449babc5f83fe12aa1c8941c0cfed85295e438af024d3d12c","size":21878220},"muscle-extension-383.glb":{"sha256":"e2b735b420d643f4ee0851a890293c11a39c33f7e910e2243bc9a21e9886491c","size":10644124},"muscle-landmarks-383.json":{"sha256":"13cc599be5fe832d98c10c0865c0b184afc649188f3a09e8c1d49650163108ed","size":16334},"skeletal-detailed-265c-report.json":{"sha256":"6162ad37b3e39a2b98b6ef64567064ad30c33285284b95518626a21d152ad45e","size":41629},"skeletal-detailed-265c.glb":{"sha256":"8fcdccb0715877a61cf2a3557d02e925e2b52efeb371fb38daa3cd9407c673d3","size":12417380},"skull-native-266d-report.json":{"sha256":"df4700eec9ecb9e993bd34db71048a027a0e25cdd614ec8c3f1c9e925649f4af","size":5721},"skull-native-266d.glb":{"sha256":"8d1a86658362b8cf2553114ffcecceee82a85b07cdf317563fe6d1b4c60bd20c","size":11530696}};
@@ -141,8 +141,8 @@ self.addEventListener('fetch',event=>{
     const sameOrigin=url.origin===self.location.origin;
     const modelFile=sameOrigin&&/\/models\/[^/]+\.(?:glb|json)$/i.test(url.pathname);
     const staticFile=sameOrigin&&/\.(?:js|mjs|css)$/i.test(url.pathname);
-    const routeEntry397=staticFile&&((url.pathname.endsWith('/app.js')&&['397','398','398b','399'].includes(url.searchParams.get('route')))||
-      ((url.pathname.includes('/anatomy-lab/')||url.pathname.endsWith('/base-anatomy-catalog.mjs')||url.pathname.includes('/publishing-center-399.'))&&['397','398','398b','399'].includes(url.searchParams.get('rev')))|| ((url.pathname.endsWith('/practical-workspace-336.mjs')||url.pathname.endsWith('/workspace-tabs-241.js'))&&url.searchParams.get('center')==='399'));
+    const routeEntry397=staticFile&&((url.pathname.endsWith('/app.js')&&['397','398','398b','399','400'].includes(url.searchParams.get('route')))||
+      ((url.pathname.includes('/anatomy-lab/')||url.pathname.endsWith('/base-anatomy-catalog.mjs')||url.pathname.includes('/publishing-center-399.')||url.pathname.endsWith('/publishing-service-400.mjs'))&&['397','398','398b','399','400'].includes(url.searchParams.get('rev')))|| ((url.pathname.endsWith('/practical-workspace-336.mjs')||url.pathname.endsWith('/workspace-tabs-241.js'))&&url.searchParams.get('center')==='399'));
     const cached=await cache.match(request,{ignoreSearch:request.mode==='navigate'})
       || ((modelFile||staticFile)&&!routeEntry397?await cache.match(request,{ignoreSearch:true}):null)
       || await (await caches.open(POLISH_MODELS)).match(request);
