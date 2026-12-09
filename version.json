@@ -1,6 +1,6 @@
 {
-  "version": "2.2.186",
+  "version": "2.2.188",
   "channel": "experimental",
   "published": "2026-12-09",
-  "notes": "Pass 409: revalidate online published lesson JSON and polish structure explorer UI."
+  "notes": "Pass 410: optional bilateral Location & Notes editing."
 }

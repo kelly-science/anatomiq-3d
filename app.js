@@ -60,6 +60,7 @@ import {listLessons, getLesson, saveLesson, deleteLesson, prepareBackup, parseBa
 import {SceneHistory} from './scene-history.js';
 import {catalogAnatomy} from './structure-layout.js';
 import {createStructureRegistry} from './structure-registry-402.mjs?rev=402';
+import {bilateralCounterpart,updateStructureDetails} from './bilateral-details-410.mjs?rev=410';
 import {normalizeMode, resolveRenderProfile, cappedPixelRatio} from './render-performance.js';
 import {normalizeSurfaceMode, applySurfaceFinish, finishSourceAnatomy, installSurfaceLighting} from './surface-lighting.js';
 import {normalizeBoneAppearance,createBoneAppearanceController,isAnatomicalBone,BONE_APPEARANCE_STORAGE_KEY} from './bone-appearance.js?rev=natural-bone-approved-detail-v1-265b'; // ANATOMIQ_NATURAL_BONE_PHASE1_20261025
@@ -75,7 +76,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.186'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.188'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 // Pass 403: the dedicated runtime is the sole Muscle Builder entry.
 const aqRoute397=window.__AnatomIQRoute397;
 const legacyLabQuery403=new URLSearchParams(location.search);
@@ -3050,22 +3051,30 @@ function anat249Description(s){
   if(!override)return descriptionFor(s);
   return [override.location||descriptionFor(s),override.notes?'Notes: '+override.notes:''].filter(Boolean).join('\n\n');
 }
+let anat410EditContext=null;
 window.__AnatomIQ249={
   get teacher(){return teacherMode;},
-  getSelected(){
-    if(!teacherMode||!selected||!sceneRoot)return null;
+  getSelected(beginEdit=false){
+    if(!teacherMode||!selected||!sceneRoot||multiSelectedIndices.size>1)return null;
     const entry=structureNoteOverrides.get(selected.index)||{};
-    return {index:selected.index,name:selected.name,location:entry.location||'',notes:entry.notes||''};
+    const state={index:selected.index,name:selected.name,location:entry.location||'',notes:entry.notes||''};
+    if(!beginEdit)return state;
+    const pair=bilateralCounterpart(structureRegistry,selected.index);
+    const other=pair?structureNoteOverrides.get(pair.id):null;
+    const token={};
+    anat410EditContext={token,index:selected.index,chapter:activeChapter,overrides:structureNoteOverrides,pairId:pair?.id??null};
+    return {...state,token,counterpart:pair?{id:pair.id,name:pair.name,hasDifferentDetails:!!other&&(other.location!==state.location||other.notes!==state.notes)}:null};
   },
-  updateSelected(locationText,notesText){
+  updateSelected(locationText,notesText,options){
     if(!teacherMode||!selected||!sceneRoot)throw new Error('Select one structure in Teacher View.');
     if(multiSelectedIndices.size>1)throw new Error('Location and Notes can only be edited for one structure at a time.');
-    const locationValue=String(locationText).trim(),noteValue=String(notesText).trim();
-    if(locationValue.length>1200||noteValue.length>2000)throw new Error('Location or Notes exceeds the character limit.');
-    if(!locationValue&&!noteValue)structureNoteOverrides.delete(selected.index);
-    else structureNoteOverrides.set(selected.index,{location:locationValue,notes:noteValue});
+    const context=anat410EditContext;
+    if(!options||!context||options.token!==context.token||selected.index!==context.index||activeChapter!==context.chapter||structureNoteOverrides!==context.overrides)
+      throw Error('The selected structure or chapter changed. Reopen Location & Notes.');
+    const result=updateStructureDetails(structureRegistry,structureNoteOverrides,selected.index,locationText,notesText,options.applyBoth===true,context.pairId);
+    structureNoteOverrides=result.overrides;anat410EditContext=null;
     elements.selDesc.textContent=anat249Description(selected);
-    queueDraft();showToast('Location & Notes saved to this chapter draft.');
+    queueDraft();showToast(result.ids.length===2?'Location & Notes saved for both structures in this chapter.':'Location & Notes saved to this chapter draft.');
   },
   async preview(){
     if(!teacherMode||!sceneRoot)throw new Error('Teacher View must be loaded to preview a lesson.');

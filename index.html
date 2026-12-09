@@ -1029,7 +1029,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.186');}catch(error){
+    try{await import('./app.js?build=2.2.188');}catch(error){
       globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{
@@ -1050,7 +1050,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
 <script type="module" src="./github-library-embed.mjs?rev=235&v=2.2.75"></script> <!-- ANATOMIQ_GITHUB_LIBRARY_EMBED_20261026 -->
 <script defer src="./responsive-chapters-panels.js?rev=233&v=2.2.75&guidedpanel=298&practical=377"></script>
 <script defer src="./chapter-bar-width-234.js?rev=234&v=2.2.75"></script>
-  <script defer src="./lesson-experience-249.js?rev=249&v=2.2.75"></script>
+  <script defer src="./lesson-experience-249.js?rev=410"></script>
 
   <!-- ANATOMIQ_PRACTICAL_LEGACY_CLEANUP_338: noninteractive DOM adapters for the older app.js editor.
        The visible Practical settings are exclusively in the 336 workspace.
