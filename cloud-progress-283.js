@@ -190,7 +190,7 @@
           !/^[0-9A-Za-z -]{1,32}$/.test(String(user.period || ''))) return;
       portalOrigin = event.origin;
       identity = { email: user.email.toLowerCase(), name: String(user.name || '').slice(0, 70), period: String(user.period) };
-      status = 'pending'; notify(); flush();
+      globalThis.AnatomIQDiagnostics404?.record('guided-school-identity');status = 'pending'; notify(); flush();
     } else if (data.type === 'ANATOMIQ_RESTORE_283') {
       if (!identity || data.lessonId !== lessonId() || !data.progress || typeof data.progress !== 'object') return;
       remote = data.progress;
@@ -205,7 +205,7 @@
         const sentAt = Number(data.updatedAt) || 0;
         if (pending && pending.updatedAt > sentAt) { status = 'pending'; notify(); flush(); return; }
         pending = null; status = 'synced';
-      } else { status = 'error'; }
+      } else { globalThis.AnatomIQDiagnostics404?.record('guided-sync-failed');status = 'error'; }
       notify();
     }
   });

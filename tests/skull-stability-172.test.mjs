@@ -1,3 +1,5 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
+import {assertVersionConsistency,assertRuntimeVersionUI} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -37,13 +39,11 @@ test('experimental bone materials use a neutral tone without vertex colors',()=>
  assert.equal(result.vertexColors,false);
  assert.equal(result.side,'double');
 });
-test('1.7.2 app, PWA cache, metadata and UI move together; old lesson format unchanged',()=>{
+test('app, PWA cache, metadata and UI move together; old lesson format unchanged',()=>{
  const read=(name)=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
- assert.match(read('app.js'),/const APP_VERSION = '1\.8\.5'/);
- assert.match(read('sw.js'),/anatomy-v1\.8\.5/);
- assert.match(read('sw.js'),/skull-preferences\.js/);
- assert.equal(JSON.parse(read('version.json')).version,'1.8.5');
- assert.match(read('index.html'),/STUDIO 1\.8\.5/);
+ assertVersionConsistency();
+ assertShellAsset('skull-preferences.js');
+ assertRuntimeVersionUI();
  assert.match(read('index.html'),/Experimental — additional cranial bone detail/);
  assert.match(read('app.js'),/await loadHighResolutionSkull\(\)/);
  assert.match(read('app.js'),/getSkullGeometry/);

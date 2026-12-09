@@ -1,6 +1,6 @@
 {
-  "version": "2.2.173",
+  "version": "2.2.182",
   "channel": "experimental",
-  "published": "2026-12-01",
-  "notes": "396r9 Classroom Network Optimization: demand caching, shared revision-verified skeleton/muscle assets, no automatic full offline downloads."
+  "published": "2026-12-08",
+  "notes": "Pass 404: local privacy-safe diagnostic reports and worker counters."
 }

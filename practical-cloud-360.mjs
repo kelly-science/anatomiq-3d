@@ -118,7 +118,7 @@ export function createPracticalCloudBridge({win=window,doc=document,storage=loca
       if(!/^[a-f0-9]{32}$/.test(keyValue)||!chapters||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message.canStart!=='boolean'||typeof message.allowRetakes!=='boolean')return;
       if(ready&&(ready.key!==keyValue||ready.email!==email||!equal(ready.chapters,chapters)))return;
       origin=incoming;
-      ready={key:keyValue,email,chapters,canStart:message.canStart,allowRetakes:message.allowRetakes};
+      ready={key:keyValue,email,chapters,canStart:message.canStart,allowRetakes:message.allowRetakes};globalThis.AnatomIQDiagnostics404?.record('practical-school-ready');
       pendingBanner();
       try{onReadyCallback?.(ready);}catch(error){console.warn('Practical school ready callback failed',error);}
       return;
@@ -129,10 +129,10 @@ export function createPracticalCloudBridge({win=window,doc=document,storage=loca
     if(timeout!==null){clearTimeoutFn(timeout);timeout=null;}
     submitting=false;
     if(message.result?.ok===true){
-      removePending();status('Practical result saved to your school account.');
+      globalThis.AnatomIQDiagnostics404?.record('practical-submission-confirmed');removePending();status('Practical result saved to your school account.');
       if(!ready.allowRetakes)ready.canStart=false;
       try{onConfirmation?.(message.result);}catch(error){console.warn('Practical confirmation callback:',error);}
-    }else status('School submission failed: '+safeString(message.error||'Could not confirm the result.',250),true);
+    }else {globalThis.AnatomIQDiagnostics404?.record('practical-submission-failed');status('School submission failed: '+safeString(message.error||'Could not confirm the result.',250),true);}
     pendingBanner();
     if(resolvePending){resolvePending(message.result?.ok===true);resolvePending=null;}
   }

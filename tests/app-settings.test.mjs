@@ -1,3 +1,4 @@
+import {assertVersionConsistency,assertRuntimeVersionUI} from './support/current-contracts.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,10 +8,8 @@ const app=read('app.js');
 const sw=read('sw.js');
 const version=JSON.parse(read('version.json'));
 test('app version, UI, update endpoint and worker cache agree',()=>{
- assert.equal(version.version,'1.8.5');
- assert.match(index,/STUDIO 1\.8/);
- assert.match(app,/const APP_VERSION = '1\.8\.5'/);
- assert.match(sw,/anatomy-v1\.8\.5/);
+ assertVersionConsistency();
+ assertRuntimeVersionUI();
  assert.match(index,/id="settings-dialog"/);
  assert.match(index,/id="settings-check-updates"/);
  assert.match(index,/id="settings-reload"/);

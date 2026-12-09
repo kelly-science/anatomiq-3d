@@ -1,3 +1,4 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {URINARY_IDS,URINARY_PRESETS,urinaryGroup,urinaryVisibleInPreset,urinaryEntries,validateUrinaryManifest,isRenalVessel} from '../urinary-model.js';
 import {catalogAnatomy,sceneModelCompatible} from '../structure-layout.js';
@@ -56,5 +57,5 @@ test('app and offline worker include exact 2.1.0 plumbing',()=>{
   for(const name of ['mode-urinary','urinary-study-panel','urinary-interior-open','settings-urinary-geometry'])assert.ok(html.includes('id="'+name+'"'));
   for(const symbol of ['loadUrinary','urinaryEntriesList','ur:systemLayers.urinary','urinaryMetadata','restoreDeferredReferences(\'urinary\''])assert.ok(app.includes(symbol));
   assert.ok(sw.includes("urinary:['models/urinary-structures.json'"));
-  assert.ok(sw.includes("./urinary-model.js"));
+  assertShellAsset('urinary-model.js');
 });

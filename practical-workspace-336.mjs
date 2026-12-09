@@ -1,4 +1,4 @@
-import {schoolScriptURL,validatePracticalPublication,validateSchoolPublicationAck} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
+import {schoolScriptURL,validatePracticalPublication} from './practical-publish-362.mjs?rev=362'; // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
 /* ANATOMIQ_PRACTICAL_WORKSPACE_336
  * Teacher full-page editor + chapter-specific Practical eligibility.
  * This module does not change the saved 3D visibility bitmaps.
@@ -63,17 +63,7 @@ function button(label,cls='',onClick){const el=element('button',cls,label);el.ty
 function labelControl(title,control){const outer=element('label','anat336-field');outer.append(element('span','anat336-field-label',title),control);return outer;}
 const matching=(group,query)=>`${group.name||''} ${group.system||''} ${group.tissue||''}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());
 
-export function createPracticalWorkspace({trigger,getChapters,getPool,getConfig,saveConfig,getLessonTitle,publishPractical}){
-  let publishState362=null;
-  window.addEventListener('message',event=>{
-    const state=publishState362;
-    if(!state?.requestId||!state?.scriptUrl||state.url)return;
-    const result=validateSchoolPublicationAck(event,state.requestId,state.scriptUrl);
-    if(!result)return;
-    state.url=result.url;state.busy=false;
-    state.message=result.existing?'Existing school Practical registration confirmed.':'School Practical registered. Copy the student link below.';
-    if(tab==='publish'&&draft)render();
-  }); // ANATOMIQ_PRACTICAL_STUDIO_PUBLISH_362
+export function createPracticalWorkspace({trigger,getChapters,getPool,getConfig,saveConfig,getLessonTitle}){
   if(!trigger||typeof getChapters!=='function'||typeof saveConfig!=='function')throw new Error('Practical workspace requires teacher menu and lesson callbacks.');
   let draft=null,initial='',selected=0,tab='questions',query='',returnFocus=null,dialogOpen=false,poolCache=[];
   const root=element('section','anat336-workspace');root.id='anat336-workspace';root.hidden=true;
@@ -270,54 +260,29 @@ export function createPracticalWorkspace({trigger,getChapters,getPool,getConfig,
       const opt=element('option','',name);opt.value=value;chooser.append(opt);
     }
     chooser.value=draft.tracking==='google'?'google':'local';chooser.disabled=draft.graded!==true;
-    chooser.addEventListener('change',()=>{draft.tracking=chooser.value;publishState362=null;render();});
+    chooser.addEventListener('change',()=>{draft.tracking=chooser.value;render();});
     area.append(labelControl('Results tracking',chooser));
     if(draft.graded!==true){
       area.append(element('p','anat336-help','First enable Graded Practical on the Assessment tab.'));
     }else if(chooser.value==='local'){
       area.append(element('p','anat336-help','Local results stay on the student device. Save your changes, then use the normal lesson publishing workflow if you want a student link.'));
     }else{
-      const intro=element('p','anat336-help','AnatomIQ will save the Practical, publish the lesson with your existing GitHub connection, and open the authenticated school registration page. You do not need to publish again in the Results dashboard.');area.append(intro);
+      const intro=element('p','anat336-help','Save the Practical, then open Publishing Center to publish and register the school assignment.');area.append(intro);
       const entry=element('input');entry.type='url';entry.placeholder='https://script.google.com/macros/s/.../exec';
       entry.setAttribute('aria-label','School Apps Script Web app URL');
       try{entry.value=localStorage.getItem('anatomiq-practical-teacher-script-360')||'';}catch{}
       area.append(labelControl('School Apps Script Web app URL',entry));
-      const publish=element('button','anat336-button primary','Publish Graded Practical');publish.type='button';
-      publish.disabled=publishState362?.busy===true;
+      const publish=element('button','anat336-button primary','Open Publishing Center');publish.type='button';
       const state=element('p','anat336-help');state.setAttribute('role','status');
-      state.textContent=publishState362?.message||'A GitHub publishing connection is required. Set it up once through File → Publish if you have not connected yet.';
-      publish.addEventListener('click',async()=>{
-        if(publishState362?.busy)return;
+      state.textContent='Connect GitHub and publish from Publishing Center.';
+      publish.addEventListener('click',()=>{
         let script;
-        try{script=schoolScriptURL(entry.value);validatePracticalPublication(draft);}
+        try{script=schoolScriptURL(entry.value);validatePracticalPublication(draft);localStorage.setItem('anatomiq-practical-teacher-script-360',script);}
         catch(error){state.textContent=error.message;return;}
-        try{localStorage.setItem('anatomiq-practical-teacher-script-360',script);}catch{}
         if(!save())return;
-        // Created per click, then stored before the browser opens the portal.
-        const requestId='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,19);
-        publishState362={requestId,scriptUrl:script,busy:true,message:'Publishing lesson to GitHub…',url:null};
-        publish.disabled=true;state.textContent=publishState362.message;
-        try{
-          const result=await publishPractical({config:clone(draft),title:getLessonTitle?.()||'AnatomIQ Practical',scriptUrl:script,requestId});
-          if(!result){publishState362.message='Publication cancelled. No school assessment registered.';}
-          else{publishState362.registrationUrl=result.registrationUrl;
-            if(!publishState362.url)publishState362.message='GitHub lesson published. The school registration window is confirming your teacher account. Copy the student link there after confirmation.';}
-        }catch(error){publishState362.message='Publication not completed: '+(error?.message||String(error));}
-        finally{publishState362.busy=false;render();}
+        close();document.getElementById('publish-open')?.click();
       });
       area.append(publish,state);
-      if(publishState362?.registrationUrl&&!publishState362.url){
-        const retry=element('a','anat336-button','Open school registration window');retry.href=publishState362.registrationUrl;
-        retry.target='_blank';retry.rel='noopener';area.append(retry);
-      }
-      if(publishState362?.url){
-        area.append(element('h3','','School student link — ready to share'));
-        const resultInput=element('input');resultInput.readOnly=true;resultInput.value=publishState362.url;
-        resultInput.setAttribute('aria-label','School Practical student link');area.append(resultInput);
-        const copy=element('button','anat336-button','Copy student link');copy.type='button';
-        copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(resultInput.value);state.textContent='Student link copied.';}
-          catch{resultInput.select();state.textContent='Select and copy the student link.';}});area.append(copy);
-      }
       area.append(element('p','anat336-help','Use the school link—not the ordinary GitHub link—for graded submissions. The school verifies each student account; answer scoring is still performed by the browser.'));
     }
     pane.append(area);

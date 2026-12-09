@@ -36,10 +36,10 @@ test('cardiovascular structures append without changing earlier indices/fingerpr
  assert.equal(migrated.labels[0].s,0);
 });
 test('cardiovascular system has an independent toggle and optional assets guard',()=>{
- const off={skeletal:true,superficial:false,deep:false,digestive:false,cardiovascular:false};
+ const off={skeletal:true,superficial:false,deep:false,digestive:false,cardiovascular:false,respiratory:false,nervous:false,urinary:false,lymphatic:false,connective:false,ocular:false};
  assert.throws(()=>toggleAnatomySystem('systems',off,'cardiovascular',true,false),/Install/);
  const on=toggleAnatomySystem('systems',off,'cardiovascular',true,true);
- assert.deepEqual(activeSystemTabs('systems',on),{skeletal:true,muscular:false,digestive:false,cardiovascular:true});
+ assert.deepEqual(activeSystemTabs('systems',on),{skeletal:true,muscular:false,digestive:false,cardiovascular:true,respiratory:false,nervous:false,urinary:false,lymphatic:false,connective:false,ocular:false});
  assert.equal(on.skeletal,true);
  assert.deepEqual(toggleAnatomySystem('systems',on,'cardiovascular',true,true),off);
  assert.equal(effectiveSystemLayers('skull',on).cardiovascular,false);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-aiq-lab-boot="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101720"><title>Muscle Builder · AnatomIQ</title><link rel="icon" href="./icons/icon-192.png">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101720;color:#edf6f7;font:14px/1.5 system-ui,sans-serif}*{box-sizing:border-box}[hidden]{display:none!important}#canvas-container{position:fixed;inset:0;overflow:hidden;touch-action:none}#canvas-container canvas{display:block;touch-action:none}
+#aiq-lab-boot-396r8{display:none!important}
+html[data-aiq-lab-boot="pending"],html[data-aiq-lab-boot="failed"]{background:#101720!important}
+html[data-aiq-lab-boot="pending"] body,html[data-aiq-lab-boot="failed"] body{visibility:hidden!important}
+html[data-aiq-lab-boot="pending"] #aiq-lab-boot-396r8,html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8{display:flex!important;visibility:visible!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center;justify-content:center;flex-direction:column;gap:15px;box-sizing:border-box;padding:24px;background:#101720;color:#edf6f7;font:14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:auto;color-scheme:dark}
+#aiq-lab-boot-396r8 h2{font-size:22px;line-height:1.25;margin:0;color:inherit}
+#aiq-lab-boot-396r8 p{max-width:440px;margin:0;color:#a5bac3;overflow-wrap:anywhere}
+#aiq-lab-boot-396r8 button{font:inherit;font-weight:650;color:#edf6f7;background:#23483f;border:1px solid #528f81;padding:10px 20px;border-radius:10px;cursor:pointer}
+#aiq-lab-boot-396r8 [hidden]{display:none!important}
+#aiq-lab-boot-396r8 .aiq-lab-spinner{width:34px;height:34px;border:3px solid #334650;border-top-color:#78d8c7;border-radius:50%;animation:aiq-lab-spin-396r8 .85s linear infinite}
+html[data-aiq-lab-boot="failed"] #aiq-lab-boot-396r8 .aiq-lab-spinner{display:none}
+@keyframes aiq-lab-spin-396r8{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#aiq-lab-boot-396r8 .aiq-lab-spinner{animation:none}}
+</style>
+<script type="importmap" id="renderer-importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+<script defer src="./diagnostics-404.js?rev=404"></script></head><body><main id="canvas-container" aria-label="Anatomical model"></main>
+<section id="aiq-lab-boot-396r8" role="status" aria-live="polite"><div class="aiq-lab-spinner" aria-hidden="true"></div><h2 id="aiq-lab-boot-title">Preparing Muscle Builder…</h2><p id="aiq-lab-boot-detail">Checking activity link…</p><button type="button" id="aiq-lab-boot-retry" hidden>Retry</button><button type="button" data-aiq-diagnostics>Download diagnostics</button></section>
+<noscript><style>html[data-aiq-lab-boot="pending"] body{visibility:visible!important}#aiq-lab-boot-396r8{display:none!important}</style>JavaScript is required to open Muscle Builder.</noscript>
+<script>
+(function(){
+ const html=document.documentElement,by=id=>document.getElementById(id);
+ const timeout=setTimeout(()=>fail('Loading is taking longer than expected. Check your connection and retry.'),240000);
+ function fail(error){if(html.dataset.aiqLabBoot!=='pending')return false;clearTimeout(timeout);html.dataset.aiqLabBoot='failed';globalThis.AnatomIQDiagnostics404?.record('lab-failed');by('aiq-lab-boot-title').textContent='Unable to open Muscle Builder';by('aiq-lab-boot-detail').textContent=String(error?.message||error).slice(0,500);by('aiq-lab-boot-retry').hidden=false;return true;}
+ window.__AnatomIQLabBoot396r8={active:true,fail,update(message){if(html.dataset.aiqLabBoot==='pending')by('aiq-lab-boot-detail').textContent=String(message);},ready(){if(html.dataset.aiqLabBoot!=='pending')return false;clearTimeout(timeout);html.dataset.aiqLabBoot='ready';by('aiq-lab-boot-396r8').remove();return true;}};
+ by('aiq-lab-boot-retry').addEventListener('click',()=>location.reload());
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+})();
+</script>
+<script type="module">
+ try{
+  const core=await import('./anatomy-lab/lab-runtime-core-398b.mjs?rev=402');
+  core.resolveLabRoute(location.href);globalThis.AnatomIQDiagnostics404?.record('lab-route-valid'); // Reject invalid links before loading Three.js.
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(error=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[Muscle Builder] Offline worker:',error);});
+  const runtime=await import('./anatomy-lab/lab-runtime-398b.mjs?rev=404');
+  await runtime.startStandaloneLab();
+ }catch(error){console.error('[Muscle Builder] Startup failed:',error);window.__AnatomIQLabBoot396r8.fail(error);}
+</script></body></html>

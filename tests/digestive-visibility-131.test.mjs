@@ -1,3 +1,4 @@
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {shouldPreferDetailedWhenChoosingDigestive as prefer} from '../digestive-detail.js';
@@ -21,5 +22,5 @@ test('local model host and version are retained',()=>{
  assert.match(app,/shouldPreferDetailedWhenChoosingDigestive/);
  assert.match(app,/detailLayerExplicitlyChanged=true/);
  assert.match(app,/restoreBonePaint\(saved.pc\|\|\[\]\)/);
- assert.match(app,/const APP_VERSION = '1.8.5'/);
+ assertVersionConsistency();
 });

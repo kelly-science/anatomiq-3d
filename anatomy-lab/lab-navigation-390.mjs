@@ -19,7 +19,7 @@ export function forwardNativeNavigation390(action,doc=document){
 }
 /** Center delegates to the Lab's animated front framing; other commands
  * continue to use AnatomIQ's native navigation controls. */
-export function createLabNavigation390({doc=document,onCenter=()=>{},onAction=()=>{},onBeforeAction=()=>{}}={}){
+export function createLabNavigation390({doc=document,onCenter=()=>{},onAction=()=>{},onBeforeAction=()=>{},navigate=null}={}){
   const nav=doc.createElement('nav');nav.className='al-navigation';
   nav.setAttribute('aria-label','Model navigation');
   const group=doc.createElement('div');group.className='al-nav-presets';
@@ -34,7 +34,7 @@ export function createLabNavigation390({doc=document,onCenter=()=>{},onAction=()
     button.addEventListener('click',()=>{
       if(action==='center'){onCenter();onAction(action);return;}
       onBeforeAction(action);
-      if(forwardNativeNavigation390(action,doc))onAction(action);
+      if(typeof navigate==='function'?navigate(action):forwardNativeNavigation390(action,doc))onAction(action);
     });
     group.append(button);
   }

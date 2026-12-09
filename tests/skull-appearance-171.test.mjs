@@ -1,3 +1,4 @@
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -63,8 +64,6 @@ test('version and cache advance together for Chromebook PWA update',()=>{
   const app=readFileSync(new URL('app.js',root),'utf8');
   const sw=readFileSync(new URL('sw.js',root),'utf8');
   const version=JSON.parse(readFileSync(new URL('version.json',root),'utf8'));
-  assert.match(app,/const APP_VERSION = '1\.8\.5'/);
-  assert.match(sw,/anatomy-v1\.8\.5/);
-  assert.equal(version.version,'1.8.5');
-  assert.match(app,/materials\.set\(structure\.mesh,newMaterial\)/);
+  assertVersionConsistency();
+  assert.match(app,/materials\.set\(structure\.mesh,structure\.mesh\.material\)/);
 });

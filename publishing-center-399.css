@@ -1,0 +1,42 @@
+/* Full-page teacher route, not a modal. Keep the live Studio canvas dimensions for preview capture. */
+#share-dialog[hidden],#share-dialog [hidden]{display:none!important}
+html[data-aiq-publishing="true"] .app-shell{position:fixed!important;inset:0!important;opacity:0!important;pointer-events:none!important;z-index:0!important}
+html[data-aiq-publishing="true"] body{overflow:hidden!important}
+#share-dialog.publish-center-399{position:relative;z-index:2;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;box-sizing:border-box;background:var(--bg,#101720);color:var(--text,#edf6f7);font:14px/1.55 system-ui,sans-serif;overflow:hidden;color-scheme:dark}
+#share-dialog .pc-top{height:62px;flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:0 22px;border-bottom:1px solid rgba(145,175,188,.24);background:#17222b}
+#share-dialog .pc-top span:last-child{margin-left:auto;color:#a5bac3;font-size:12px}
+#share-dialog .pc-layout{display:grid;grid-template-columns:240px minmax(0,1fr);flex:1;min-height:0}
+#share-dialog .pc-nav{padding:24px 14px;border-right:1px solid rgba(145,175,188,.24);background:#17222b;overflow:auto;display:flex;flex-direction:column;gap:5px}
+#share-dialog .pc-nav h2{font-size:16px;margin:0 10px 15px;font-weight:650}
+#share-dialog .pc-nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#a5bac3;margin:20px 10px 6px}
+#share-dialog .pc-nav button{font:inherit;color:inherit;text-align:left;border:1px solid transparent;background:transparent;padding:11px 12px;border-radius:8px;cursor:pointer;white-space:normal}
+#share-dialog .pc-nav button:hover{background:#263640}
+#share-dialog .pc-nav button[aria-current="page"]{background:#24443f;border-color:#48776e;color:#b9f2e4;font-weight:650}
+#share-dialog .pc-content{overflow:auto;min-width:0;padding:30px clamp(16px,4vw,54px) 54px;box-sizing:border-box;scrollbar-gutter:stable}
+#share-dialog .pc-content>*{max-width:900px;margin-left:auto;margin-right:auto}
+#share-dialog .pc-heading{margin-bottom:20px}
+#share-dialog h1{font-size:clamp(24px,3vw,34px);margin:4px 0 8px;line-height:1.2;letter-spacing:-.02em}
+#share-dialog h2{font-size:17px;margin:0 0 12px;line-height:1.35}
+#share-dialog p{margin:8px 0 12px}
+#share-dialog .pc-heading p,#share-dialog .studio-hint,#share-dialog .footnote{color:#b0c0c7}
+#share-dialog .pc-lesson{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 15px;border:1px solid #344854;border-radius:10px;background:#192630}
+#share-dialog .pc-lesson strong{overflow-wrap:anywhere;font-size:15px}
+#share-dialog .pc-lesson span{color:#b0c0c7;font-size:12px}
+#share-dialog .pc-panel{box-sizing:border-box;padding:22px;border:1px solid #344854;border-radius:13px;background:#192630;min-width:0}
+#share-dialog #cloud-publishing{display:block;border:0;padding:0;background:transparent;box-shadow:none;margin-top:0}
+#share-dialog #cloud-publishing[hidden]{display:none!important}
+#share-dialog .pc-panel .cloud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#share-dialog .pc-panel label{overflow-wrap:anywhere}
+#share-dialog .pc-panel .text-input,#share-dialog .pc-panel .share-url{max-width:100%;box-sizing:border-box}
+#share-dialog .pc-panel #cloud-slug{display:block;width:100%;margin:6px 0 18px}
+#share-dialog .pc-panel .button{margin-top:8px}
+#share-dialog .pc-panel .cloud-actions{display:flex;gap:8px;flex-wrap:wrap}
+#share-dialog .pc-panel .aiq283-publish{margin:16px 0}
+#share-dialog .pc-status{padding:12px 15px;margin-top:16px;background:#17222b;border:1px solid #344854;border-radius:9px;overflow-wrap:anywhere}
+#share-dialog .pc-status.error{color:#ffb2b2;border-color:#895050}
+#share-dialog #pc-live-notice{color:#b0c0c7}
+#share-dialog #pc-muscle{padding:12px;background:#233740;border-radius:9px;margin:16px 0}
+#share-dialog button:focus-visible,#share-dialog a:focus-visible{outline:2px solid #78d8c7;outline-offset:3px}
+@media(max-width:700px){#share-dialog .pc-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#share-dialog .pc-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #344854;padding:8px;gap:5px}#share-dialog .pc-nav h2,#share-dialog .pc-nav-label{display:none}#share-dialog .pc-nav button{white-space:nowrap;padding:9px}#share-dialog .pc-content{padding:16px 12px 36px}#share-dialog .pc-panel{padding:15px}#share-dialog .pc-panel .cloud-grid{grid-template-columns:minmax(0,1fr)}#share-dialog .pc-top{padding:0 10px;gap:8px}#share-dialog .pc-top span:nth-child(2){display:none}}
+
+#share-dialog[data-section="muscle"] #cloud-publish-results{display:none!important}

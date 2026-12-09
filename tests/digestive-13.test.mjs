@@ -1,3 +1,4 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogAnatomy,sceneModelCompatible,upgradeLegacyScene} from '../structure-layout.js';
@@ -42,7 +43,7 @@ test('PWA caches new source modules and optional local detailed model assets',()
  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
  const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(sw,/digestive-detail\.js/);
+ assertShellAsset('digestive-detail.js');
  assert.match(sw,/digestive-structures\.json/);
  assert.match(sw,/digestive-detailed\.glb/);
  assert.match(app,/detailEnabled=Boolean\(saved\.hd\)/);

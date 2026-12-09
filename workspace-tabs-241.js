@@ -184,7 +184,7 @@
   }
   function shortcut(e){
     if(e.defaultPrevented||!e.shiftKey||!(e.metaKey||e.ctrlKey)||e.altKey||document.activeElement?.closest?.('input,textarea,select,[contenteditable]'))return;
-    if(document.querySelector('.dialog-backdrop:not([hidden])'))return;
+    if(document.documentElement.dataset.aiqPublishing==='true'||document.querySelector('.dialog-backdrop:not([hidden])'))return;
     const key=e.key.toLowerCase();
     const teacherOnly=['i','-','_','l','p','s','o'];
     if(student()&&teacherOnly.includes(key))return;

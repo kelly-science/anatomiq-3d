@@ -1,3 +1,5 @@
+import {assertShellAsset} from './support/current-contracts.mjs';
+import {assertVersionConsistency} from './support/current-contracts.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -41,7 +43,7 @@ test('PWA caches skull renderer code and optional geometry only on request',()=>
  const app=read('app.js'),worker=read('sw.js'),html=read('index.html');
  assert.match(app,/await loadHighResolutionSkull\(\)/);
  assert.match(app,/skullGeometry==='detailed'/);
- assert.match(worker,/skull-geometry\.js/);assert.match(worker,/skull-detailed\.glb/);
+ assertShellAsset('skull-geometry.js');assert.match(worker,/skull-detailed\.glb/);
  assert.match(html,/id="settings-skull-geometry"/);
- assert.match(app,/const APP_VERSION = '1.8.5'/);
+ assertVersionConsistency();
 });
