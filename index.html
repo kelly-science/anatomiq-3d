@@ -225,6 +225,11 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
 .anat385-muscle-group-option strong{font-weight:700;font-size:12px}
 .anat385-muscle-group-option small{opacity:.78;font-size:11px;line-height:1.45}
 </style> <!-- ANATOMIQ_WHOLE_MUSCLE_CHAPTER_385 -->
+<style id="anat409-search-alignment">
+.search-wrap{position:relative}
+#structure-search-icon-409{position:absolute;inset:auto;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;display:grid;place-items:center;margin:0;padding:0;line-height:1;pointer-events:none}
+.search-wrap #search{padding-left:36px}
+</style>
 </head>
 <body>
   <section id="aiq-lab-boot-396r8" aria-labelledby="aiq-lab-boot-title" aria-live="polite">
@@ -354,7 +359,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           <p class="muted" id="explorer-subtitle">Select a bone from the model or search below.</p>
         </div>
         <div class="search-wrap">
-          <span aria-hidden="true" class="search-icon">⌕</span>
+          <span aria-hidden="true" class="search-icon" id="structure-search-icon-409"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 4.5 4.5"/></svg></span>
           <input id="search" type="search" placeholder="Search anatomical structures…" autocomplete="off" aria-label="Search anatomical structures" />
           <button id="clear-search" class="clear-search" aria-label="Clear search" hidden>×</button>
         </div>
@@ -561,7 +566,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
       </main>
 
       <aside id="info-sidebar" class="sidebar info-sidebar" aria-label="Selected structure information">
-        <div class="info-top"><span class="eyebrow">STRUCTURE DETAILS</span><span class="info-type">OSTEOLOGY</span></div>
+        <div class="info-top"><span class="eyebrow">STRUCTURE DETAILS</span></div>
         <div id="no-selection" class="no-selection"><div class="detail-graphic">✳</div><h2>Explore a structure</h2><p>Click a bone or muscle to see its name and controls.</p></div>
         <div id="selection-content" class="selection-content" hidden>
           <span id="selected-category" class="detail-category">SKELETAL SYSTEM</span>
@@ -700,7 +705,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           <label><input type="checkbox" id="publish-names" checked /><span><strong>Identify by clicking</strong><small>Reveal anatomical names and descriptions on selection</small></span></label>
           <label><input type="checkbox" id="publish-labels" checked /><span><strong>Teacher annotations</strong><small>Show labels using each chapter’s reveal settings</small></span></label>
            <label><input type="checkbox" id="publish-label-list" checked /><span><strong>Show Label List</strong><small>Allow a separate, collapsible list of chapter labels in Student View (requires Teacher annotations)</small></span></label>
-          <label><input type="checkbox" id="publish-explore" checked /><span><strong>Hide and isolate bones</strong><small>Allow changing the displayed structures during viewing</small></span></label>
+          <label><input type="checkbox" id="publish-explore" checked /><span><strong>Hide and Isolate Structures</strong><small>Allow changing the displayed structures during viewing</small></span></label>
            <label><input type="checkbox" id="publish-system-toolbar" checked /><span><strong>Organ system toolbar</strong><small>Allow students to show or hide anatomical systems at the top</small></span></label>
         </div>
       </div>
@@ -1024,7 +1029,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.184');}catch(error){
+    try{await import('./app.js?build=2.2.186');}catch(error){
       globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{

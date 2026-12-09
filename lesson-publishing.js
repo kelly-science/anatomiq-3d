@@ -157,15 +157,17 @@ async function classroomRequest396r7(url,fetchFn,cacheMode){
   }
   return res;
 }
-export async function fetchPublicLesson(ref,{fetchFn=fetch,cacheStorage=globalThis.caches,student=false,cacheWrite=true,allowCached=true}={}){
+export async function fetchPublicLesson(ref,{fetchFn=fetch,cacheStorage=globalThis.caches,student=false,cacheWrite=true,allowCached=true,online=globalThis.navigator?.onLine!==false}={}){
   const r=lessonRef(ref.owner,ref.repo,ref.branch,ref.slug);
   const url=rawLessonURL(r); // Keep legacy cache identity and offline readiness protocol.
   const base=student?classroomPagesBase396r7(r):null;
   const pages=base?base+lessonPath(r):null;
   let cache;try{cache=await cacheStorage?.open(PUBLIC_LESSON_CACHE);}catch{}
   try{
-    // Normal HTTP caching for students; teacher editing still revalidates raw.
-    let res=await classroomRequest396r7(pages||url,fetchFn,student?'default':'no-cache');
+    // 409: published policies are mutable. Revalidate JSON on every online launch.
+    // Explicit offline launches never make a network request. Keep the same cache key.
+    if(student && !online)throw new Error('Device is offline');
+    const res=await classroomRequest396r7(pages||url,fetchFn,'no-cache');
     // 396r9: never send our Pages student lesson requests to raw GitHub.
     if(pages&&res.status===404)throw new Error('This lesson has not been published to GitHub Pages yet (HTTP 404: '+pages+'). Ask your teacher to check deployment.');
     if(!res.ok)throw new Error(res.status===404?'This lesson has not been published, is private, or the URL is incorrect.':`HTTP ${res.status} from ${new URL(res.url||pages||url).hostname}`);

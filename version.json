@@ -1,6 +1,6 @@
 {
-  "version": "2.2.184",
+  "version": "2.2.186",
   "channel": "experimental",
   "published": "2026-12-09",
-  "notes": "Pass 408: enforce lesson-wide student toolbar and anatomical system permissions."
+  "notes": "Pass 409: revalidate online published lesson JSON and polish structure explorer UI."
 }
