@@ -8,7 +8,7 @@ importScripts('./offline-shell-280.js'); // ANATOMIQ_OFFLINE_RELIABILITY_280
 // AnatomIQ 2.1.0 HTML startup repair: refresh precached shell without clearing lessons.
 /* Anatomy Studio 1.1 — same-origin-first installable PWA.
    Student scenes remain URL-contained. Library scenes remain in IndexedDB. */
-const VERSION='anatomy-shell-2.2.173-group385-lab396r9'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
+const VERSION='anatomy-shell-2.2.183-rollback406'; // ANATOMIQ_SHORT_AFTER_DISTRICT_292 // ANATOMIQ_DISTRICT_PORTAL_291 // ANATOMIQ_PUBLISH_DISSECTION_289 // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_STUDENT_LABEL_LIST_252 // ANATOMIQ_SELECTION_STUDENT_251 // ANATOMIQ_LESSON_RENAME_250 // ANATOMIQ_LESSON_EXPERIENCE_249 // ANATOMIQ_TYPOGRAPHY_248 // ANATOMIQ_TAB_SIZING_247 // ANATOMIQ_TAB_MENU_POLISH_246 // ANATOMIQ_TRIQUETRUM_244
 const POLISH_MODELS='anatomiq-models-persistent-v1';
 const SHELL=self.ANATOMIQ_OFFLINE_SHELL_280;
 const MODEL_INDEX_396R9={"ecorche.glb":{"sha256":"7328ccdf8a1b86a449babc5f83fe12aa1c8941c0cfed85295e438af024d3d12c","size":21878220},"muscle-extension-383.glb":{"sha256":"e2b735b420d643f4ee0851a890293c11a39c33f7e910e2243bc9a21e9886491c","size":10644124},"muscle-landmarks-383.json":{"sha256":"13cc599be5fe832d98c10c0865c0b184afc649188f3a09e8c1d49650163108ed","size":16334},"skeletal-detailed-265c-report.json":{"sha256":"6162ad37b3e39a2b98b6ef64567064ad30c33285284b95518626a21d152ad45e","size":41629},"skeletal-detailed-265c.glb":{"sha256":"8fcdccb0715877a61cf2a3557d02e925e2b52efeb371fb38daa3cd9407c673d3","size":12417380},"skull-native-266d-report.json":{"sha256":"df4700eec9ecb9e993bd34db71048a027a0e25cdd614ec8c3f1c9e925649f4af","size":5721},"skull-native-266d.glb":{"sha256":"8d1a86658362b8cf2553114ffcecceee82a85b07cdf317563fe6d1b4c60bd20c","size":11530696}};
@@ -100,7 +100,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   // Migrate previously downloaded models before removing an old shell cache.
   const oldKeys=(await caches.keys()).filter(key=>key.startsWith('anatomy-')&&key!==VERSION);
-  const forever=await caches.open(POLISH_MODELS);
+  const forever=await caches.open(POLISH_MODELS),retain406=new Set();
   for(const key of oldKeys){
     const previous=await caches.open(key);
     for(const request of await previous.keys()){
@@ -109,21 +109,10 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
         if(await forever.match(request))continue;
         const value=await previous.match(request);
         if(value)await forever.put(request,value);
-      }catch(error){console.warn('Model preservation skipped:',error);}
+      }catch(error){retain406.add(key);console.warn('Model preservation skipped:',error);}
     }
   }
-  const current=await caches.open(VERSION);
-  for(const key of oldKeys){
-    const previous=await caches.open(key);
-    for(const path of SHELL){
-      const url=new URL(path,self.location.href);
-      if(!/\.(?:js|mjs|css|wasm)$/i.test(url.pathname)||!url.search)continue;
-      if(await current.match(url.href))continue;
-      const response=await previous.match(url.href);
-      if(response?.ok)try{await current.put(url.href,response);}catch(error){console.warn('Shell preservation skipped:',error);}
-    }
-  }
-  await Promise.all(oldKeys.map(key=>caches.delete(key)));
+  await Promise.all(oldKeys.filter(key=>!retain406.has(key)).map(key=>caches.delete(key)));
   await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
@@ -142,15 +131,16 @@ self.addEventListener('fetch',event=>{
     const modelFile=sameOrigin&&/\/models\/[^/]+\.(?:glb|json)$/i.test(url.pathname);
     const staticFile=sameOrigin&&/\.(?:js|mjs|css)$/i.test(url.pathname);
     const cached=await cache.match(request,{ignoreSearch:request.mode==='navigate'})
-      || ((modelFile||staticFile)?await cache.match(request,{ignoreSearch:true}):null)
-      || await (await caches.open(POLISH_MODELS)).match(request);
+      || (modelFile?await cache.match(request,{ignoreSearch:true}):null)
+      || (modelFile?await (await caches.open(POLISH_MODELS)).match(request):null);
     // Model assets and their manifests must revalidate together against the
     // deployed GitHub Pages files. Old cache-first behaviour could combine a
     // new manifest with an older GLB, breaking anatomy after deployments.
     const modelAsset=url.origin===self.location.origin && /\/models\/[^/]+\.(?:glb|json)$/i.test(url.pathname);
-    if(request.mode==='navigate'||modelAsset||(url.origin===self.location.origin&&url.pathname.endsWith('/version.json'))){
+    if(sameOrigin&&url.pathname.endsWith('/version.json'))return fetch(new Request(request,{cache:'no-store'}));
+    if(request.mode==='navigate'||modelAsset){
       try{
-        const response=await fetch(modelAsset?new Request(request,{cache:'no-cache'}):request);
+        const response=await fetch(new Request(request,{cache:'no-cache'}));
         if(!response.ok)console.warn('[AnatomIQ] Asset HTTP failure:',url.href,response.status);
         if(response.ok&&(response.type==='basic'||response.type==='cors')&&
           (!modelAsset||!/text\/html/i.test(response.headers.get('content-type')||'')))
