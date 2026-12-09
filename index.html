@@ -180,7 +180,7 @@ body.practical-carousel-transition #anat-practical-question-callout {visibility:
   <link rel="stylesheet" href="./practical-report-348.css?rev=348&labelreview=351" /> <!-- ANATOMIQ_PRACTICAL_REPORT_CARD_347 -->
   <link rel="stylesheet" href="./model-manager-353.css?rev=353" /> <!-- ANATOMIQ_MODEL_MANAGER_353 -->
   <link rel="stylesheet" href="./lesson-presentation-354.css?rev=355" /> <!-- ANATOMIQ_LESSON_PRESENTATION_354 -->
-  <script defer src="./lesson-presentation-354.js?rev=355"></script>
+  <script defer src="./lesson-presentation-354.js?rev=408"></script>
   <link rel="stylesheet" href="./practical-resume-361.css?rev=361">
   <link rel="stylesheet" href="./practical-only-363.css?rev=363"> <!-- ANATOMIQ_PRACTICAL_ONLY_363 --> <!-- ANATOMIQ_PRACTICAL_RESUME_361 -->
 
@@ -1024,7 +1024,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.182');}catch(error){
+    try{await import('./app.js?build=2.2.184');}catch(error){
       globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{

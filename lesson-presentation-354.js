@@ -22,6 +22,29 @@
     };
   }
   let current={...defaults};
+  // Pass 408: own only the display override imposed by lesson policy. The
+  // hosts exist before the dynamic toolbar is mounted; mode-specific CSS
+  // cannot re-show them. Releasing the override respects other UI policies.
+  const hiddenHosts=new WeakMap();
+  let appliedStudentPolicy=false;
+  function restrictHost(host,restricted){
+    if(!host)return;
+    if(restricted){
+      if(!hiddenHosts.has(host))hiddenHosts.set(host,[host.style.getPropertyValue('display'),host.style.getPropertyPriority('display')]);
+      host.style.setProperty('display','none','important');
+    }else if(hiddenHosts.has(host)){
+      const [value,priority]=hiddenHosts.get(host);hiddenHosts.delete(host);
+      if(value)host.style.setProperty('display',value,priority);
+      else host.style.removeProperty('display');
+    }
+  }
+  function applyChromePolicy(settings,state){
+    const systemsAllowed=settings?.ot??settings?.ex??true;
+    restrictHost(document.querySelector('.mode-tabs'),systemsAllowed===false);
+    restrictHost(document.querySelector('.viewer-panel .viewer-bottom'),state.ht);
+    // Before toolbar construction, reset-camera is a floating sibling.
+    restrictHost($('reset-camera'),state.ht);
+  }
   function createControls(){
     // 2.2.139 moves .publish-options into Lesson Settings. Attaching to its
     // original live permissions grid preserves the existing layout and save handlers.
@@ -85,6 +108,8 @@
   function apply(settings){
     if(!isStudent())return;
     const state=normalize(settings);
+    appliedStudentPolicy=true;
+    applyChromePolicy(settings,state);
     const body=document.body;
     // Clear the old bundled class, including when a legacy lesson updates.
     body.classList.remove('anat354-hide-chrome');
@@ -100,7 +125,7 @@
   function initialize(){
     createControls();
     // App initialization applies the stored lesson settings once loaded.
-    if(isStudent())apply(defaults);
+    if(isStudent()&&!appliedStudentPolicy)apply(defaults);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});
   else initialize();

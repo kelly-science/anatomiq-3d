@@ -75,7 +75,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.182'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.184'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 // Pass 403: the dedicated runtime is the sole Muscle Builder entry.
 const aqRoute397=window.__AnatomIQRoute397;
 const legacyLabQuery403=new URLSearchParams(location.search);
@@ -2462,6 +2462,8 @@ async function loadAnatomy(){
         studentProjectAtStartup=live.project;globalThis.AnatomIQDiagnostics404?.record('lesson-resolved');if(live.offline)globalThis.AnatomIQDiagnostics404?.record('lesson-offline');
         if(live.offline)elements.loadDesc.textContent='Offline: using the most recently cached published lesson.';
       }else {studentProjectAtStartup=await decodeScene(location.hash.slice('#scene='.length));globalThis.AnatomIQDiagnostics404?.record('lesson-resolved');}
+      // Apply published lesson-wide chrome settings before the first model download.
+      window.AnatomIQLessonPresentation354.apply(studentProjectAtStartup.v===2?studentProjectAtStartup.sp:undefined);
       window.AnatomIQLoading376?.setProject(studentProjectAtStartup); // ANATOMIQ_LOADING_EXPERIENCE_376
     }
     // Always attempt the same-origin GLB first; SW serves its cached GET offline.
@@ -2677,9 +2679,10 @@ $('eye-focus').addEventListener('click',()=>{
 });
 // Independent visibility toggles. Keep the camera, labels, colors, and hidden-mesh edits intact.
 async function changeSystemLayer(system){
-  if(guidedAccessActive())return;
+  // Pass 408: exploration controls structure editing, not organ-system access.
+  if(guidedAccessActive()||(!teacherMode&&studentPermissions.ot===false))return;
+  if(!sceneRoot||studentAssetBusy)return;
   divisionNavReset(false);
-  if(!sceneRoot||studentAssetBusy||(!teacherMode&&!studentExplore&&studentPermissions.ot===false))return;
   if(!teacherMode && (system==='digestive' || system==='cardiovascular'||system==='respiratory'||system==='nervous'||system==='urinary'||system==='lymphatic'||system==='connective')){
     const type=system==='digestive'?'detailedDigestive':system==='respiratory'?'respiratory':system==='nervous'?'nervous':system==='urinary'?'urinary':system==='lymphatic'?'lymphatic':system==='connective'?'connective':'cardiovascular';
     const active=system==='digestive'?systemLayers.digestive:system==='respiratory'?systemLayers.respiratory:system==='nervous'?systemLayers.nervous:system==='urinary'?systemLayers.urinary:system==='lymphatic'?systemLayers.lymphatic:system==='connective'?systemLayers.connective:systemLayers.cardiovascular;
@@ -4305,6 +4308,7 @@ async function applyScene(saved){
       $('hide-selected').hidden=!studentExplore;
       $('isolate-selected').hidden=!studentExplore;
       $('restore-all').hidden=!studentExplore;
+      window.AnatomIQLessonPresentation354.apply(studentPermissions); // retain restrictions across chapter changes
     }
   }finally{restoringScene=false;}
 }

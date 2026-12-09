@@ -34,7 +34,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./anatomy-lab/lab-publish-bridge-388.mjs?rev=403",
   "./publishing-center-399.css?rev=399",
 
-  "./app.js?build=2.2.182",
+  "./app.js?build=2.2.184",
   './muscle-extension-383.mjs?rev=384', // ANATOMIQ_MUSCLE_EXTENSION_383
   './muscle-registration-383.mjs?rev=383',
   './models/muscle-extension-383.glb?rev=383',
@@ -62,7 +62,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
 
   "./workspace-tabs-241.js?rev=250&v=2.2.75&tabs=345&duplicate=356&center=399", // ANATOMIQ_DUPLICATE_TAB_356
 
-  "./lesson-presentation-354.js?rev=355", // ANATOMIQ_LESSON_PRESENTATION_GRID_355
+  "./lesson-presentation-354.js?rev=408", // ANATOMIQ_LESSON_PRESENTATION_GRID_355
   "./lesson-presentation-354.css?rev=355", // ANATOMIQ_LESSON_PRESENTATION_GRID_355
 
 
@@ -391,7 +391,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "anatomy-lab/lab.mjs": "376c8035322c1e7571e87c0bf787cbc17bfcc19d2b60b3215635aa554fdeefde",
   "anatomy-sidebar-2219.css": "794117ac6c707544650e8834b7c5fe1434d57be7db944ff4c004595f2442daf3",
   "anatomy-sidebar-2219.mjs": "12625607919418339e749853f74d1d6c39e6819bce47e55f3ce7b46670db7917",
-  "app.js": "5f935aaebfc0ab307f6cc272169fcba68bd9292e77a349d4e1608cf5d647292a",
+  "app.js": "3cf489799249ef5c0f38cc4549ce288624e7e2691985caad933e1e991e8581f2",
   "base-anatomy-catalog.mjs": "deac793acbb0d410df090f5c93f5407d1d4ae3e67d04d4555d5c765aed403023",
   "bone-appearance.js": "d101727db37166ecc6aeb27ea76b5dc42d7af045599c3a61c90b667b78411e96",
   "bone-smoothing-265e.mjs": "825f7fb7af58ff3025f82d94756c07d11b68aa04d4a033cd5302c6441c01cd31",
@@ -443,7 +443,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "hotspot-attempts-277.mjs": "4196be523954c27043dac09d3133c0d77fa8b37457b2eac2540b87d692f36775",
   "hotspot-feedback-315.mjs": "edaed270310f6e3380ba64897d962f545ab22d4faf67396f5f38f492126997dc",
   "identify-multi-311.mjs": "44ffe18745b15b95d39134a0f9a960ca5cffd410988aa9e973f11ef84df6dd72",
-  "index.html": "765e40c5e658ad3737f45bd69eb356f8ef896a62611db1ac5b7b99f3ea624cde",
+  "index.html": "2d6c80b20e9f310855d99a6bfb9bf259e89e97f77a6809e421c6ddcabd9b99aa",
   "interface-2221.css": "2e11ea4c7399b66167569c6026c178bbdaedb66a7e878556ebb3ecb311d8017d",
   "interface-2221.js": "751d831d1465dbf3f4129d2292a8eaf87b120b601e7e0d3b19882a84e12a7e23",
   "investigation-272.css": "0f12b4134f3e00e45d2d3c1257071ff9654773ca53311470799297c7d6bc4ac0",
@@ -458,7 +458,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "lesson-experience-249.css": "12a9dbf7b9dffe297150e445f29710d6b597fd596c0bdf446ba0eef39640674c",
   "lesson-experience-249.js": "c38e101d245ab3f8d33f4ccc6e3c58596c0181bec9b7122b4015f5c70a3ef6b2",
   "lesson-presentation-354.css": "49f0affbfc84bc1dbf8adcbdf47a8a9155313132f59ac37aa48cde4b753953b0",
-  "lesson-presentation-354.js": "daf7a90df3f188a87a672d393d2065e701c23f409210af2458f7fc14334eda5f",
+  "lesson-presentation-354.js": "e835d762f70487cbb28b22c4ff96acc7958b6fc57acb1273f9ebb50b40a6f5a4",
   "lesson-publishing.js": "68e0a0be0b62ebec1573f0e4c2152e12df0e79f632e5d204a2710c70aa877133",
   "lesson-renaming-250.css": "bcebdab0673f87a838a8c08edfd32ad66f22021a8b01bfbe28153f6bc5e43bdb",
   "lesson-settings-342.css": "d5e7f4637173fb02b0a41eddaff8e4900beee91504dc3b373ce9fc08b1186a1a",
