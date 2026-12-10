@@ -39,9 +39,9 @@ test('404: publication diagnostics distinguish upload failure, cancellation, com
  }finally{if(prior===undefined)delete globalThis.AnatomIQDiagnostics404;else globalThis.AnatomIQDiagnostics404=prior;}
 });
 test('404: diagnostic entry points are available on Studio, publishing, Lab setup, startup and assessment failure screens',()=>{
- for(const name of ['index.html','muscle-builder.html','muscle-builder-play.html']){const html=read(name);assert.match(html,/src="\.\/diagnostics-404\.js\?rev=404"/);assert.match(html,/data-aiq-diagnostics/);}
+ for(const name of ['index.html','muscle-builder.html','muscle-builder-play.html']){const html=read(name);assert.match(html,/src="\.\/diagnostics-404\.js\?rev=404&glass=411f3"/);assert.match(html,/data-aiq-diagnostics/);}
  assert.match(read('index.html'),/id="cloud-publish-status"[^\n]+data-aiq-diagnostics/);assert.match(read('practical-start-364.mjs'),/setAttribute\('data-aiq-diagnostics'/);
- const self={};runInNewContext(read('offline-shell-280.js'),{self});assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./diagnostics-404.js?rev=404'));assert.equal(self.ANATOMIQ_STATIC_HASHES_401['diagnostics-404.js'],createHash('sha256').update(source).digest('hex'));
+ const self={};runInNewContext(read('offline-shell-280.js'),{self});assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes('./diagnostics-404.js?rev=404&glass=411f3'));assert.equal(self.ANATOMIQ_STATIC_HASHES_401['diagnostics-404.js'],createHash('sha256').update(source).digest('hex'));
 });
 test('404: download builds a local JSON file without transmitting a report',async()=>{
  let blob,clicked=0,removed=0,revoked=0;const node={click(){clicked++;},remove(){removed++;}};

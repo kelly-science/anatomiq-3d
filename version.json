@@ -1,6 +1,6 @@
 {
-  "version": "2.2.188",
+  "version": "2.2.196",
   "channel": "experimental",
   "published": "2026-12-09",
-  "notes": "Pass 410: optional bilateral Location & Notes editing."
+  "notes": "Pass 411F.6: centered minimal startup ring, visually hidden routine status, and upper-right diagnostics; failure text remains visible."
 }

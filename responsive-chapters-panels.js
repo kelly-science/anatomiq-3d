@@ -38,11 +38,13 @@
           body.classList.contains('anat-practical-only-363')))return false;
       // ANATOMIQ_GUIDED_PANEL298: Guided Access suppresses both responsive panel controls.
       if(body.classList.contains('student-mode') && body.classList.contains('anat-guided-access'))return false;
+      if(body.classList.contains('anat125-active'))return false;
       if(!body.classList.contains('student-mode'))return true;
       return side==='left'?(body.classList.contains('student-tree')||body.classList.contains('student-search'))
         :body.classList.contains('student-names');
     };
     const requestRenderResize=()=>{
+      if(body.classList.contains('aiq411')&&!['anat125-active','anat-guided-access','practical-active','anat-practical-only-363'].some(name=>body.classList.contains(name)))return;
       requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
       window.setTimeout(()=>window.dispatchEvent(new Event('resize')),230);
     };
@@ -66,7 +68,8 @@
         const action=open?'Collapse':'Expand';
         button.title=`${action} ${side==='left'?'Explorer':'Structure Details'}`;
         button.setAttribute('aria-label',button.title);
-        button.textContent=side==='left'?(open?'‹':'›'):(open?'›':'‹');
+        button.textContent=body.classList.contains('aiq411')?'':(side==='left'?(open?'‹':'›'):(open?'›':'‹'));
+        if(!visible)button.classList.remove('aiq411-peek');
       }
       workspace.style.setProperty('--anat-left-track',state.left&&permitted('left')?`${sizes.left}px`:'0px');
       workspace.style.setProperty('--anat-right-track',state.right&&permitted('right')?`${sizes.right}px`:'0px');
@@ -79,8 +82,29 @@
       if(state.compact && open)state[side==='left'?'right':'left']=false;
       redraw();requestRenderResize();
     }
-    leftButton.addEventListener('click',()=>change('left',!state.left));
-    rightButton.addEventListener('click',()=>change('right',!state.right));
+    for(const [side,button] of [['left',leftButton],['right',rightButton]]){
+      let drag=null,suppressClick=false;
+      button.addEventListener('pointerenter',e=>{
+        if(e.pointerType!=='touch'&&!state[side]&&permitted(side))button.classList.add('aiq411-peek');
+      });
+      button.addEventListener('pointerleave',()=>button.classList.remove('aiq411-peek'));
+      button.addEventListener('pointerdown',e=>{
+        if(e.button!==0||!permitted(side))return;
+        drag={id:e.pointerId,x:e.clientX};suppressClick=false;
+        try{button.setPointerCapture(e.pointerId);}catch{}
+      });
+      button.addEventListener('pointerup',e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        const dx=(e.clientX-drag.x)*(side==='left'?1:-1);drag=null;
+        if(Math.abs(dx)>14){suppressClick=true;change(side,dx>0);}
+        button.classList.remove('aiq411-peek');
+      });
+      button.addEventListener('pointercancel',()=>{drag=null;suppressClick=false;button.classList.remove('aiq411-peek');});
+      button.addEventListener('click',e=>{
+        if(suppressClick&&e.detail!==0){suppressClick=false;return;}
+        suppressClick=false;button.classList.remove('aiq411-peek');change(side,!state[side]);
+      });
+    }
     const syncBreakpoint=()=>{
       if(mq.matches===state.compact)return;
       state.compact=mq.matches;
@@ -99,8 +123,10 @@
     new MutationObserver(selectionChanged).observe(name,{subtree:true,childList:true,characterData:true});
     // Student permissions are applied asynchronously as the published lesson loads.
     new MutationObserver(()=>{
-      if(!permitted('left'))state.left=false;
-      if(!permitted('right'))state.right=false;
+      if(!body.classList.contains('anat125-active')){
+        if(!permitted('left'))state.left=false;
+        if(!permitted('right'))state.right=false;
+      }
       redraw();
     }).observe(body,{attributes:true,attributeFilter:['class']});
     // Existing Cmd/Ctrl+F focuses the Explorer search; make its panel accessible.

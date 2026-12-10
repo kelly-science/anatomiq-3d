@@ -30,9 +30,14 @@
   let finishing = false;
   let exitTimer = 0;
   let hadVisibleToast = false;
+  const close=document.createElement('button');close.type='button';close.className='aiq411-toast-close';close.setAttribute('aria-label','Dismiss notification');
+  close.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';
+  close.addEventListener('click',()=>{toast.hidden=true;});
+  function ensureClose(){if(document.body.classList.contains('aiq411')&&close.parentNode!==toast)toast.append(close);}
   function enter() {
     clearTimeout(exitTimer);
     if (toast.hidden) return;
+    ensureClose();
     syncToastParent();
     toast.classList.remove('anat323-toast-in', 'anat323-toast-out');
     // Flush the offscreen state so both the first and subsequent alerts slide.
@@ -59,6 +64,7 @@
   }
   const toastObserver = new MutationObserver((records) => {
     if (finishing) return;
+    if(records.every(item=>item.type==='childList'&&!item.removedNodes.length&&[...item.addedNodes].every(node=>node===close)))return;
     if (toast.hidden) {
       beginExit();
       return;

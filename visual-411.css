@@ -1,0 +1,184 @@
+/* 411F — approved base Studio / Student glass skin. No visibility permission overrides.
+   All controls remain owned by the existing application; specialized assessment layouts keep their own positioning. */
+body.aiq411{
+ --aiq-glass:rgba(25,37,47,.76);--aiq-chrome:rgba(17,27,36,.68);--aiq-pop:rgba(24,38,48,.92);
+ --aiq-solid:#1b2934;--aiq-edge:rgba(173,209,220,.24);--aiq-text:#e8edf4;--aiq-muted:#abc1ca;--aiq-accent:#8ed6df;
+ --aiq-selected:rgba(116,137,151,.32);--aiq-blur:blur(16px) saturate(1.12);--aiq-gap:12px;--aiq-peek:20px;--aiq-pw:min(300px,84vw);--aiq-head:100px;--aiq-bottom:124px;
+ --aiq-motion:370ms cubic-bezier(.22,.8,.24,1);
+}
+body.aiq411.anat354-white{--aiq-glass:rgba(246,248,250,.79);--aiq-chrome:rgba(247,249,251,.74);--aiq-pop:rgba(250,252,253,.95);--aiq-solid:#f4f5f6;--aiq-edge:rgba(73,101,119,.22);--aiq-text:#34383e;--aiq-muted:#52636b;--aiq-accent:#266f77;--aiq-selected:rgba(94,108,119,.20)}
+body.aiq411.aiq411-no-glass{--aiq-glass:var(--aiq-solid);--aiq-chrome:var(--aiq-solid);--aiq-pop:var(--aiq-solid);--aiq-blur:none}
+@supports not (backdrop-filter:blur(1px)) { @supports not (-webkit-backdrop-filter:blur(1px)){body.aiq411{--aiq-glass:var(--aiq-solid);--aiq-chrome:var(--aiq-solid);--aiq-pop:var(--aiq-solid);--aiq-blur:none}} }
+@media(prefers-reduced-transparency:reduce){body.aiq411{--aiq-glass:var(--aiq-solid);--aiq-chrome:var(--aiq-solid);--aiq-pop:var(--aiq-solid);--aiq-blur:none}}
+/* Keep the canvas behind the chrome only in the two ordinary viewer workspaces. */
+body.aiq411:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .app-shell{position:relative;isolation:isolate}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled{
+ position:absolute!important;inset:0!important;display:block!important;overflow:hidden;min-width:0;min-height:0;
+}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0;min-height:0;}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace>.viewer-panel:not(:fullscreen)>.viewer-top{top:var(--aiq-head)}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace>.viewer-panel:not(:fullscreen)>#anat-student-label-list-button{top:calc(var(--aiq-head) + 12px)}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace>.viewer-panel:not(:fullscreen)>#polish-student-labels{top:calc(var(--aiq-head) + 52px);max-height:calc(100% - var(--aiq-head) - var(--aiq-bottom) - 56px)}
+/* Header remains in normal flow for menu anchoring and is measured, not guessed. */
+body.aiq411 .app-shell>.topbar{position:relative;z-index:95;flex:none;height:auto;min-height:49px;padding:7px 12px;gap:10px;flex-wrap:nowrap;background:var(--aiq-chrome)!important;border:0;border-bottom:1px solid var(--aiq-edge);box-shadow:none!important;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur)}
+/* 411F.2: seamless two-row teacher chrome; retain the outer menu-strip border. */
+body.aiq411:not(.student-mode) .app-shell>.topbar{border-bottom-color:transparent!important}
+body.aiq411 .topbar .brand{flex:0 0 auto;min-width:0;gap:7px;white-space:nowrap}
+body.aiq411 .topbar .brand-mark{width:29px;height:29px}
+body.aiq411 .topbar .brand-label small{display:none}
+body.aiq411 .topbar .brand-label strong{font-size:15px}
+body.aiq411 .topbar .mode-tabs{order:0;width:max-content;max-width:100%;min-width:0;flex:0 1 auto;margin-inline:auto;display:flex;justify-content:flex-start;gap:3px;padding:3px;border-radius:999px;background:var(--aiq-glass);border:1px solid var(--aiq-edge);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+body.aiq411 .topbar .mode-tab{flex:0 0 auto;white-space:nowrap;border-radius:999px;padding:7px 11px;min-height:29px}
+body.aiq411 .top-actions{flex:0 0 auto;gap:5px;min-width:0;margin-left:0}
+body.aiq411 #aiq411-diagnostics{display:grid;place-items:center;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:transparent;color:inherit;border:1px solid transparent}
+body.aiq411 #aiq411-diagnostics:hover{background:var(--aiq-selected)}
+body.aiq411 #aiq411-diagnostics:disabled{opacity:.5}
+body.aiq411 #aiq411-diagnostics svg{display:block;pointer-events:none}
+body.aiq411 #studio-menubar,body.aiq411 #anat-student-menubar{z-index:94;background:var(--aiq-chrome)!important;border-bottom:1px solid var(--aiq-edge);box-shadow:none!important;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);padding:4px 12px;min-height:39px;height:auto;gap:3px}
+body.aiq411 #studio-menubar>.menu-group{flex:0 0 auto;align-items:center;align-self:center}
+body.aiq411 #studio-menubar>.menu-group>.menu-trigger,body.aiq411 #anat-student-menubar .menu-trigger{height:30px;min-height:30px;padding:5px 10px;margin:0;border-radius:999px;line-height:1;outline-offset:-2px}
+body.aiq411 #studio-menubar #anat-project-tabs{height:34px;align-items:center;min-width:60px;margin-left:8px;padding:0 2px;border-left:1px solid var(--aiq-edge)}
+body.aiq411 #studio-menubar #anat-project-tab-list{height:34px;align-items:center;padding:2px 2px;gap:4px;scrollbar-width:none;overflow:auto hidden}
+body.aiq411 #studio-menubar .anat-project-tab{height:30px;min-height:30px;min-width:88px;max-width:210px;flex:0 0 auto;margin:0;padding:1px 3px;border-radius:999px;align-items:center;background:transparent;border:1px solid transparent;overflow:hidden}
+body.aiq411 #studio-menubar .anat-project-tab.active{background:rgba(92,177,190,.18);border-color:var(--aiq-edge)}
+body.aiq411 #studio-menubar .anat-project-switch{min-height:26px;padding:3px 6px;border-radius:999px}
+body.aiq411 #studio-menubar .anat-project-close,body.aiq411 #studio-menubar #anat-new-project-tab,body.aiq411 .aiq411-toast-close{display:grid;place-items:center;position:relative;flex:0 0 26px;width:26px;min-width:26px;height:26px;min-height:26px;margin:0;padding:0;border-radius:50%;font-size:0;line-height:1;box-sizing:border-box}
+body.aiq411 #studio-menubar #anat-new-project-tab{margin:0 3px 0 6px}
+body.aiq411 #studio-menubar .anat-project-close::before,body.aiq411 #studio-menubar .anat-project-close::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:1.6px;border-radius:1px;background:currentColor;pointer-events:none;transform:translate(-50%,-50%) rotate(45deg)}
+body.aiq411 #studio-menubar .anat-project-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+body.aiq411 #studio-menubar .anat-project-tab.aiq411-closing{pointer-events:none;overflow:hidden}
+body.aiq411 #studio-menubar .menubar-context{max-width:18%;font-size:10px}
+/* Floating panels at every width. Specificity matches the old responsive rules;
+   do NOT set display or visibility on permission-hidden panels. */
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#left-sidebar,
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#info-sidebar:not(.anat-floating-info){
+ position:absolute!important;top:calc(var(--aiq-head) + var(--aiq-gap))!important;bottom:var(--aiq-bottom)!important;height:auto!important;width:var(--aiq-pw)!important;max-width:84vw!important;min-width:0!important;z-index:43;
+ border:1px solid var(--aiq-edge)!important;border-radius:20px;background:var(--aiq-glass)!important;color:var(--aiq-text);box-shadow:0 10px 32px #0004!important;overflow:auto;overscroll-behavior:contain;
+ -webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);transition:transform var(--aiq-motion);scrollbar-width:thin;
+}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#left-sidebar{left:var(--aiq-gap)!important;right:auto!important;padding-right:24px}
+body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#info-sidebar:not(.anat-floating-info){right:var(--aiq-gap)!important;left:auto!important;padding-left:24px}
+body.aiq411.anat-responsive-panels.anat-left-closed:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#left-sidebar,
+body.aiq411.anat-responsive-panels.anat-right-closed:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#info-sidebar:not(.anat-floating-info){visibility:visible;pointer-events:none;overflow:hidden}
+body.aiq411.anat-responsive-panels.anat-left-closed:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#left-sidebar{transform:translateX(calc(-100% - var(--aiq-gap) + var(--aiq-peek)))!important}
+body.aiq411.anat-responsive-panels.anat-right-closed:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#info-sidebar:not(.anat-floating-info){transform:translateX(calc(100% + var(--aiq-gap) - var(--aiq-peek)))!important}
+body.aiq411.anat-responsive-panels:not(.anat-left-closed):not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#left-sidebar,
+body.aiq411.anat-responsive-panels:not(.anat-right-closed):not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>#info-sidebar:not(.anat-floating-info){transform:translateX(0)!important}
+body.aiq411.anat-responsive-panels.anat-left-closed .workspace:has(#anat-toggle-explorer.aiq411-peek)>#left-sidebar{transform:translateX(calc(-100% - var(--aiq-gap) + var(--aiq-peek) + 10px))!important}
+body.aiq411.anat-responsive-panels.anat-right-closed .workspace:has(#anat-toggle-details.aiq411-peek)>#info-sidebar:not(.anat-floating-info){transform:translateX(calc(100% + var(--aiq-gap) - var(--aiq-peek) - 10px))!important}
+/* The accessible button is a transparent hit area over the panel's own edge. */
+body.aiq411.anat-responsive-panels .workspace .anat-panel-handle{width:20px;height:76px;top:calc((100% + var(--aiq-head) - var(--aiq-bottom)) / 2);padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:12px;color:var(--aiq-muted);touch-action:none;transition:left var(--aiq-motion),right var(--aiq-motion);transform:translateY(-50%);z-index:48}
+body.aiq411.anat-responsive-panels .workspace .anat-panel-handle::after{content:"";width:3px;height:33px;border-radius:99px;background:currentColor;opacity:.7;pointer-events:none}
+body.aiq411.anat-responsive-panels .workspace .anat-panel-handle:hover,body.aiq411.anat-responsive-panels .workspace .anat-panel-handle.aiq411-peek{color:var(--aiq-accent);background:transparent}
+body.aiq411.anat-responsive-panels .workspace #anat-toggle-explorer{left:calc(var(--aiq-gap) + var(--aiq-pw) - 20px)}
+body.aiq411.anat-responsive-panels .workspace #anat-toggle-details{right:calc(var(--aiq-gap) + var(--aiq-pw) - 20px)}
+body.aiq411.anat-responsive-panels.anat-left-closed .workspace #anat-toggle-explorer{left:0}
+body.aiq411.anat-responsive-panels.anat-right-closed .workspace #anat-toggle-details{right:0}
+/* Stable hit area: the pointer must not leave when the visible edge moves. */
+body.aiq411.anat-responsive-panels.anat-left-closed:not(.practical-active):not(.anat-practical-only-363) .workspace #anat-toggle-explorer,
+body.aiq411.anat-responsive-panels.anat-right-closed:not(.practical-active):not(.anat-practical-only-363) .workspace #anat-toggle-details{top:calc(var(--aiq-head) + var(--aiq-gap));bottom:var(--aiq-bottom);height:auto;transform:none;width:20px;}
+body.aiq411.anat-responsive-panels .anat-panel-handle::after{transition:translate var(--aiq-motion)}
+body.aiq411.anat-responsive-panels.anat-left-closed .workspace #anat-toggle-explorer.aiq411-peek::after{translate:8px 0}
+body.aiq411.anat-responsive-panels.anat-right-closed .workspace #anat-toggle-details.aiq411-peek::after{translate:-8px 0}
+/* Assessment layouts are not moved; use the original chevron hit geometry there. */
+body.aiq411.practical-active .workspace .anat-panel-handle,body.aiq411.anat-practical-only-363 .workspace .anat-panel-handle{top:48%;background:var(--aiq-glass);border:1px solid var(--aiq-edge)}
+body.aiq411.practical-active .workspace #anat-toggle-explorer,body.aiq411.anat-practical-only-363 .workspace #anat-toggle-explorer{left:0}
+body.aiq411.anat125-active .workspace .anat-panel-handle{display:none!important}
+/* Minimal panel copy — hide redundant visual text only; keep all anatomy/data and useful status. */
+body.aiq411 #left-sidebar>.sidebar-top,body.aiq411 #info-sidebar>.info-top,body.aiq411 .viewer-context,body.aiq411 #info-sidebar #selected-category,
+body.aiq411 #left-sidebar .chapters-manager>p.studio-hint,body.aiq411 #info-sidebar .paint-editor>p.annotation-help,body.aiq411 #info-sidebar .annotation-editor>p.annotation-help{display:none!important}
+body.aiq411 #left-sidebar>.search-wrap{margin-top:16px;flex:none}
+body.aiq411 #info-sidebar #selected-name{margin-top:0}
+body.aiq411 #info-sidebar #selected-side{margin-top:4px}
+/* Buttons, input fields, search and chapter controls. Don't round anatomical label anchors or mesh surfaces. */
+body.aiq411 :is(.topbar,.studio-menubar,.anat-student-menubar,.sidebar,.dialog-backdrop,.anat249-modal,.anat-about-backdrop,.aiq411-confirm,.viewer-panel) :is(.button,.text-button,.icon-button,.mode-tab,.preset,.chapter-tab,.chapter-arrow,.bone-item,.chapter-choose,.menu-trigger,.menu-item,.menu-scene,.anat-tool,.anat-mode-tool,.anat-label-list-trigger,.floating-button){border-radius:999px!important}
+body.aiq411 :is(.sidebar,.dialog-backdrop,.anat249-modal) :is(.text-input,input[type=search],input[type=text],select),body.aiq411 .search-wrap{border-radius:999px!important}
+body.aiq411 .search-wrap{position:relative}
+body.aiq411 .search-wrap #structure-search-icon-409{position:absolute;top:50%;left:13px;transform:translateY(-50%);display:grid;place-items:center;pointer-events:none}
+body.aiq411 .search-wrap input{padding-left:37px}
+body.aiq411 .search-wrap:focus-within{box-shadow:inset 0 0 0 1px var(--aiq-accent)}
+/* Combined viewer toolbar stays one pill; selectors neutral gray. Keep quality settings in menus/settings. */
+body.aiq411 .viewer-panel .viewer-bottom{bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--aiq-chapter-offset,0px));padding:0 23px}
+body.aiq411 .viewer-panel #anat-unified-toolbar{border-radius:999px!important;padding:5px 8px;justify-content:flex-start;max-width:100%;background:var(--aiq-glass)!important;color:var(--aiq-text)!important;border:1px solid var(--aiq-edge)!important;box-shadow:0 8px 26px #0003!important;overflow:auto hidden;scrollbar-width:none;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur)}
+body.aiq411 #anat-unified-toolbar :is(.preset.active,button[aria-pressed=true],.anat-tool-active){background:var(--aiq-selected)!important;color:var(--aiq-text)!important;box-shadow:none!important}
+body.aiq411 #anat-unified-toolbar #anat-tool-mode-group .anat-mode-tool{border-radius:999px;min-height:40px}
+body.aiq411 #anat-unified-toolbar .viewer-quality-control{display:none!important}
+body.aiq411 #anat-unified-toolbar button:focus-visible{outline-offset:-3px}
+body.aiq411.anat-responsive-panels .viewer-panel #chapter-nav{bottom:max(12px,env(safe-area-inset-bottom));border-radius:999px!important;background:var(--aiq-glass)!important;border:1px solid var(--aiq-edge)!important;box-shadow:0 8px 24px #0003!important;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);padding:4px 7px;max-width:calc(100% - 46px)!important}
+body.aiq411 #chapter-nav .chapter-progress{display:none}
+body.aiq411 #chapter-nav #chapter-tabs{padding:0 2px;scrollbar-width:none}
+body.aiq411 #chapter-nav .chapter-tab.active{background:rgba(92,177,190,.24)!important;color:var(--aiq-text)!important}
+/* Practical and Guided activity controls keep their independent original placement. */
+body.aiq411:is(.practical-active,.anat-guided-access,.anat-practical-only-363) .viewer-panel .viewer-bottom{bottom:max(14px,env(safe-area-inset-bottom))}
+body.aiq411.anat-responsive-panels:is(.practical-active,.anat-guided-access,.anat-practical-only-363) .viewer-panel #chapter-nav{bottom:85px}
+/* Popups/menus: opening animation only; no spring on any nested item. */
+body.aiq411 :is(#studio-menubar,#anat-student-menubar) .menu-dropdown{border-radius:16px;background:var(--aiq-pop)!important;border:1px solid var(--aiq-edge)!important;color:var(--aiq-text)!important;box-shadow:0 16px 42px #0005!important;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);padding:6px;transform-origin:top left}
+body.aiq411 :is(#studio-menubar,#anat-student-menubar) .menu-dropdown:not([hidden]):not(.anat333-exiting){animation:aiq411-menu-in 110ms ease-out both}
+body.aiq411 :is(#anat324-flyout,#anat326-flyout):not([hidden]){border-radius:16px;background:var(--aiq-pop);-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur)}
+@keyframes aiq411-menu-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+body.aiq411 :is(.dialog-backdrop,.anat249-modal,.anat-about-backdrop){background:rgba(6,12,19,.48)}
+body.aiq411 :is(.dialog-backdrop,.anat249-modal,.anat-about-backdrop):not([hidden])>:is(section,.share-dialog,.anat249-dialog,.anat-about-panel,.anat-lesson-settings-box){border-radius:20px;background:var(--aiq-pop)!important;border:1px solid var(--aiq-edge);color:var(--aiq-text);box-shadow:0 22px 70px #0006;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);animation:aiq411-dialog-in 150ms ease-out both}
+body.aiq411 dialog.aiq411-confirm{max-width:min(440px,calc(100vw - 32px));padding:22px;border-radius:20px;border:1px solid var(--aiq-edge);background:var(--aiq-pop);color:var(--aiq-text);box-shadow:0 22px 70px #0006;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);animation:aiq411-dialog-in 150ms ease-out both}
+body.aiq411 dialog.aiq411-confirm::backdrop{background:#06101980}
+body.aiq411 dialog.aiq411-confirm h2{font-size:19px;margin-top:0}
+@keyframes aiq411-dialog-in{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+body.aiq411 #app-toast.app-toast{border:1px solid var(--aiq-edge);border-radius:20px;background:var(--aiq-pop)!important;color:var(--aiq-text);padding:16px 44px 16px 16px;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);pointer-events:none}
+body.aiq411 #app-toast .aiq411-toast-close{position:absolute;right:10px;top:10px;background:var(--aiq-selected);border:0;color:inherit;pointer-events:auto}
+body.aiq411 #app-toast .aiq411-toast-close svg{display:block;pointer-events:none}
+/* Tooltip is outside the scroll container, positioned from its control. */
+body.aiq411 #aiq411-tooltip{position:fixed;z-index:2147482000;max-width:calc(100vw - 16px);padding:5px 11px;pointer-events:none;background:var(--aiq-pop);color:var(--aiq-text);border:1px solid var(--aiq-edge);border-radius:999px;box-shadow:0 5px 18px #0003;white-space:nowrap;font-size:12px;line-height:18px;-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);animation:aiq411-tooltip-in 90ms ease-out both}
+@keyframes aiq411-tooltip-in{from{opacity:0;translate:0 3px}to{opacity:1;translate:0 0}}
+/* Press-only spring, via individual scale so translate/position don't change. */
+body.aiq411 .aiq411-pressed{scale:var(--aiq-press-scale,1.10);transition:scale 85ms ease-out!important}
+body.aiq411 .aiq411-spring{animation:aiq411-spring 360ms linear both!important}
+@keyframes aiq411-spring{0%{scale:var(--aiq-press-scale,1.10)}35%{scale:.96}60%{scale:1.035}80%{scale:.99}100%{scale:1}}
+body.aiq411 .aiq411-entrance-pending{opacity:0;transform:scale(.975);pointer-events:none;transform-origin:center}
+body.aiq411 .aiq411-entrance{animation:aiq411-entrance 600ms cubic-bezier(.2,.75,.25,1) both;pointer-events:none;transform-origin:center}
+@keyframes aiq411-entrance{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+/* Retain keyboard focus while avoiding clipped green crescents on pointer use. */
+body.aiq411.aiq411-pointer :is(button,summary):focus{outline:none!important}
+body.aiq411 :is(button,summary):focus-visible{outline:2px solid var(--aiq-accent);outline-offset:-2px}
+@media(max-width:1000px){body.aiq411 .topbar .status,body.aiq411 .top-actions .anat-draft-header-status,body.aiq411 #studio-menubar .menubar-context{display:none!important}body.aiq411 .topbar .mode-tab{padding:7px 9px}body.aiq411{--aiq-pw:min(295px,84vw)}}
+@media(max-width:690px){body.aiq411 .app-shell>.topbar{padding:6px 8px;gap:5px;flex-wrap:wrap}body.aiq411 .topbar .mode-tabs{order:3;width:100%;flex:1 0 100%;margin:0}body.aiq411 .top-actions{margin-left:auto}body.aiq411 #studio-menubar{flex-wrap:wrap;padding:3px 6px;gap:1px}body.aiq411 #studio-menubar>.menu-group>.menu-trigger{padding:5px 8px}body.aiq411 #studio-menubar #anat-project-tabs{flex:1 0 100%;margin-left:0;border:0}body.aiq411{--aiq-gap:8px;--aiq-bottom:120px}body.aiq411 #studio-menubar .menu-dropdown{max-width:calc(100vw - 16px)}}
+@media(prefers-reduced-motion:reduce){body.aiq411 *,body.aiq411 *::before,body.aiq411 *::after{animation:none!important;transition:none!important}body.aiq411 .aiq411-pressed{scale:1}body.aiq411 .aiq411-entrance{pointer-events:auto}}
+
+body.aiq411 #info-sidebar #no-selection p{display:none}
+body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 36px;width:36px;height:21px;border-radius:999px;border:1px solid var(--aiq-edge);background:var(--aiq-selected);position:relative;cursor:pointer;transition:background 130ms ease}
+body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox]::after{content:"";position:absolute;width:15px;height:15px;top:2px;left:2px;border-radius:50%;background:#e6ecef;box-shadow:0 1px 3px #0004;transition:translate 130ms ease}
+body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox]:checked{background:#438e94}
+body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox]:checked::after{translate:15px 0}
+body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox]:disabled{opacity:.5;cursor:default}
+@media(prefers-reduced-motion:reduce){body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox],body.aiq411 :is(.sidebar,.dialog-backdrop) .switch-row input[type=checkbox]::after{transition:none!important}}
+
+/* Preserve the approved glyph-first toolbar, original orientation labels and readable light systems. */
+body.aiq411 #anat-tool-mode-group .anat-mode-caption{display:none}
+body.aiq411 #anat-tool-mode-group .anat-mode-tool{min-width:36px;min-height:36px;height:36px;flex-direction:row;padding:5px}
+body.aiq411 #aiq411-diagnostics{order:100}
+body.aiq411.anat354-white .topbar .mode-tab{color:#435864}
+body.aiq411.anat354-white .topbar .mode-tab.active{color:#f5f9fa}
+body.aiq411 .anat-menu-setting.aiq411-student-glass{flex-direction:row;align-items:center;justify-content:space-between}
+body.aiq411 .anat-menu-setting.aiq411-student-glass input{accent-color:#438e94;width:18px;height:18px;flex:none}
+
+body.aiq411 :is(.aiq411-entrance-pending,.aiq411-entrance) *{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){body.aiq411 .aiq411-entrance-pending{opacity:1;transform:none;pointer-events:auto}}
+
+/* 411F.1 — circular chapter navigation and compact chapter/details controls. */
+body.aiq411 #chapter-nav .chapter-arrow,
+body.aiq411.anat-responsive-panels #chapter-nav .chapter-arrow {
+ --aiq-chapter-arrow-size:36px;
+ box-sizing:border-box;display:grid;place-items:center;align-self:center;
+ flex:0 0 var(--aiq-chapter-arrow-size);width:var(--aiq-chapter-arrow-size);min-width:var(--aiq-chapter-arrow-size);max-width:var(--aiq-chapter-arrow-size);
+ height:var(--aiq-chapter-arrow-size);min-height:var(--aiq-chapter-arrow-size);max-height:var(--aiq-chapter-arrow-size);
+ border-radius:50%!important;padding:0;margin:0;line-height:1;
+}
+body.aiq411 #chapter-nav .chapter-arrow svg{display:block;pointer-events:none;flex:none}
+@media(max-width:630px){body.aiq411 #chapter-nav .chapter-arrow,body.aiq411.anat-responsive-panels #chapter-nav .chapter-arrow{--aiq-chapter-arrow-size:32px}}
+/* Keep room for the grabber on the left edge; remove the legacy empty header gap. */
+body.aiq411 #info-sidebar:not(.anat-floating-info){padding-top:12px}
+body.aiq411 #info-sidebar:not(.anat-floating-info)>#selection-content,
+body.aiq411 #info-sidebar:not(.anat-floating-info)>#no-selection{padding-top:0;margin-top:0}
+body.aiq411 #info-sidebar #no-selection .detail-graphic{margin:0 auto 10px}
+body.aiq411 #info-sidebar #no-selection h2{margin:0 0 8px}
+/* Only chapter management controls get the rounded-square treatment; text labels stay readable. */
+body.aiq411 #left-sidebar .chapters-manager .chapter-create-actions .button,
+body.aiq411 #left-sidebar #teacher-chapter-list .teacher-chapter-row>button:not(.anat250-chapter-name){border-radius:8px!important}

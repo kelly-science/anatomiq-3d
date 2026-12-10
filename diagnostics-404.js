@@ -31,8 +31,11 @@
   root.addEventListener?.('unhandledrejection',()=>record('unhandled-rejection'));
   root.document?.addEventListener('click',async event=>{
     const button=event.target?.closest?.('[data-aiq-diagnostics]');if(!button)return;
-    event.preventDefault();if(button.disabled)return;const original=button.textContent;button.disabled=true;button.textContent='Preparing report…';
-    try{await download();button.textContent='Report prepared';}catch{button.textContent='Could not export — retry';}
-    finally{button.disabled=false;root.setTimeout(()=>{if(!button.disabled)button.textContent=original;},2500);}
+    event.preventDefault();if(button.disabled)return;
+    const compact=button.id==='aiq411-diagnostics'||button.hasAttribute('data-aiq-diagnostics-icon'),original=compact?button.getAttribute('aria-label'):button.textContent;
+    const label=value=>{if(compact){button.setAttribute('aria-label',value);button.title=value;}else button.textContent=value;};
+    button.disabled=true;label('Preparing report…');
+    try{await download();label('Report prepared');}catch{label('Could not export — retry');}
+    finally{button.disabled=false;root.setTimeout(()=>{if(!button.disabled)label(original);},2500);}
   });
 })(globalThis);

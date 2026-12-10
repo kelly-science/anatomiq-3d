@@ -76,7 +76,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.188'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.196'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 // Pass 403: the dedicated runtime is the sole Muscle Builder entry.
 const aqRoute397=window.__AnatomIQRoute397;
 const legacyLabQuery403=new URLSearchParams(location.search);
@@ -1935,9 +1935,25 @@ function prepareStructures(root){
   if(legacyStructureCount<100 || structures.filter(x=>x.skull).length<12 || baseStructureCount-legacyStructureCount<250)
     throw new Error('The model did not contain the expected separate bones and muscle meshes.');
 }
+function setStartupProgress(value){
+  const ring=elements.progress.parentElement.parentElement;
+  const known=typeof value==='number'&&Number.isFinite(value);
+  const p=known?Math.max(0,Math.min(100,value)):0;
+  ring.classList.toggle('is-indeterminate',!known);
+  ring.classList.toggle('is-empty',known&&p===0);
+  if(known){
+    ring.setAttribute('aria-valuenow',String(p));
+    elements.progress.style.strokeDashoffset=String(100-p);
+  }else{
+    ring.removeAttribute('aria-valuenow');
+    elements.progress.style.removeProperty('stroke-dashoffset');
+  }
+}
 function loadingProgress(ev){
-  if(ev.total){const p=Math.min(100,Math.round(ev.loaded/ev.total*100));elements.progress.style.width=p+'%';elements.loadText.textContent=p+'% downloaded';}
-  else if(ev.loaded){elements.loadText.textContent=(ev.loaded/1024/1024).toFixed(1)+' MB downloaded';elements.progress.style.width='48%';}
+  if(Number.isFinite(ev.total)&&ev.total>0&&Number.isFinite(ev.loaded)){
+    const p=Math.max(0,Math.min(100,Math.round(ev.loaded/ev.total*100)));
+    setStartupProgress(p);elements.loadText.textContent=p+'% downloaded';
+  }else if(ev.loaded){elements.loadText.textContent=(ev.loaded/1024/1024).toFixed(1)+' MB downloaded';setStartupProgress(null);}
 }
 function loadGLB(url){return new Promise((resolve,reject)=>{const loader=new GLTFLoader();loader.load(url,resolve,loadingProgress,reject);});}
 // Retained internally ONLY to preserve previously published 1.2/1.3 links and old
@@ -2409,7 +2425,7 @@ async function loadAnatomy(){
   }
   elements.loader.hidden=false;elements.retry.hidden=true;elements.loadTitle.textContent='Preparing the anatomy viewer';
   elements.loadDesc.textContent='Loading anatomy for this lesson. Additional systems load when needed.';
-  elements.loadText.textContent='Connecting to model source…';elements.progress.style.width='3%';
+  elements.loadText.textContent='Connecting to model source…';setStartupProgress(null);
   setStatus(navigator.onLine?'Loading model':'Offline',navigator.onLine?'':'error');
   try{
     // Parse the published lesson before fetching GLBs. A malformed link can
@@ -2538,6 +2554,7 @@ async function loadAnatomy(){
         new Promise(resolve=>setTimeout(resolve,450))
       ]);
     }
+    window.AnatomIQLoading376?.complete(); // 411F.3: stage the first visible frame at actual model readiness.
     elements.loader.hidden=true;
     if(practicalOnly363())maybeLaunchPracticalOnly363(); // ANATOMIQ_PRACTICAL_ONLY_363
     // A recovery notice is shown ONLY after a detailed model load failure.
@@ -2585,7 +2602,7 @@ async function loadAnatomy(){
       elements.loadTitle.textContent='Preparing your anatomy lesson';
       elements.loadDesc.textContent='Waiting for the 3D models to become available. No action needed.';
       elements.loadText.textContent=`Checking anatomy files · attempt ${studentStartupAttempts+1} of 3`;
-      elements.progress.style.width='12%';
+      setStartupProgress(null);
       setStatus('Preparing student lesson');
       await new Promise(resolve=>setTimeout(resolve,600*studentStartupAttempts));
       return loadAnatomy();
@@ -2599,7 +2616,7 @@ async function loadAnatomy(){
       ? 'This lesson requires anatomy assets that could not be loaded. Check your connection or ask the teacher to verify their GitHub files.'
       : 'Check your internet connection for the first visit. The PWA can use its cached model offline afterward.';
     elements.loadText.textContent=String(err?.message||'3D model unavailable');
-    elements.progress.style.width='0%';elements.retry.hidden=false;
+    setStartupProgress(0);elements.retry.hidden=false;
     setStatus('Model unavailable','error');
   }
 }
