@@ -212,7 +212,7 @@ body.aiq411.anat-responsive-panels #chapter-nav .chapter-arrow{--aiq-chapter-arr
 body.aiq411.anat-responsive-panels #chapter-nav .chapter-tab{height:32px;min-height:0;padding:0 9px;display:block;text-align:center;line-height:30px}
 @media(max-width:630px){body.aiq411.anat-responsive-panels #chapter-nav .chapter-arrow{--aiq-chapter-arrow-size:30px}body.aiq411.anat-responsive-panels #chapter-nav .chapter-tab{height:30px;padding:0 7px;line-height:28px}}
 /* On desktop-width viewports extend ordinary drawers to the same inset as their top edge.
-   Reserve the visible drawer footprint for controls, not for the canvas. Small-screen
+   Use the visible drawer footprint as a width budget, not a position offset. Small-screen
    drawers retain their original bottom clearance. Hidden/permission-denied drawers do not reserve space. */
 @media(min-width:1024px){
  body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled{
@@ -221,13 +221,43 @@ body.aiq411.anat-responsive-panels #chapter-nav .chapter-tab{height:32px;min-hei
  body.aiq411.anat-responsive-panels:not(.anat-left-closed) .workspace.anat-panels-enabled:has(>#anat-toggle-explorer:not([hidden])){--aiq-left-reserve:calc(var(--aiq-pw) + var(--aiq-gap))}
  body.aiq411.anat-responsive-panels:not(.anat-right-closed) .workspace.anat-panels-enabled:has(>#anat-toggle-details:not([hidden])){--aiq-right-reserve:calc(var(--aiq-pw) + var(--aiq-gap))}
  body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel:not(:fullscreen):not(:-webkit-full-screen)>.viewer-bottom{
-  left:var(--aiq-left-reserve);right:var(--aiq-right-reserve);padding-inline:12px;
+  left:0;right:0;padding-inline:12px;justify-content:center;
  }
  body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel:not(:fullscreen):not(:-webkit-full-screen)>#chapter-nav{
-  left:calc((100% + var(--aiq-left-reserve) - var(--aiq-right-reserve))/2);
+  left:50%;transform:translateX(-50%);
   max-width:min(var(--anat-chapter-toolbar-width,660px),calc(100% - var(--aiq-left-reserve) - var(--aiq-right-reserve) - 24px))!important;
  }
 }
 body.aiq411 #info-sidebar #no-selection{text-align:left}
 body.aiq411 #info-sidebar #no-selection h2{margin:0 0 6px}
 body.aiq411 #info-sidebar #no-selection p{display:block;margin:0;color:var(--aiq-muted);line-height:1.45}
+
+/* 411F.9 — shrink around the fixed canvas center while drawers slide above the chrome.
+   The original camera/view buttons remain in the toolbar and retain all listeners. */
+body.aiq411 #anat-unified-toolbar .aiq411-roll,
+body.aiq411 #anat-unified-toolbar .aiq411-roll-inner{display:contents}
+body.aiq411 #anat-unified-toolbar .aiq411-roll-toggle{display:none}
+@media(min-width:1024px){
+ body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel:not(:fullscreen):not(:-webkit-full-screen)>.viewer-bottom{
+  transition:none;
+ }
+ body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel:not(:fullscreen):not(:-webkit-full-screen)>#chapter-nav{
+  transition:max-width var(--aiq-motion);
+  max-width:min(660px,calc(100% - var(--aiq-left-reserve) - var(--aiq-right-reserve) - 24px))!important;
+ }
+ body.aiq411 .viewer-panel #anat-unified-toolbar.aiq411-roll-ready{gap:0;max-width:calc(100% - var(--aiq-left-reserve,0px) - var(--aiq-right-reserve,0px));transition:max-width var(--aiq-motion)}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready>.anat-toolbar-separator{margin-inline:8px}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready .aiq411-roll{
+  display:block;flex:none;width:var(--aiq-roll-width,0px);min-width:0;opacity:1;overflow:hidden;
+  transition:width var(--aiq-motion),opacity 180ms ease;
+ }
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready .aiq411-roll-inner{display:flex;align-items:center;gap:5px;width:max-content;padding-block:2px}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready .aiq411-roll-camera .aiq411-roll-inner{padding-right:5px}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready .aiq411-roll-view .aiq411-roll-inner{padding-left:5px}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready .aiq411-roll-toggle{width:0;opacity:0;position:sticky;left:0;z-index:1}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready.aiq411-compact-toolbar .aiq411-roll-toggle{width:var(--aiq-roll-width,41px);opacity:1}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready .aiq411-roll-toggle .aiq411-roll-inner{padding-right:5px}
+ body.aiq411 #anat-unified-toolbar #aiq411-camera-toggle{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%!important;padding:0}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready.aiq411-compact-toolbar:not(.aiq411-camera-expanded) :is(.aiq411-roll-camera,.aiq411-roll-view){width:0;opacity:0;pointer-events:none}
+ body.aiq411 #anat-unified-toolbar.aiq411-roll-ready.aiq411-camera-expanded .aiq411-roll-toggle{background:var(--aiq-solid);border-radius:999px}
+}

@@ -11,7 +11,7 @@ test('411: actual glass assets have exact release URLs and matching content hash
   const path=html.match(new RegExp('(?:href|src)="(\\./'+file.replace('.','\\.')+'\\?[^"\\s]+)"'))?.[1];
   assert.ok(path,file);assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);assert.equal(self.ANATOMIQ_STATIC_HASHES_401[file],createHash('sha256').update(read(file)).digest('hex'));
  }
- assert.equal(JSON.parse(read('version.json')).version,'2.2.197');
+ assert.equal(JSON.parse(read('version.json')).version,'2.2.199');
 });
 function bootLoader(reduce=false,background=false){
  const state={hidden:false,classes:new Set(),root:new Set(['aiq376-boot']),timers:new Map(),frames:new Map(),listeners:new Map(),docListeners:new Map(),disconnected:false};let changed,seq=0;
@@ -124,13 +124,30 @@ test('411F.7: circular mode selectors and chapter pill use balanced dimensions',
  assert.match(css,/#chapter-nav\{\s*width:max-content!important;[^}]*padding:4px;gap:4px/);
  assert.match(css,/#chapter-nav #chapter-tabs\{width:max-content;[^}]*padding:0;gap:4px/);
 });
-test('411F.7: desktop panels reach the matching inset without shrinking the anatomy canvas or covering toolbar',()=>{
+test('411F.7: desktop panels reach the matching inset without shrinking the anatomy canvas',()=>{
  assert.match(css,/@media\(min-width:1024px\)\{[\s\S]*?\.workspace\.anat-panels-enabled\{\s*--aiq-bottom:var\(--aiq-gap\)/);
  assert.match(css,/:has\(>#anat-toggle-explorer:not\(\[hidden\]\)\)\{--aiq-left-reserve:calc\(var\(--aiq-pw\) \+ var\(--aiq-gap\)\)/);
- assert.match(css,/\.viewer-bottom\{\s*left:var\(--aiq-left-reserve\);right:var\(--aiq-right-reserve\)/);
- assert.match(css,/#chapter-nav\{\s*left:calc\(\(100% \+ var\(--aiq-left-reserve\) - var\(--aiq-right-reserve\)\)\/2\)/);
+ assert.match(css,/\.viewer-bottom\{\s*left:0;right:0;padding-inline:12px;justify-content:center/);
+ assert.match(css,/#chapter-nav\{\s*left:50%;transform:translateX\(-50%\)/);
 });
 test('411F.7: unselected details use the requested Explore copy without a decorative graphic',()=>{
- assert.match(html,/<div id="no-selection" class="no-selection"><h2>Explore<\/h2><p>Click a structure for more information<\/p><\/div>/);
+ assert.match(html,/<div id="no-selection" class="no-selection"><h2>Explore<\/h2><p>Click on a structure for more information\.<\/p><\/div>/);
  assert.match(css,/#info-sidebar #no-selection p\{display:block;margin:0/);
+});
+
+test('411F.9: centered toolbar and chapter navigation shrink with drawer timing',()=>{
+ assert.match(css,/\.viewer-bottom\{\s*transition:none;/);assert.match(css,/\.aiq411-roll-ready\{gap:0;max-width:calc\(100% - var\(--aiq-left-reserve,0px\) - var\(--aiq-right-reserve,0px\)\);transition:max-width var\(--aiq-motion\)/);assert.match(css,/#chapter-nav\{\s*transition:max-width var\(--aiq-motion\)/);
+ assert.match(css,/transition:width var\(--aiq-motion\),opacity 180ms ease/);
+ assert.match(css,/\.aiq411-compact-toolbar:not\(\.aiq411-camera-expanded\) :is\(\.aiq411-roll-camera,\.aiq411-roll-view\)\{width:0;opacity:0;pointer-events:none\}/);
+ assert.match(css,/prefers-reduced-motion:reduce[^}]*\{animation:none!important;transition:none!important/);
+});
+test('411F.8: camera disclosure retains original controls and never overrides permission or assessment layouts',()=>{
+ assert.match(ui,/inner\.append\(\.\.\.nodes\)/);assert.match(ui,/wrap\(\[cameras,cameraSep,cameraTools,toolsSep\]/);
+ assert.match(ui,/const compact=active&&\(open\('left'\)\|\|open\('right'\)\)/);
+ assert.match(ui,/!handle\.hidden&&handle\.getAttribute\('aria-expanded'\)==='true'/);
+ assert.match(ui,/const excluded=\['anat125-active','anat-guided-access','practical-active','anat-practical-only-363'\]/);
+ assert.match(ui,/!document\.fullscreenElement&&!document\.webkitFullscreenElement/);
+ assert.match(ui,/outer\.inert=!showing/);assert.match(ui,/aria-controls','aiq411-camera-controls aiq411-view-controls'/);
+ assert.match(ui,/if\(state!==lastState\)\{expanded=false/);
+ assert.match(read('lesson-presentation-354.js'),/restrictHost\(document\.querySelector\('\.viewer-panel \.viewer-bottom'\),state\.ht\)/);
 });

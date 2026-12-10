@@ -19,6 +19,72 @@
   attach();new MutationObserver(attach).observe(shell,{childList:true});if(chapter)observer.observe(chapter);
   window.addEventListener('resize',schedule,{passive:true});
   document.addEventListener('fullscreenchange',schedule);shell.addEventListener('animationend',schedule);
+  // 411F.8: roll the existing camera/view nodes into the same toolbar. No cloned commands,
+  // reimplemented camera actions or permission overrides. Only normal desktop drawers compact it.
+  const toolbarHost=workspace.querySelector('.viewer-panel .viewer-bottom');
+  function attachRollingToolbar(){
+    const bar=toolbarHost?.querySelector('#anat-unified-toolbar');
+    if(!bar||bar.dataset.aiq411Rolling)return;
+    const cameras=bar.querySelector(':scope > .anat-orientations');
+    const cameraSep=cameras?.nextElementSibling,cameraTools=cameraSep?.nextElementSibling,toolsSep=cameraTools?.nextElementSibling;
+    const display=bar.lastElementChild,displaySep=display?.previousElementSibling;
+    if(!cameras||!cameraSep?.matches('.anat-toolbar-separator')||!cameraTools?.contains(document.getElementById('reset-camera'))||!toolsSep?.matches('.anat-toolbar-separator')||!display?.matches('.anat-toolbar-group')||!displaySep?.matches('.anat-toolbar-separator'))return;
+    bar.dataset.aiq411Rolling='true';
+    const wrap=(nodes,kind)=>{
+      const outer=document.createElement('div'),inner=document.createElement('div');
+      outer.className='aiq411-roll aiq411-roll-'+kind;inner.className='aiq411-roll-inner';
+      nodes[0].before(outer);outer.append(inner);inner.append(...nodes);return {outer,inner};
+    };
+    const camera=wrap([cameras,cameraSep,cameraTools,toolsSep],'camera');camera.inner.id='aiq411-camera-controls';
+    const view=wrap([displaySep,display],'view');view.inner.id='aiq411-view-controls';
+    const trigger=document.createElement('button');trigger.type='button';trigger.id='aiq411-camera-toggle';trigger.className='anat-tool';
+    trigger.setAttribute('aria-controls','aiq411-camera-controls aiq411-view-controls');
+    trigger.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>';
+    bar.prepend(trigger);const toggle=wrap([trigger],'toggle');
+    const desktop=matchMedia('(min-width:1024px)');
+    const excluded=['anat125-active','anat-guided-access','practical-active','anat-practical-only-363'];
+    let expanded=false,wasCompact=false,lastState='',pending=0;
+    const groups=[camera,view,toggle];
+    function update(){
+      pending=0;
+      const active=desktop.matches&&workspace.classList.contains('anat-panels-enabled')&&body.classList.contains('anat-responsive-panels')&&!excluded.some(c=>body.classList.contains(c))&&!document.fullscreenElement&&!document.webkitFullscreenElement;
+      const open=side=>{const handle=document.getElementById(side==='left'?'anat-toggle-explorer':'anat-toggle-details');return !!handle&&!handle.hidden&&handle.getAttribute('aria-expanded')==='true'&&!body.classList.contains('anat-'+side+'-closed');};
+      const compact=active&&(open('left')||open('right'));
+      const state=active?[open('left'),open('right')].join(':'):'inactive';
+      if(state!==lastState){expanded=false;lastState=state;bar.scrollLeft=0;}
+      if(!compact)expanded=false;
+      const showCamera=!compact||expanded;
+      const focusCamera=!showCamera&&(camera.outer.contains(document.activeElement)||view.outer.contains(document.activeElement));
+      const focusTools=!compact&&toggle.outer.contains(document.activeElement);
+      // Move focus only after the destination is no longer inert.
+      if(focusCamera){toggle.outer.inert=false;trigger.focus({preventScroll:true});}
+      bar.classList.toggle('aiq411-roll-ready',active);
+      bar.classList.toggle('aiq411-compact-toolbar',compact);
+      bar.classList.toggle('aiq411-camera-expanded',compact&&expanded);
+      for(const {outer,inner} of groups){
+        const showing=outer===toggle.outer?compact:showCamera;
+        outer.inert=!showing;
+        if(active){const width=inner.offsetWidth;if(width>0&&outer.style.getPropertyValue('--aiq-roll-width')!==width+'px')outer.style.setProperty('--aiq-roll-width',width+'px');}
+      }
+      if(focusTools){
+        const candidates=bar.querySelectorAll('#anat-tool-mode-group button:not(:disabled),.anat-history-tools button:not(:disabled),.aiq411-roll-camera button:not(:disabled)');
+        [...candidates].find(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&getComputedStyle(b).display!=='none')?.focus({preventScroll:true});
+      }
+      trigger.setAttribute('aria-expanded',String(compact&&expanded));
+      trigger.setAttribute('aria-label',expanded?'Hide camera and view controls':'Show camera and view controls');
+      if(compact!==wasCompact){bar.scrollLeft=0;wasCompact=compact;}
+    }
+    const queue=()=>{if(!pending)pending=requestAnimationFrame(update);};
+    trigger.addEventListener('click',()=>{if(!wasCompact)return;expanded=!expanded;if(!expanded)bar.scrollLeft=0;update();});
+    bar.addEventListener('keydown',e=>{if(e.key==='Escape'&&wasCompact&&expanded){expanded=false;bar.scrollLeft=0;trigger.focus({preventScroll:true});update();}});
+    const sizeObserver=new ResizeObserver(queue);for(const {inner} of groups)sizeObserver.observe(inner);
+    const stateObserver=new MutationObserver(queue);stateObserver.observe(body,{attributes:true,attributeFilter:['class']});stateObserver.observe(workspace,{attributes:true,attributeFilter:['class'],childList:true});
+    function bindHandles(){for(const id of ['anat-toggle-explorer','anat-toggle-details']){const button=document.getElementById(id);if(button)stateObserver.observe(button,{attributes:true,attributeFilter:['hidden','aria-expanded']});}queue();}
+    new MutationObserver(bindHandles).observe(workspace,{childList:true});bindHandles();
+    desktop.addEventListener('change',queue);window.addEventListener('resize',queue,{passive:true});document.addEventListener('fullscreenchange',queue);document.addEventListener('webkitfullscreenchange',queue);
+    update();
+  }
+  if(toolbarHost){attachRollingToolbar();new MutationObserver(attachRollingToolbar).observe(toolbarHost,{childList:true});}
   // Device-only glass switch. No lesson export/publish state is touched.
   const glass=document.getElementById('aiq411-glass-setting');let studentGlass=null;
   let enabled=true;try{enabled=localStorage.getItem('anatomiq-glass-411')!=='off';}catch{}

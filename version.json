@@ -1,6 +1,6 @@
 {
-  "version": "2.2.197",
+  "version": "2.2.199",
   "channel": "experimental",
   "published": "2026-12-10",
-  "notes": "Pass 411F.7: circular tool selectors, compact chapters, full-height desktop drawers, single glass header and simplified Explore prompt."
+  "notes": "Pass 411F.9: centered toolbar and chapter pill; retain rolling controls and drawer overlay."
 }
