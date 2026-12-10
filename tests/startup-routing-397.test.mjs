@@ -23,7 +23,7 @@ function boot(suffix,origin=base){
 }
 test('Studio and teacher draft links select Studio before DOM or engine initialization',()=>{
  const b=boot('?labelperf=1');assert.equal(b.route.kind,'studio');assert.equal(b.route.teacher,true);assert.equal(b.route.startRuntime,true);assert.equal(b.gate,undefined);assert.ok(Object.isFrozen(b.route));
- assert.ok(html.indexOf('id="aiq-route-397"')<html.indexOf('type="importmap"'));assert.ok(html.indexOf('id="aiq-route-397"')<html.indexOf('<body>'));
+ assert.ok(html.indexOf('id="aiq-route-397"')<html.indexOf('type="importmap"'));assert.ok(html.indexOf('id="aiq-route-397"')<html.search(/<body(?:\s|>)/));
 });
 test('existing encoded and published student URLs retain their nonteacher route',()=>{
  for(const suffix of ['#scene=encoded',' #lesson=x'.trim(),'?aiqCloud=1#lesson=ref','?embed=1&schoologyActive=1#lesson=ref']){const b=boot(suffix);assert.equal(b.route.kind,'student');assert.equal(b.route.teacher,false);assert.equal(b.route.startRuntime,true);assert.equal(b.gate,undefined);}

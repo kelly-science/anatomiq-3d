@@ -6,6 +6,7 @@
   const STORAGE='anatomiq-teacher-workspace-tabs-v1';
   const LIMIT=10;
   let workspaces=[],active='',switching=false,started=false,bar,tabStrip,modal;
+  let renderedIds=new Set();
   const toast=msg=>{const el=$('app-toast');if(el){el.textContent=msg;el.hidden=false;}else console.info(msg);};
   const bridge=()=>window.__AnatomIQWorkspaceBridge;
   const id=()=>`w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
@@ -61,10 +62,13 @@
 
   function render(){
     if(!tabStrip)return;
+    const animate=document.body.classList.contains('aiq411')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const existing=new Map([...tabStrip.querySelectorAll('.anat-project-tab[data-workspace-id]:not(.aiq411-closing)')].map(node=>[node.dataset.workspaceId,node]));
+    const closing=animate?[...existing].filter(([key])=>!workspaces.some(w=>w.id===key)).map(([key,node])=>({node,index:[...tabStrip.children].indexOf(node),width:node.getBoundingClientRect().width})):[];
     tabStrip.replaceChildren();
     workspaces.forEach(w=>{
       const tab=document.createElement('div');tab.className='anat-project-tab'+(w.id===active?' active':'');
-      tab.setAttribute('role','presentation');
+      tab.setAttribute('role','presentation');tab.dataset.workspaceId=w.id;
       const open=document.createElement('button');open.type='button';open.className='anat-project-switch';
       open.setAttribute('role','tab');open.setAttribute('aria-selected',String(w.id===active));open.title=w.name;
       const name=document.createElement('span');name.textContent=w.name||'Untitled lesson';
@@ -75,8 +79,20 @@
       const close=document.createElement('button');close.type='button';close.textContent='×';close.className='anat-project-close';
       close.setAttribute('aria-label',`Close ${w.name}`);close.title='Close project';
       close.addEventListener('click',()=>void closeTab(w.id));tab.append(open,close);tabStrip.append(tab);
+      if(animate&&renderedIds.size&&!renderedIds.has(w.id)){
+        const width=tab.getBoundingClientRect().width;
+        tab.animate([{maxWidth:'0px',minWidth:'0px',opacity:0},{maxWidth:width+'px',minWidth:'0px',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.25,1)'});
+        requestAnimationFrame(()=>{if(tab.isConnected){const a=tab.getBoundingClientRect(),b=tabStrip.getBoundingClientRect();if(a.right>b.right)tabStrip.scrollTo({left:tabStrip.scrollLeft+a.right-b.right+4,behavior:'smooth'});}});
+      }
     });
-    const activeButton=tabStrip.querySelector('.active .anat-project-switch');
+    for(const {node,index,width} of closing){
+      node.classList.add('aiq411-closing');node.inert=true;node.setAttribute('aria-hidden','true');
+      tabStrip.insertBefore(node,tabStrip.children[index]||null);
+      const animation=node.animate([{width:width+'px',minWidth:'0px',maxWidth:width+'px',opacity:1},{width:'0px',minWidth:'0px',maxWidth:'0px',opacity:0,borderWidth:0}],{duration:210,easing:'ease-in',fill:'forwards'});
+      animation.finished.then(()=>node.remove(),()=>node.remove());
+    }
+    renderedIds=new Set(workspaces.map(w=>w.id));
+    const activeButton=tabStrip.querySelector('.active:not(.aiq411-closing) .anat-project-switch');
     if(activeButton)activeButton.setAttribute('aria-current','page');
   }
   async function switchTab(target){
@@ -136,13 +152,31 @@
     }finally{switching=false;}
   }
 
+  let confirmingClose=false;
+  function confirmClose(message){
+    if(!document.body.classList.contains('aiq411')||typeof HTMLDialogElement==='undefined')return Promise.resolve(window.confirm(message));
+    return new Promise(resolve=>{
+      const dialog=document.createElement('dialog');dialog.className='aiq411-confirm';dialog.setAttribute('aria-label','Close lesson tab');
+      const heading=document.createElement('h2');heading.textContent='Close lesson tab?';
+      const copy=document.createElement('p');copy.textContent=message;
+      const form=document.createElement('form');form.method='dialog';form.className='dialog-buttons';
+      for(const [label,value,cls] of [['Cancel','cancel','button'],['Close tab','close','button primary']]){
+        const b=document.createElement('button');b.type='submit';b.value=value;b.textContent=label;b.className=cls;if(value==='cancel')b.autofocus=true;form.append(b);
+      }
+      dialog.append(heading,copy,form);document.body.append(dialog);
+      dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='close';dialog.remove();resolve(ok);},{once:true});
+      try{dialog.showModal();}catch{dialog.remove();resolve(window.confirm(message));}
+    });
+  }
   async function closeTab(target){
-    if(switching||!bridge()?.ready())return;
+    if(switching||confirmingClose||!bridge()?.ready())return;
     const index=workspaces.findIndex(w=>w.id===target);if(index<0)return;
     const w=workspaces[index];if(target===active)capture();
     const dirty=w.state?.lastLibrarySnapshot===null || JSON.stringify(w.state?.project)!==w.state?.lastLibrarySnapshot;
     const detail=dirty?' Unsaved changes in this tab will be discarded. Save to Library first if you want to keep them.':'';
-    if(!window.confirm(`Close “${w.name}”?${detail}`))return;
+    confirmingClose=true;
+    let approved=false;try{approved=await confirmClose(`Close “${w.name}”?${detail}`);}finally{confirmingClose=false;}
+    if(!approved||switching||workspaces[index]!==w)return;
     if(workspaces.length===1){
       // Closing the final tab creates a new empty workspace, never a blank viewer.
       switching=true;

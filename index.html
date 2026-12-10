@@ -31,7 +31,7 @@
   }
 })();
 </script>
-<script defer src="./diagnostics-404.js?rev=404"></script>
+<script defer src="./diagnostics-404.js?rev=404&glass=411f3"></script>
 <!-- ANATOMIQ_DIRECT_LAB_BOOT_396R8: opaque first-paint gate, independent of native loader. -->
 <style id="aiq-lab-boot-style-396r8">
 #aiq-lab-boot-396r8{display:none!important}
@@ -154,7 +154,7 @@ body.practical-carousel-transition #anat-practical-question-callout {visibility:
   <link rel="stylesheet" href="./guided-access-297.css?rev=297&guidedpanel=298&guidedlabels=310" />
 <!-- ANATOMIQ_UI_CHROME_323 -->
 <link rel="stylesheet" href="./ui-chrome-323.css?rev=328" />
-<script defer src="./ui-chrome-323.js?rev=328"></script>
+<script defer src="./ui-chrome-323.js?rev=328&glass=411f"></script>
 <!-- ANATOMIQ_FLYOUT_MENUS_324 -->
 <link rel="stylesheet" href="./menu-flyout-324.css?rev=325" />
 <script defer src="./menu-flyout-324.js?rev=325"></script>
@@ -216,8 +216,8 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
 }
 /* Do not force chapter-nav visible: Practical policies can lock chapters. */
 </style>
-  <link rel="stylesheet" href="./loading-experience-376.css?rev=376" />
-  <script defer src="./loading-experience-376.js?rev=376"></script>
+  <link rel="stylesheet" href="./loading-experience-376.css?rev=376&glass=411f6" />
+  <script defer src="./loading-experience-376.js?rev=376&glass=411f3"></script>
 <style id="anat385-whole-muscle-chapter-style">
 .anat385-muscle-group-option{display:flex;align-items:flex-start;gap:11px;margin:13px 8px 14px;padding:13px 12px;border:1px solid rgba(115,161,176,.30);border-radius:12px;background:rgba(79,133,148,.09);cursor:pointer}
 .anat385-muscle-group-option input{margin:3px 0 0;flex:none;width:18px;height:18px;accent-color:#2b9d96}
@@ -231,12 +231,12 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
 .search-wrap #search{padding-left:36px}
 </style>
 </head>
-<body>
+<body class="aiq411">
   <section id="aiq-lab-boot-396r8" aria-labelledby="aiq-lab-boot-title" aria-live="polite">
     <div class="aiq-lab-spinner" aria-hidden="true"></div>
     <h2 id="aiq-lab-boot-title">Preparing Muscle Builder…</h2>
     <p id="aiq-lab-boot-detail">Loading the anatomy and activity interface…</p>
-    <button id="aiq-lab-boot-retry" type="button" hidden>Try again</button><button type="button" data-aiq-diagnostics>Download diagnostics</button>
+    <button id="aiq-lab-boot-retry" type="button" hidden>Try again</button><button id="aiq411-boot-diagnostics" type="button" class="aiq411-loading-info" data-aiq-diagnostics data-aiq-diagnostics-icon aria-label="Download diagnostics" title="Download diagnostics"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg></button>
   </section>
 
   <div class="app-shell">
@@ -258,6 +258,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <button id="mode-nervous" class="mode-tab" type="button" aria-pressed="false" data-system="nervous" disabled>Nervous</button>
       </nav>
       <div class="top-actions">
+        <button id="aiq411-diagnostics" class="icon-button" type="button" data-aiq-diagnostics data-aiq-diagnostics-icon aria-label="Download diagnostics" title="Download diagnostics"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg></button>
         <span id="student-badge" class="viewer-role" hidden>STUDENT VIEW</span>
         <span id="connectivity" class="status" aria-live="polite"><span class="status-dot"></span>Preparing</span>
         <button id="save-offline" class="button subtle" hidden title="Cache the 3D model and application files on this Chromebook">Save offline</button>
@@ -345,7 +346,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <div id="menu-help" class="menu-dropdown" role="menu" aria-label="Help" hidden>
           <button id="open-menu-help" class="menu-item" role="menuitem" type="button">Keyboard shortcuts & storage…</button>
           <button class="menu-item" role="menuitem" type="button" data-menu-click="save-offline">Prepare offline access</button>
-          <button class="menu-item" role="menuitem" type="button" data-aiq-diagnostics>Download diagnostics</button>
+          <button class="menu-item" role="menuitem" type="button" data-aiq-diagnostics hidden>Download diagnostics</button>
         </div>
       </div>
       <span class="menubar-context" id="menubar-context">Working draft · Not saved to library</span>
@@ -527,17 +528,22 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           <button id="reset-camera" class="floating-button" title="Reset camera">⟳ <span>Reset view</span></button>
         </div>
         <div class="loading-overlay" id="loader" aria-live="polite">
-          <img class="loader-icon anat-loading-icon-332" src="./icons/icon-192.png?v=331" width="88" height="88" alt="" aria-hidden="true" decoding="async" />
+          <div class="aiq411-progress-logo is-indeterminate" id="startup-progress-ring" role="progressbar" aria-label="Model download progress" aria-valuemin="0" aria-valuemax="100">
+            <svg class="aiq411-progress-ring" viewBox="0 0 132 132" aria-hidden="true" focusable="false">
+              <circle class="aiq411-progress-track" cx="66" cy="66" r="62" fill="none" stroke-width="3.5"/>
+              <circle id="progress-bar" cx="66" cy="66" r="62" fill="none" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100" transform="rotate(-90 66 66)"/>
+            </svg>
+            <img class="loader-icon anat-loading-icon-332" src="./icons/icon-192.png?v=331" width="88" height="88" alt="" aria-hidden="true" decoding="async" />
+          </div>
           <h2 id="loading-title">Preparing the anatomy viewer</h2>
           <p id="loading-description">Loading a detailed anatomical model for the first time.</p>
-          <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
           <small id="loading-progress">Connecting to model source…</small>
-          <button id="retry" class="button primary" hidden>Try again</button><button type="button" class="button" data-aiq-diagnostics>Download diagnostics</button>
+          <button id="retry" class="button primary" hidden>Try again</button><button id="aiq411-loader-diagnostics" type="button" class="aiq411-loading-info" data-aiq-diagnostics data-aiq-diagnostics-icon aria-label="Download diagnostics" title="Download diagnostics"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg></button>
         </div>
         <nav id="chapter-nav" class="chapter-nav" aria-label="Lesson chapter navigation" hidden>
-          <button id="previous-chapter" class="chapter-arrow" type="button" aria-label="Previous chapter">‹</button>
+          <button id="previous-chapter" class="chapter-arrow" type="button" aria-label="Previous chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 6 9 12 15 18"/></svg></button>
           <div class="chapter-nav-content"><span id="chapter-progress" class="chapter-progress">CHAPTER 1 OF 1</span><div id="chapter-tabs" class="chapter-tabs"></div></div>
-          <button id="next-chapter" class="chapter-arrow" type="button" aria-label="Next chapter">›</button>
+          <button id="next-chapter" class="chapter-arrow" type="button" aria-label="Next chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 6 15 12 9 18"/></svg></button>
         </nav>
         <section id="anat-guided-student" aria-label="Guided chapter activity" hidden></section>
         <section id="practical-panel" class="practical-panel" hidden aria-label="Anatomy practical assessment">
@@ -964,6 +970,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
         <p class="studio-hint">A single camera-aware key light casts real-time shadows where anatomical surfaces overlap. Shadows update when you rotate, zoom, hide or reveal structures. Faster Chromebooks can use Auto or Off. Transparent heart cavity volumes never cast opaque shadows. This setting is saved only on this device; changing it reloads the viewer.</p>
       </div>
       <div class="render-settings-group">
+        <label class="switch-row" for="aiq411-glass-setting"><span><strong>Glass effects</strong><small>Turn off translucent blur on slower devices.</small></span><input id="aiq411-glass-setting" type="checkbox" checked /></label>
         <label for="settings-render-quality"><strong>3D rendering quality</strong></label>
         <select id="settings-render-quality" class="text-input" aria-label="Rendering quality">
           <option value="auto">Auto — adjust to Chromebook capabilities</option>
@@ -1029,7 +1036,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.188');}catch(error){
+    try{await import('./app.js?build=2.2.196');}catch(error){
       globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{
@@ -1045,10 +1052,10 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
   <script type="module" src="./view-menu-polish.js?rev=fadepanel239r2&v=2.2.75&a11y=304"></script>
   <script defer src="./interface-2221.js?rev=workspace241&v=2.2.75&a11y=304&updates=352"></script>
   <script defer src="./student-updates-352.js?rev=352&ui=353"></script> <!-- ANATOMIQ_STUDENT_UPDATES_352 -->
-  <script defer src="./workspace-tabs-241.js?rev=250&v=2.2.75&tabs=345&duplicate=356&center=399"></script>
+  <script defer src="./workspace-tabs-241.js?rev=250&v=2.2.75&tabs=345&duplicate=356&center=399&glass=411f"></script>
   <script defer src="./teacher-tools-2240.js?rev=240&v=2.2.75"></script>
 <script type="module" src="./github-library-embed.mjs?rev=235&v=2.2.75"></script> <!-- ANATOMIQ_GITHUB_LIBRARY_EMBED_20261026 -->
-<script defer src="./responsive-chapters-panels.js?rev=233&v=2.2.75&guidedpanel=298&practical=377"></script>
+<script defer src="./responsive-chapters-panels.js?rev=233&v=2.2.75&guidedpanel=298&practical=377&glass=411f"></script>
 <script defer src="./chapter-bar-width-234.js?rev=234&v=2.2.75"></script>
   <script defer src="./lesson-experience-249.js?rev=410"></script>
 
@@ -1080,5 +1087,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
   <!-- ANATOMIQ_CHAPTER_IMPORT_357 -->
   <link rel="stylesheet" href="./chapter-import-357.css?rev=357">
   <script type="module" src="./chapter-import-357.mjs?rev=357"></script>
+  <link rel="stylesheet" href="./visual-411.css?rev=411f3" />
+  <script defer src="./visual-411.js?rev=411f3"></script>
 </body>
 </html>
