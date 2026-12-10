@@ -1,6 +1,6 @@
 {
-  "version": "2.2.196",
+  "version": "2.2.197",
   "channel": "experimental",
-  "published": "2026-12-09",
-  "notes": "Pass 411F.6: centered minimal startup ring, visually hidden routine status, and upper-right diagnostics; failure text remains visible."
+  "published": "2026-12-10",
+  "notes": "Pass 411F.7: circular tool selectors, compact chapters, full-height desktop drawers, single glass header and simplified Explore prompt."
 }

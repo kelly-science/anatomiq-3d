@@ -11,7 +11,7 @@ test('411: actual glass assets have exact release URLs and matching content hash
   const path=html.match(new RegExp('(?:href|src)="(\\./'+file.replace('.','\\.')+'\\?[^"\\s]+)"'))?.[1];
   assert.ok(path,file);assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);assert.equal(self.ANATOMIQ_STATIC_HASHES_401[file],createHash('sha256').update(read(file)).digest('hex'));
  }
- assert.equal(JSON.parse(read('version.json')).version,'2.2.196');
+ assert.equal(JSON.parse(read('version.json')).version,'2.2.197');
 });
 function bootLoader(reduce=false,background=false){
  const state={hidden:false,classes:new Set(),root:new Set(['aiq376-boot']),timers:new Map(),frames:new Map(),listeners:new Map(),docListeners:new Map(),disconnected:false};let changed,seq=0;
@@ -111,4 +111,26 @@ test('411F.6: routine status is visually hidden, error remains visible and diagn
  assert.match(css,/#loader button\.aiq411-loading-info,#aiq-lab-boot-396r8 button\.aiq411-loading-info\{[^}]*position:absolute!important;[^}]*top:calc\(12px \+ env\(safe-area-inset-top, 0px\)\)!important;[^}]*right:calc\(12px \+ env\(safe-area-inset-right, 0px\)\)!important/);
  assert.match(html,/<small id="loading-progress">/);assert.match(html,/id="loader" aria-live="polite"/);
  assert.match(html,/id="retry"[^>]*hidden/);
+});
+
+test('411F.7: one measured glass surface replaces two independently blurred header rows',()=>{
+ assert.match(css,/\.app-shell::before\{\s*content:"";position:absolute;inset:0 0 auto;height:var\(--aiq-head\)[^}]*backdrop-filter:var\(--aiq-blur\)/);
+ assert.match(css,/\.app-shell>:is\(\.topbar,#studio-menubar,#anat-student-menubar\)\{\s*background:transparent!important;[^}]*backdrop-filter:none!important/);
+ assert.match(css,/#studio-menubar #anat-project-tabs\{border-left:0!important\}/);
+ assert.match(ui,/bar\.offsetTop\+bar\.offsetHeight/);
+});
+test('411F.7: circular mode selectors and chapter pill use balanced dimensions',()=>{
+ assert.match(css,/--aiq-tool-size:36px;[^}]*width:var\(--aiq-tool-size\);min-width:var\(--aiq-tool-size\);max-width:var\(--aiq-tool-size\);[^}]*height:var\(--aiq-tool-size\);min-height:var\(--aiq-tool-size\);max-height:var\(--aiq-tool-size\);[^}]*border-radius:50%!important/);
+ assert.match(css,/#chapter-nav\{\s*width:max-content!important;[^}]*padding:4px;gap:4px/);
+ assert.match(css,/#chapter-nav #chapter-tabs\{width:max-content;[^}]*padding:0;gap:4px/);
+});
+test('411F.7: desktop panels reach the matching inset without shrinking the anatomy canvas or covering toolbar',()=>{
+ assert.match(css,/@media\(min-width:1024px\)\{[\s\S]*?\.workspace\.anat-panels-enabled\{\s*--aiq-bottom:var\(--aiq-gap\)/);
+ assert.match(css,/:has\(>#anat-toggle-explorer:not\(\[hidden\]\)\)\{--aiq-left-reserve:calc\(var\(--aiq-pw\) \+ var\(--aiq-gap\)\)/);
+ assert.match(css,/\.viewer-bottom\{\s*left:var\(--aiq-left-reserve\);right:var\(--aiq-right-reserve\)/);
+ assert.match(css,/#chapter-nav\{\s*left:calc\(\(100% \+ var\(--aiq-left-reserve\) - var\(--aiq-right-reserve\)\)\/2\)/);
+});
+test('411F.7: unselected details use the requested Explore copy without a decorative graphic',()=>{
+ assert.match(html,/<div id="no-selection" class="no-selection"><h2>Explore<\/h2><p>Click a structure for more information<\/p><\/div>/);
+ assert.match(css,/#info-sidebar #no-selection p\{display:block;margin:0/);
 });

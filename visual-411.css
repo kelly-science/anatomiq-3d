@@ -182,3 +182,52 @@ body.aiq411 #info-sidebar #no-selection h2{margin:0 0 8px}
 /* Only chapter management controls get the rounded-square treatment; text labels stay readable. */
 body.aiq411 #left-sidebar .chapters-manager .chapter-create-actions .button,
 body.aiq411 #left-sidebar #teacher-chapter-list .teacher-chapter-row>button:not(.anat250-chapter-name){border-radius:8px!important}
+
+/* 411F.7 — one continuous chrome surface, balanced controls and full-height desktop drawers. */
+/* The existing direct-child header rows and their menu anchors remain intact. A single
+   measured surface behind both rows samples the canvas once, with no seam/double blur. */
+body.aiq411:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .app-shell::before{
+ content:"";position:absolute;inset:0 0 auto;height:var(--aiq-head);box-sizing:border-box;z-index:93;pointer-events:none;
+ background:var(--aiq-chrome);border-bottom:1px solid var(--aiq-edge);-webkit-backdrop-filter:var(--aiq-blur);backdrop-filter:var(--aiq-blur);
+}
+body.aiq411:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .app-shell>:is(.topbar,#studio-menubar,#anat-student-menubar){
+ background:transparent!important;border-bottom-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body.aiq411 #studio-menubar #anat-project-tabs{border-left:0!important}
+/* Fix both axes; inherited toolbar min-height used to stretch the 36px button into an oval. */
+body.aiq411 #anat-unified-toolbar #anat-tool-mode-group .anat-mode-tool{
+ --aiq-tool-size:36px;box-sizing:border-box;display:grid;place-items:center;flex:0 0 var(--aiq-tool-size);
+ width:var(--aiq-tool-size);min-width:var(--aiq-tool-size);max-width:var(--aiq-tool-size);
+ height:var(--aiq-tool-size);min-height:var(--aiq-tool-size);max-height:var(--aiq-tool-size);
+ padding:0;border-radius:50%!important;line-height:1;
+}
+body.aiq411 #anat-unified-toolbar #anat-tool-mode-group .anat-mode-tool svg{display:block;flex:none}
+/* Size to the chapter labels instead of the camera toolbar, with identical padding on all edges. */
+body.aiq411.anat-responsive-panels .viewer-panel #chapter-nav{
+ width:max-content!important;max-width:min(var(--anat-chapter-toolbar-width,660px),calc(100% - 46px))!important;padding:4px;gap:4px;
+}
+body.aiq411.anat-responsive-panels #chapter-nav .chapter-nav-content{flex:0 1 auto;width:auto;min-width:0;max-width:100%;gap:0}
+body.aiq411.anat-responsive-panels #chapter-nav #chapter-tabs{width:max-content;max-width:100%!important;min-width:0;padding:0;gap:4px;scrollbar-width:none}
+body.aiq411.anat-responsive-panels #chapter-nav .chapter-arrow{--aiq-chapter-arrow-size:32px}
+body.aiq411.anat-responsive-panels #chapter-nav .chapter-tab{height:32px;min-height:0;padding:0 9px;display:block;text-align:center;line-height:30px}
+@media(max-width:630px){body.aiq411.anat-responsive-panels #chapter-nav .chapter-arrow{--aiq-chapter-arrow-size:30px}body.aiq411.anat-responsive-panels #chapter-nav .chapter-tab{height:30px;padding:0 7px;line-height:28px}}
+/* On desktop-width viewports extend ordinary drawers to the same inset as their top edge.
+   Reserve the visible drawer footprint for controls, not for the canvas. Small-screen
+   drawers retain their original bottom clearance. Hidden/permission-denied drawers do not reserve space. */
+@media(min-width:1024px){
+ body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled{
+  --aiq-bottom:var(--aiq-gap);--aiq-left-reserve:0px;--aiq-right-reserve:0px;
+ }
+ body.aiq411.anat-responsive-panels:not(.anat-left-closed) .workspace.anat-panels-enabled:has(>#anat-toggle-explorer:not([hidden])){--aiq-left-reserve:calc(var(--aiq-pw) + var(--aiq-gap))}
+ body.aiq411.anat-responsive-panels:not(.anat-right-closed) .workspace.anat-panels-enabled:has(>#anat-toggle-details:not([hidden])){--aiq-right-reserve:calc(var(--aiq-pw) + var(--aiq-gap))}
+ body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel:not(:fullscreen):not(:-webkit-full-screen)>.viewer-bottom{
+  left:var(--aiq-left-reserve);right:var(--aiq-right-reserve);padding-inline:12px;
+ }
+ body.aiq411.anat-responsive-panels:not(.anat125-active):not(.anat-guided-access):not(.practical-active):not(.anat-practical-only-363) .workspace.anat-panels-enabled>.viewer-panel:not(:fullscreen):not(:-webkit-full-screen)>#chapter-nav{
+  left:calc((100% + var(--aiq-left-reserve) - var(--aiq-right-reserve))/2);
+  max-width:min(var(--anat-chapter-toolbar-width,660px),calc(100% - var(--aiq-left-reserve) - var(--aiq-right-reserve) - 24px))!important;
+ }
+}
+body.aiq411 #info-sidebar #no-selection{text-align:left}
+body.aiq411 #info-sidebar #no-selection h2{margin:0 0 6px}
+body.aiq411 #info-sidebar #no-selection p{display:block;margin:0;color:var(--aiq-muted);line-height:1.45}

@@ -4,7 +4,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./loading-experience-376.js?rev=376&glass=411f3",
   "./responsive-chapters-panels.js?rev=233&v=2.2.75&guidedpanel=298&practical=377&glass=411f",
   "./ui-chrome-323.js?rev=328&glass=411f",
-  "./visual-411.css?rev=411f3",
+  "./visual-411.css?rev=411f7",
   "./visual-411.js?rev=411f3",
   "./workspace-tabs-241.js?rev=250&v=2.2.75&tabs=345&duplicate=356&center=399&glass=411f",
 
@@ -42,7 +42,7 @@ self.ANATOMIQ_OFFLINE_SHELL_280 = Object.freeze([
   "./anatomy-lab/lab-publish-bridge-388.mjs?rev=403",
   "./publishing-center-399.css?rev=399",
 
-  "./app.js?build=2.2.196",
+  "./app.js?build=2.2.197",
   './muscle-extension-383.mjs?rev=384', // ANATOMIQ_MUSCLE_EXTENSION_383
   './muscle-registration-383.mjs?rev=383',
   './models/muscle-extension-383.glb?rev=383',
@@ -400,7 +400,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "anatomy-lab/lab.mjs": "376c8035322c1e7571e87c0bf787cbc17bfcc19d2b60b3215635aa554fdeefde",
   "anatomy-sidebar-2219.css": "794117ac6c707544650e8834b7c5fe1434d57be7db944ff4c004595f2442daf3",
   "anatomy-sidebar-2219.mjs": "12625607919418339e749853f74d1d6c39e6819bce47e55f3ce7b46670db7917",
-  "app.js": "695df0627acd7bfe637b80304e74838e0c3eeb3961f9d9dd61aa7f377e1498e2",
+  "app.js": "ccb3f0022fd54a7a9409a21fee6a6db2dd6d2638624d922dffce29b0b11618a7",
   "base-anatomy-catalog.mjs": "deac793acbb0d410df090f5c93f5407d1d4ae3e67d04d4555d5c765aed403023",
   "bilateral-details-410.mjs": "6f5e1a89d5939cb600c5bfa45b8915a6c09b7dff856e447fc931aa3eb24b1464",
   "bone-appearance.js": "d101727db37166ecc6aeb27ea76b5dc42d7af045599c3a61c90b667b78411e96",
@@ -453,7 +453,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "hotspot-attempts-277.mjs": "4196be523954c27043dac09d3133c0d77fa8b37457b2eac2540b87d692f36775",
   "hotspot-feedback-315.mjs": "edaed270310f6e3380ba64897d962f545ab22d4faf67396f5f38f492126997dc",
   "identify-multi-311.mjs": "44ffe18745b15b95d39134a0f9a960ca5cffd410988aa9e973f11ef84df6dd72",
-  "index.html": "acab193c16289be1cf9ea16de5b5cbffd4d5e585fa145c88ce6ba35c10cc63d9",
+  "index.html": "f1ae7294c9e67b5fac26b731987d474477e59bb676dd489860136e8e4ae4f1ea",
   "interface-2221.css": "2e11ea4c7399b66167569c6026c178bbdaedb66a7e878556ebb3ecb311d8017d",
   "interface-2221.js": "751d831d1465dbf3f4129d2292a8eaf87b120b601e7e0d3b19882a84e12a7e23",
   "investigation-272.css": "0f12b4134f3e00e45d2d3c1257071ff9654773ca53311470799297c7d6bc4ac0",
@@ -562,7 +562,7 @@ self.ANATOMIQ_STATIC_HASHES_401 = Object.freeze({
   "view-effects-304.js": "14de0d10b7fbeddcd73f40abc5856175cb625397d83a386efa9f1f737c033a49",
   "view-menu-polish.css": "658664010cfce7e18c1edacc4cdd931d61883039759b308bf57ce2f355d302cb",
   "view-menu-polish.js": "ffe14b47f251e0dd5f1989d90d2964dbe355540e1f62168401790169b1c81f9d",
-  "visual-411.css": "5343333dac00aa151bddc47427f36718a0ec73ab60e083873788adff42b16066",
+  "visual-411.css": "dbcdf252f574ded9d2558968a103c5878a75b8ac42c472a1cb58e73bd8255dd8",
   "visual-411.js": "11109db7ed06afb221d6fd7a78922dece68ce57a3754132fb1853eafe0e930e2",
   "workspace-tabs-241.css": "5bb2ddac6362ad9ec4bde808678f6643958402be12d292c35ea19766aec594a8",
   "workspace-tabs-241.js": "1ac1e92928857043acb5def922530418e3609637ba2db46fd142bd4eae824e3d"

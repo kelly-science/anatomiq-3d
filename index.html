@@ -573,7 +573,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
 
       <aside id="info-sidebar" class="sidebar info-sidebar" aria-label="Selected structure information">
         <div class="info-top"><span class="eyebrow">STRUCTURE DETAILS</span></div>
-        <div id="no-selection" class="no-selection"><div class="detail-graphic">✳</div><h2>Explore a structure</h2><p>Click a bone or muscle to see its name and controls.</p></div>
+        <div id="no-selection" class="no-selection"><h2>Explore</h2><p>Click a structure for more information</p></div>
         <div id="selection-content" class="selection-content" hidden>
           <span id="selected-category" class="detail-category">SKELETAL SYSTEM</span>
           <h2 id="selected-name">—</h2>
@@ -1036,7 +1036,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.196');}catch(error){
+    try{await import('./app.js?build=2.2.197');}catch(error){
       globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{
@@ -1087,7 +1087,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
   <!-- ANATOMIQ_CHAPTER_IMPORT_357 -->
   <link rel="stylesheet" href="./chapter-import-357.css?rev=357">
   <script type="module" src="./chapter-import-357.mjs?rev=357"></script>
-  <link rel="stylesheet" href="./visual-411.css?rev=411f3" />
+  <link rel="stylesheet" href="./visual-411.css?rev=411f7" />
   <script defer src="./visual-411.js?rev=411f3"></script>
 </body>
 </html>
