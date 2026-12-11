@@ -1,6 +1,6 @@
 {
-  "version": "2.2.199",
+  "version": "2.2.200",
   "channel": "experimental",
-  "published": "2026-12-10",
-  "notes": "Pass 411F.9: centered toolbar and chapter pill; retain rolling controls and drawer overlay."
+  "published": "2026-12-11",
+  "notes": "Pass 412: high-contrast pulsing green Practical mesh targets; preserve label markers and report feedback."
 }

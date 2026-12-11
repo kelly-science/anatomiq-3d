@@ -76,7 +76,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.199'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.200'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 // Pass 403: the dedicated runtime is the sole Muscle Builder entry.
 const aqRoute397=window.__AnatomIQRoute397;
 const legacyLabQuery403=new URLSearchParams(location.search);
@@ -5621,7 +5621,10 @@ function practicalClearHighlight(){
   for(const dot of practicalGroupDotMarkers){scene.remove(dot);dot.geometry.dispose();dot.material.dispose();}
   practicalGroupDotMarkers=[];
   if(practicalHighlight){
-    practicalHighlight.mesh.material=practicalHighlight.original;
+    practicalHighlight.stopPulse();
+    if(practicalHighlight.mesh.material===practicalHighlight.assigned){
+      practicalHighlight.mesh.material=practicalHighlight.original;
+    }
     for(const material of practicalHighlight.temporary)material.dispose();
     practicalHighlight=null;
   }
@@ -5655,14 +5658,61 @@ function practicalSetHighlight(question){
   }
   const original=mesh.material;
   const temporary=(Array.isArray(original)?original:[original]).map(material=>{
-    const copy=material?.clone?.()||new THREE.MeshStandardMaterial({color:0x4df0b1});
-    if(copy.color?.lerp)copy.color.lerp(new THREE.Color(0x68ffd1),0.65);
-    if(copy.emissive?.set){copy.emissive.set(0x11b7a8);copy.emissiveIntensity=0.52;}
+    // Paint/diffuse colors must not compete with the question target. Clones
+    // keep the original lighting, normal/bump maps and geometry untouched.
+    const copy=material?.color?.set&&material?.clone?material.clone():new THREE.MeshStandardMaterial({color:0x22c55e});
+    copy.color.set(0x22c55e);
+    copy.map=null;copy.vertexColors=false;
+    if(copy.emissive?.set){copy.emissive.set(0x19e650);copy.emissiveMap=null;}
     copy.depthTest=true;return copy;
   });
-  mesh.material=Array.isArray(original)?temporary:temporary[0];
-  practicalHighlight={mesh,original,temporary};
+  const assigned=Array.isArray(original)?temporary:temporary[0];
+  mesh.material=assigned;
+  practicalHighlight={mesh,original,temporary,assigned,stopPulse:()=>{}};
+  practicalHighlight.stopPulse=practicalStartPulse412(mesh,assigned,temporary);
   invalidate(3);
+}
+// ANATOMIQ_PRACTICAL_PULSE_412 — target-only, smooth 1.6s luminance cycle.
+// Reuse the on-demand renderer; never invalidate shadow maps on pulse ticks.
+function practicalStartPulse412(mesh,assigned,materials){
+  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const low=new THREE.Color(0x16a34a),high=new THREE.Color(0x64ff83);
+  let timer=null,stopped=false,start=performance.now();
+  function paint(amount){
+    for(const material of materials){
+      if(material.emissive?.set){
+        material.emissiveIntensity=0.32+0.90*amount;
+      }else{
+        material.color.copy(low).lerp(high,amount);
+      }
+    }
+  }
+  function clearTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
+  function tick(){
+    if(stopped||mesh.material!==assigned){clearTimer();return;}
+    if(document.hidden||__anat256LiveCarousel?.active||!mesh.visible)return;
+    const phase=(performance.now()-start)/1600;
+    paint((1+Math.cos(phase*2*Math.PI))/2);
+    invalidateVisualOnly(1);
+  }
+  function sync(){
+    clearTimer();
+    if(stopped||mesh.material!==assigned||document.hidden)return;
+    start=performance.now();
+    paint(1); // Bright static green for reduced motion, bright first frame otherwise.
+    if(!__anat256LiveCarousel?.active)invalidateVisualOnly(1);
+    if(!motion?.matches)timer=setInterval(tick,50);
+  }
+  document.addEventListener('visibilitychange',sync);
+  if(motion?.addEventListener)motion.addEventListener('change',sync);
+  else motion?.addListener?.(sync);
+  sync();
+  return ()=>{
+    stopped=true;clearTimer();
+    document.removeEventListener('visibilitychange',sync);
+    if(motion?.removeEventListener)motion.removeEventListener('change',sync);
+    else motion?.removeListener?.(sync);
+  };
 }
 // ANATOMIQ_PRACTICAL_CAMERA_CONTINUITY_269I_LOCAL3
 // The underlying anatomy, not the randomized question number, determines

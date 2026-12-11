@@ -11,7 +11,11 @@ test('411: actual glass assets have exact release URLs and matching content hash
   const path=html.match(new RegExp('(?:href|src)="(\\./'+file.replace('.','\\.')+'\\?[^"\\s]+)"'))?.[1];
   assert.ok(path,file);assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(path),path);assert.equal(self.ANATOMIQ_STATIC_HASHES_401[file],createHash('sha256').update(read(file)).digest('hex'));
  }
- assert.equal(JSON.parse(read('version.json')).version,'2.2.199');
+ const version=JSON.parse(read('version.json')).version;
+ assert.ok(/^\d+\.\d+\.\d+$/.test(version));
+ assert.ok(html.includes(`await import('./app.js?build=${version}')`));
+ assert.ok(read('app.js').includes(`const APP_VERSION = '${version}'`));
+ assert.ok(self.ANATOMIQ_OFFLINE_SHELL_280.includes(`./app.js?build=${version}`));
 });
 function bootLoader(reduce=false,background=false){
  const state={hidden:false,classes:new Set(),root:new Set(['aiq376-boot']),timers:new Map(),frames:new Map(),listeners:new Map(),docListeners:new Map(),disconnected:false};let changed,seq=0;

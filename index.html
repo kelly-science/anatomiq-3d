@@ -1036,7 +1036,7 @@ body.anat-practical-only-363 .viewer-bottom:not([hidden]) {
           .catch(e=>{globalThis.AnatomIQDiagnostics404?.record('worker-registration-failed');console.warn('[AnatomIQ] Offline worker unavailable:',e);});
       }
     }
-    try{await import('./app.js?build=2.2.199');}catch(error){
+    try{await import('./app.js?build=2.2.200');}catch(error){
       globalThis.AnatomIQDiagnostics404?.record('runtime-import-failed');console.error('[AnatomIQ] Runtime import failed',error);
       if(window.__AnatomIQLabBoot396r8?.active)window.__AnatomIQLabBoot396r8.fail('The application could not start. Check your connection and retry.');
       else{
