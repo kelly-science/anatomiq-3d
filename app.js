@@ -60,6 +60,7 @@ import {listLessons, getLesson, saveLesson, deleteLesson, prepareBackup, parseBa
 import {SceneHistory} from './scene-history.js';
 import {catalogAnatomy} from './structure-layout.js';
 import {createStructureRegistry} from './structure-registry-402.mjs?rev=402';
+import {createAnatomyModelLibrary} from './independent-models-413.mjs?rev=413a';
 import {bilateralCounterpart,updateStructureDetails} from './bilateral-details-410.mjs?rev=410';
 import {normalizeMode, resolveRenderProfile, cappedPixelRatio} from './render-performance.js';
 import {normalizeSurfaceMode, applySurfaceFinish, finishSourceAnatomy, installSurfaceLighting} from './surface-lighting.js';
@@ -76,7 +77,7 @@ import {validateDigestiveManifest} from './digestive-detail.js';
 
 // Écorché: https://github.com/Charleeh/ecorche | CC BY-SA 4.0
 // A same-origin models/ecorche.glb overrides this hosted fallback when present.
-const APP_VERSION = '2.2.200'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
+const APP_VERSION = '2.2.201'; // ANATOMIQ_SCHOOL_HANDSHAKE_287 // ANATOMIQ_OFFLINE_RELIABILITY_280 // ANATOMIQ_DETAILED_ONLY_268B // ANATOMIQ_SINGLE_GROUP_LABEL_260 // ANATOMIQ_TRIQUETRUM_REFINEMENT_245 // ANATOMIQ_CHAPTER_IMPORT_357
 // Pass 403: the dedicated runtime is the sole Muscle Builder entry.
 const aqRoute397=window.__AnatomIQRoute397;
 const legacyLabQuery403=new URLSearchParams(location.search);
@@ -213,7 +214,7 @@ function __anatInvestigationReset(){
   if(used&&sceneRoot)refreshVisibility();
 }
 let structures = [];
-let structureRegistry=null;
+let structureRegistry=null, anatomyModelLibrary=null;
 // ANATOMIQ_MUSCLE_GROUPS_270_STAGE1: Read-only parent groups from source-native muscle mesh names.
 // All IDs stay intact; group multi-selection is transient, labels use native group anchors.
 let muscleGroups=[];
@@ -1917,6 +1918,7 @@ function prepareStructures(root){
   // label/paint structure indices from 0.3–0.9 and permits older shared scenes.
   const catalog=catalogAnatomy([...found,...digestiveSourceEntries,...detailEntries,...cardioEntries,...respiratoryEntriesList,...nervousEntriesList,...urinaryEntriesList,...lymphaticEntriesList,...connectiveEntriesList,...eyeStructures,...triquetrumEntries,...muscleExtensionEntries]);
   structureRegistry=createStructureRegistry(catalog);
+  anatomyModelLibrary=createAnatomyModelLibrary({bodyRegistry:structureRegistry});
   structures=catalog.structures;
   legacyStructureCount=catalog.legacyCount;
   baseStructureCount=catalog.baseCount;
@@ -3274,7 +3276,7 @@ function snapshotProject(){
   return structureRegistry.verifyProject({v:2,t:$('project-title').value.trim()||current.t,start:activeChapter,chapters:chapters.map(c=>structuredClone(c)),sp:{...publishPermissions},practical:{...normalPractical(practicalConfig),markerStyle:practicalTargetDisplay(practicalConfig),chapterRules:practicalConfig.chapterRules},guided:guided.serialize()});
 }
 function verifyProjectModel(project){
-  try{return structureRegistry.verifyProject(project);}
+  try{return anatomyModelLibrary.verifyLegacyProject(project);}
   catch(error){
     const scenes=project?.v===1?[project]:project?.chapters;
     if(Array.isArray(scenes))for(const sample of scenes)if(sample&&!structureRegistry.compatible(sample))console.warn('AnatomIQ lesson catalog fingerprint mismatch',structureRegistry.mismatch(sample));
@@ -4853,6 +4855,7 @@ $('import-file').addEventListener('change',async()=>{
 window.__AnatomIQWorkspaceBridge={
   ready:()=>teacherMode && !!sceneRoot && !!window.__AnatomIQWorkspaceBootReady && !libraryBusy,
   exportStructureIndex:()=>{if(!teacherMode||!structureRegistry)throw Error("Teacher structure registry is not ready.");return structureRegistry.exportIndex();},
+  exportModelLibrary:()=>{if(!teacherMode||!anatomyModelLibrary)throw Error("Teacher model library is not ready.");return structuredClone(anatomyModelLibrary.list());},
   capture:()=>({
     project:structuredClone(snapshotProject()),
     libraryLessonId:libraryLessonId??null,

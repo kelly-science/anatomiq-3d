@@ -1,6 +1,6 @@
 {
-  "version": "2.2.200",
+  "version": "2.2.201",
   "channel": "experimental",
-  "published": "2026-12-11",
-  "notes": "Pass 412: high-contrast pulsing green Practical mesh targets; preserve label markers and report feedback."
+  "published": "2026-12-15",
+  "notes": "Pass 413A: independent model registry, scoped catalog identities and experimental model chapter contract; existing renderer and v1/v2 lessons unchanged."
 }
